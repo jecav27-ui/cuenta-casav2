@@ -129,7 +129,6 @@
     .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
     .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; width: auto; }
 
-    
     /* View Toggle & Expandable Card Accordion */
     .view-toggle {
       display: flex; gap: 6px; margin-bottom: 12px; background: #f1f5f9; padding: 4px; border-radius: 10px;
@@ -159,8 +158,7 @@
     .card-group-chevron { font-size: 12px; color: var(--muted); transition: transform 0.2s; display: inline-block; margin-left: 6px; }
     .card-group.open .card-group-chevron { transform: rotate(180deg); }
 
-    
-    /* Lock Screen Overlay (Biometría / PIN) */
+    /* Lock Screen Overlay */
     .lock-overlay {
       display: none; position: fixed; inset: 0; z-index: 9999;
       background: linear-gradient(160deg, #072122 0%, #0f3d3e 55%, #064e3b 100%);
@@ -234,7 +232,7 @@
     .nav-btn span.ico { font-size: 19px; }
     .nav-btn.active { color: var(--primary); font-weight: 800; }
 
-    /* Floating Voice Toast (1-Step Direct Dictation without opening Modal) */
+    /* Floating Voice Toast */
     .voice-live-toast {
       position: fixed; left: 14px; right: 14px; bottom: 132px;
       background: #0f172a; color: #fff;
@@ -288,7 +286,7 @@
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
     .close-x { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; font-weight: 700; cursor: pointer; }
 
-    /* PDF Report Sheet Preview (Notebook Executive Format) */
+    /* PDF Report Sheet Preview */
     .pdf-paper {
       background: #fff;
       border: 1px solid #cbd5e1;
@@ -325,78 +323,33 @@
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    /* Print Media Query for Clean Multi-Page PDF Export */
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 12mm;
-      }
+      @page { size: A4 portrait; margin: 12mm; }
       html, body {
-        background: #ffffff !important;
-        height: auto !important;
-        overflow: visible !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
+        background: #ffffff !important; height: auto !important; overflow: visible !important;
+        margin: 0 !important; padding: 0 !important;
+        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
       }
-      body > *:not(#pdfModal) {
-        display: none !important;
-      }
+      body > *:not(#pdfModal) { display: none !important; }
       #pdfModal {
-        display: block !important;
-        position: static !important;
-        inset: auto !important;
-        width: 100% !important;
-        height: auto !important;
-        overflow: visible !important;
-        background: #ffffff !important;
-        padding: 0 !important;
-        margin: 0 !important;
+        display: block !important; position: static !important; inset: auto !important;
+        width: 100% !important; height: auto !important; overflow: visible !important;
+        background: #ffffff !important; padding: 0 !important; margin: 0 !important;
       }
       #pdfModal .modal-sheet {
-        display: block !important;
-        position: static !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        max-height: none !important;
-        height: auto !important;
-        overflow: visible !important;
-        box-shadow: none !important;
-        border-radius: 0 !important;
-        padding: 0 !important;
-        margin: 0 !important;
+        display: block !important; position: static !important; width: 100% !important;
+        max-width: 100% !important; max-height: none !important; height: auto !important;
+        overflow: visible !important; box-shadow: none !important; border-radius: 0 !important;
+        padding: 0 !important; margin: 0 !important;
       }
-      .no-print {
-        display: none !important;
-      }
-      .pdf-paper {
-        border: none !important;
-        padding: 0 !important;
-        width: 100% !important;
-        overflow: visible !important;
-      }
-      .pdf-card-block, .pdf-account-block {
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
-        margin-bottom: 12px !important;
-      }
-      .pdf-table {
-        width: 100% !important;
-        border-collapse: collapse !important;
-      }
-      .pdf-table tr {
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
-      }
-      .pdf-card-banner {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
+      .no-print { display: none !important; }
+      .pdf-paper { border: none !important; padding: 0 !important; width: 100% !important; overflow: visible !important; }
+      .pdf-card-block, .pdf-account-block { break-inside: avoid !important; page-break-inside: avoid !important; margin-bottom: 12px !important; }
+      .pdf-table { width: 100% !important; border-collapse: collapse !important; }
+      .pdf-table tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+      .pdf-card-banner { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     }
   </style>
-
-
 </head>
 <body>
   <!-- PANTALLA DE BLOQUEO BIOMÉTRICO / PIN -->
@@ -415,7 +368,6 @@
     </div>
     <div id="lockFeedback" style="margin-top:10px;font-size:12px;color:#fca5a5;"></div>
   </div>
-
 
   <!-- TOP BAR -->
   <header class="topbar">
@@ -440,7 +392,6 @@
   </header>
 
   <main class="container">
-
     <!-- ==================== PESTAÑA 1: BITÁCORA ==================== -->
     <section id="tab-bitacora" class="tab-pane active">
       <div class="hero-kpi">
@@ -459,7 +410,6 @@
         </div>
       </div>
 
-      <!-- Selector de Período y Filtros -->
       <div class="card">
         <div class="form-grid">
           <div>
@@ -484,7 +434,6 @@
         </div>
       </div>
 
-      <!-- Lista de Movimientos Agrupados por Tarjeta (Expandibles) e Individuales -->
       <div class="card">
         <div class="card-header">
           <span class="card-title" id="listCountTitle">Consumos por Tarjeta (4)</span>
@@ -503,7 +452,6 @@
         <div id="txListContainer"></div>
       </div>
 
-      <!-- Modal para Desglosar un Consumo Consolidado en Varios Individuales -->
       <div id="splitTxModal" class="modal-backdrop">
         <div class="modal-sheet">
           <div class="modal-head">
@@ -537,11 +485,11 @@
       <div class="card">
         <div class="card-header">
           <span class="card-title">🧾 Registrar Compra o Escanear Boleta</span>
-          <span class="badge blue">IA Lista</span>
+          <span class="badge blue">IA Mejorada</span>
         </div>
 
         <div style="background:#f8fafc;border:1.5px dashed #94a3b8;border-radius:12px;padding:12px;text-align:center;margin-bottom:14px;">
-          <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Sube foto de boleta o voucher para extraer comercio y monto</p>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Sube foto de boleta, captura de yapeo/transferencia o voucher para extraer monto, comercio, fecha y medio</p>
           <input type="file" accept="image/*" id="receiptInput" onchange="simulateReceiptOCR(event)" />
           <div id="ocrStatus" style="font-size:12px;color:var(--accent);font-weight:700;margin-top:6px;"></div>
         </div>
@@ -644,7 +592,6 @@
 
     <!-- ==================== PESTAÑA 5: CUENTAS BANCARIAS Y AHORROS ==================== -->
     <section id="tab-cuentas" class="tab-pane">
-      <!-- NUEVA SECCIÓN: PAGAR TARJETAS DE CRÉDITO -->
       <div class="card" style="border-left:4px solid var(--accent);">
         <div class="card-header">
           <span class="card-title">💳 Pagar Tarjetas de Crédito y Yape</span>
@@ -756,7 +703,6 @@
           Agrega nuevas tarjetas manualmente o sube un <strong>PDF o imagen de tu estado de cuenta</strong> para extraer automáticamente fechas de cierre, pago, desgravamen y membresía.
         </p>
 
-        <!-- Extractor PDF / Imagen -->
         <div style="background:var(--blue-soft);border:1px dashed #93c5fd;border-radius:12px;padding:12px;margin-bottom:14px;">
           <strong style="font-size:13px;color:var(--blue);display:block;margin-bottom:4px;">
             📄 Extraer datos desde Estado de Cuenta (PDF o Imagen)
@@ -768,7 +714,6 @@
           <div id="cardExtractStatus" style="font-size:12px;font-weight:600;color:var(--primary);margin-top:6px;"></div>
         </div>
 
-        <!-- Formulario Manual / Autocompletado -->
         <form onsubmit="handleAddCardSubmit(event)" class="form-grid" style="margin-bottom:14px;">
           <div>
             <label>Nombre de Tarjeta / Medio</label>
@@ -807,7 +752,6 @@
           </div>
         </form>
 
-        <!-- Lista de tarjetas registradas -->
         <div id="managedCardsList"></div>
       </div>
     </section>
@@ -822,16 +766,11 @@
         <div id="membershipList"></div>
       </div>
     </section>
-
   </main>
 
-  <!-- FLOATING 1-STEP VOICE LIVE TOAST -->
   <div id="voiceLiveToast" class="voice-live-toast"></div>
-
-  <!-- FLOATING DIRECT 1-TAP VOICE MIC BUTTON -->
   <button id="fabMicBtn" class="fab-mic" onclick="triggerDirectMic()">🎙️ Dictar Compra</button>
 
-  <!-- BOTTOM NAVIGATION -->
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="switchTab('bitacora', this)"><span class="ico">📒</span>Bitácora</button>
     <button class="nav-btn" onclick="switchTab('motor', this)"><span class="ico">💳</span>Tarjetas</button>
@@ -841,7 +780,7 @@
     <button class="nav-btn" onclick="switchTab('alertas', this)"><span class="ico">🔔</span>Alertas</button>
   </nav>
 
-  <!-- ==================== MODAL: ASISTENTE DE VOZ IA ==================== -->
+  <!-- MODAL: ASISTENTE DE VOZ IA -->
   <div id="voiceModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -867,7 +806,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: CERRAR PERÍODO FLEXIBLE ==================== -->
+  <!-- MODAL: CERRAR PERÍODO FLEXIBLE -->
   <div id="closePeriodModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -878,7 +817,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: REPORTE PDF FORMATO CUADERNO EJECUTIVO ==================== -->
+  <!-- MODAL: REPORTE PDF -->
   <div id="pdfModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-head no-print">
@@ -901,7 +840,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: SEGURIDAD CON HUELLA DIGITAL Y PIN ==================== -->
+  <!-- MODAL: SEGURIDAD -->
   <div id="pinModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -931,9 +870,6 @@
   </div>
 
 <script>
-  // =========================================================================
-  // 1. CONFIGURACIÓN DE MEDIOS DE PAGO Y COLORES INSTITUCIONALES
-  // =========================================================================
   const PAYMENT_METHODS = [
     { id: "Interbank Amex Black", name: "Interbank Amex Black", type: "credit", closeDay: 26, payDay: 20, color: "#009B3A", textColor: "#ffffff", feeNote: "Membresía exonerada por llamada (Llamar mes 11)" },
     { id: "BCP iO", name: "BCP iO", type: "credit", closeDay: 25, payDay: 19, color: "#002A8D", textColor: "#ffffff", feeNote: "Membresía S/ 0.00 de por vida (Sin cobro)" },
@@ -946,11 +882,7 @@
     { id: "Efectivo", name: "Efectivo", type: "cash", closeDay: null, payDay: null, color: "#334155", textColor: "#ffffff", feeNote: "Cash · Sin desgravamen" }
   ];
 
-  // =========================================================================
-  // 2. DATOS INICIALES: BITÁCORA NOV 2026 INTACTA + CUADERNO DESAGRUPADO LÍNEA POR LÍNEA
-  // =========================================================================
   const INITIAL_TRANSACTIONS = [
-    // --- BITÁCORA ACTUAL NOVIEMBRE 2026 (22 MOVIMIENTOS INDIVIDUALES EXACTOS = S/ 955.49) ---
     {"id": "nov-1", "cycle": "nov-2026", "date": "2026-11-16", "method": "Yape", "merchant": "Dos bidones de agua 20 L", "category": "Servicios y Hogar", "owner": "Propio", "amount": 40.0},
     {"id": "nov-2", "cycle": "nov-2026", "date": "2026-11-16", "method": "Yape", "merchant": "Corte de cabello", "category": "Salud y Cuidado Personal", "owner": "Propio", "amount": 10.0},
     {"id": "nov-3", "cycle": "nov-2026", "date": "2026-11-18", "method": "BBVA Visa Signature", "merchant": "Recibo Entel", "category": "Servicios y Hogar", "owner": "Propio", "amount": 34.95},
@@ -974,8 +906,6 @@
     {"id": "nov-21", "cycle": "nov-2026", "date": "2026-11-26", "method": "Interbank Amex Black", "merchant": "Desgravamen", "category": "Servicios", "owner": "Propio", "amount": 7.05},
     {"id": "nov-22", "cycle": "nov-2026", "date": "2026-11-29", "method": "Cencosud Scotiabank", "merchant": "5kilos comida Luna", "category": "Mercado y Alimentación", "owner": "Propio", "amount": 25.07},
 
-    // --- CICLO AGOSTO 2026 (DESAGRUPADO LÍNEA POR LÍNEA SEGÚN CUADERNO) ---
-    // Tarjeta BCP iO (Primer gasto 12/08)
     { id: "ago-io-1", cycle: "ago-2026", date: "2026-08-12", method: "BCP iO", merchant: "Mass Lima", category: "Supermercado", owner: "Propio", amount: 12.70 },
     { id: "ago-io-2", cycle: "ago-2026", date: "2026-08-12", method: "BCP iO", merchant: "Culinarias", category: "Alimentación", owner: "Propio", amount: 32.90 },
     { id: "ago-io-3", cycle: "ago-2026", date: "2026-08-12", method: "BCP iO", merchant: "Entel Jesús", category: "Servicios", owner: "Propio", amount: 34.95 },
@@ -996,17 +926,11 @@
     { id: "ago-io-18", cycle: "ago-2026", date: "2026-09-06", method: "BCP iO", merchant: "Metro Papas", category: "Supermercado", owner: "Propio", amount: 9.95 },
     { id: "ago-io-19", cycle: "ago-2026", date: "2026-09-10", method: "BCP iO", merchant: "Mass Lima", category: "Supermercado", owner: "Propio", amount: 15.00 },
     { id: "ago-io-20", cycle: "ago-2026", date: "2026-09-10", method: "BCP iO", merchant: "Mass Parque Uma", category: "Supermercado", owner: "Propio", amount: 8.40 },
-
-    // Tarjeta Oh! / SIP (Primer gasto 20/08)
     { id: "ago-oh-1", cycle: "ago-2026", date: "2026-08-20", method: "Financiera Oh! / SIP", merchant: "Gas - Carro", category: "Transporte", owner: "Propio", amount: 157.19 },
     { id: "ago-oh-2", cycle: "ago-2026", date: "2026-09-10", method: "Financiera Oh! / SIP", merchant: "Aparka Mall", category: "Transporte", owner: "Propio", amount: 3.50 },
-
-    // Tarjeta Falabella CMR (Primer gasto 25/08)
     { id: "ago-cmr-1", cycle: "ago-2026", date: "2026-08-25", method: "CMR Visa Signature", merchant: "PedidosYa - Moca Torta", category: "Alimentación", owner: "Propio", amount: 60.48 },
     { id: "ago-cmr-2", cycle: "ago-2026", date: "2026-08-26", method: "CMR Visa Signature", merchant: "Balanza Falabella", category: "Hogar/Otros", owner: "Propio", amount: 69.90 },
     { id: "ago-cmr-3", cycle: "ago-2026", date: "2026-09-04", method: "CMR Visa Signature", merchant: "Seguro de Desgravamen", category: "Servicios", owner: "Propio", amount: 5.26 },
-
-    // Tarjeta Interbank Amex Black (Primer gasto 27/08)
     { id: "ago-ibk-1", cycle: "ago-2026", date: "2026-08-27", method: "Interbank Amex Black", merchant: "Rappi Gaseosas BB", category: "Alimentación", owner: "Propio", amount: 32.22 },
     { id: "ago-ibk-2", cycle: "ago-2026", date: "2026-08-27", method: "Interbank Amex Black", merchant: "Rappi Torta BB", category: "Alimentación", owner: "Propio", amount: 71.52 },
     { id: "ago-ibk-3", cycle: "ago-2026", date: "2026-08-28", method: "Interbank Amex Black", merchant: "Ambulancia (Tramo 1)", category: "Salud/Terceros", owner: "Reembolsable", amount: 500.00 },
@@ -1027,7 +951,6 @@
     { id: "ago-ibk-18", cycle: "ago-2026", date: "2026-09-11", method: "Interbank Amex Black", merchant: "Consulta Endocrino", category: "Salud/Terceros", owner: "Propio", amount: 75.00 },
     { id: "ago-ibk-19", cycle: "ago-2026", date: "2026-09-12", method: "Interbank Amex Black", merchant: "Exámenes Sangre Endocrino", category: "Salud/Terceros", owner: "Propio", amount: 305.00 },
 
-    // --- CICLO SEP - OCT 2026 (DESAGRUPADO LÍNEA POR LÍNEA) ---
     { id: "so-cmr-1", cycle: "sep-oct-2026", date: "2026-09-14", method: "CMR Visa Signature", merchant: "Tottus", category: "Supermercado", owner: "Propio", amount: 52.66 },
     { id: "so-ibk-1", cycle: "sep-oct-2026", date: "2026-09-14", method: "Interbank Amex Black", merchant: "Claro BB (Sep)", category: "Servicios", owner: "Propio", amount: 37.45 },
     { id: "so-ibk-2", cycle: "sep-oct-2026", date: "2026-09-14", method: "Interbank Amex Black", merchant: "Rappi Yogurt", category: "Supermercado", owner: "Propio", amount: 13.50 },
@@ -1077,7 +1000,6 @@
     { id: "so-io-14", cycle: "sep-oct-2026", date: "2026-10-27", method: "BCP iO", merchant: "Temu", category: "Ropa/Regalos", owner: "Propio", amount: 61.56 },
     { id: "so-io-15", cycle: "sep-oct-2026", date: "2026-10-10", method: "BCP iO", merchant: "Claro Bebé (Oct)", category: "Servicios", owner: "Propio", amount: 37.45 },
 
-    // --- CICLO OCT - NOV 2026 (DESAGRUPADO LÍNEA POR LÍNEA) ---
     { id: "on-bbva-1", cycle: "oct-nov-2026", date: "2026-10-01", method: "BBVA Visa Signature", merchant: "Mi Fibra (Octubre)", category: "Servicios", owner: "Propio", amount: 65.80 },
     { id: "on-oh-1", cycle: "oct-nov-2026", date: "2026-10-11", method: "Financiera Oh! / SIP", merchant: "Gastrococina x 3", category: "Hogar/Otros", owner: "Propio", amount: 160.50 },
     { id: "on-cmr-1", cycle: "oct-nov-2026", date: "2026-10-11", method: "CMR Visa Signature", merchant: "Saga Bebé", category: "Ropa/Regalos", owner: "Propio", amount: 119.92 },
@@ -1217,9 +1139,6 @@
     }
   };
 
-  // =========================================================================
-  // 3. ESTADO PERSISTENTE EN LOCALSTORAGE (SOBREVIVE ACTUALIZACIONES DE UI)
-  // =========================================================================
   const STORAGE_KEY = "cuenta_casa_v7_data";
   let appState = loadState();
   let hideSensitive = false;
@@ -1237,11 +1156,7 @@
     if (!Array.isArray(txList)) return [];
     return txList.map(t => {
       if (isDesgravamenTx(t)) {
-        return {
-          ...t,
-          owner: "Desgravamen",
-          category: "Seguro de Desgravamen"
-        };
+        return { ...t, owner: "Desgravamen", category: "Seguro de Desgravamen" };
       }
       return t;
     });
@@ -1290,11 +1205,7 @@
     return list.find(m => m.name === name) || list[0];
   }
 
-  // =========================================================================
-  // 4. INICIALIZACIÓN Y NAVEGACIÓN
-  // =========================================================================
   function init() {
-    // Manifest PWA limpio con scope explícito para permisos de micrófono en Android/Chrome
     const baseHref = window.location.href.split("?")[0].split("#")[0];
     const baseDir = baseHref.substring(0, baseHref.lastIndexOf("/") + 1);
     const manifestObj = {
@@ -1313,9 +1224,7 @@
     const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
     document.getElementById("pwa-manifest").setAttribute("href", URL.createObjectURL(blob));
 
-    // Poblar selects de medios de pago
     refreshMethodSelects();
-
     renderAll();
     renderMotor();
     renderPayCardSection();
@@ -1323,7 +1232,6 @@
     renderManagedCards();
     renderMemberships();
 
-    // Si viene del acceso directo del micrófono
     if (window.location.search.includes("action=mic")) {
       setTimeout(() => triggerDirectMic(), 300);
     }
@@ -1345,9 +1253,6 @@
     renderBankAccounts();
   }
 
-  // =========================================================================
-  // 5. RENDERIZADO DE BITÁCORA (CADA CONSUMO INDIVIDUAL)
-  // =========================================================================
   let bitacoraViewMode = "grouped";
   let expandedCardGroups = {};
 
@@ -1376,7 +1281,6 @@
       return true;
     });
 
-    // Orden cronológico
     list.sort((a, b) => a.date.localeCompare(b.date));
 
     const total = list.reduce((s, t) => s + Number(t.amount), 0);
@@ -1408,7 +1312,6 @@
     }
 
     if (bitacoraViewMode === "grouped") {
-      // Agrupar por tarjeta/medio de pago manteniendo orden cronológico de aparición
       const groups = {};
       const order = [];
       list.forEach(t => {
@@ -1605,9 +1508,6 @@
     renderAll();
   }
 
-  // =========================================================================
-  // 6. MOTOR DE RECOMENDACIÓN (SUELDO 20–25 VS CIERRES)
-  // =========================================================================
   function renderMotor() {
     const dateVal = document.getElementById("simDateInput").value || "2026-11-23";
     const day = parseInt(dateVal.split("-")[2], 10);
@@ -1640,9 +1540,6 @@
     `).join("");
   }
 
-  // =========================================================================
-  // 7. REGISTRO MANUAL Y ESCÁNER DE BOLETA
-  // =========================================================================
   function handleManualSubmit(e) {
     e.preventDefault();
     const merchantVal = document.getElementById("regMerchant").value.trim();
@@ -1666,6 +1563,9 @@
     renderAll();
   }
 
+  // =========================================================================
+  // EVALUACIÓN MEJORADA DE CAPTURAS DE GASTOS / BOLETAS / VOUCHERS
+  // =========================================================================
   function buildProcessedCanvas(img, maxW, mode) {
     const scale = img.width > maxW ? (maxW / img.width) : 1;
     const w = Math.max(1, Math.round(img.width * scale));
@@ -1680,7 +1580,7 @@
     if (mode === "contrast") {
       const imgData = ctx.getImageData(0, 0, w, h);
       const d = imgData.data;
-      const factor = 1.45;
+      const factor = 1.5;
       for (let i = 0; i < d.length; i += 4) {
         const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
         const v = Math.min(255, Math.max(0, (gray - 128) * factor + 128));
@@ -1691,39 +1591,61 @@
     return canvas;
   }
 
+  function parseMoneyToken(token) {
+    if (!token) return NaN;
+    let s = String(token).trim().replace(/\s+/g, "");
+    if (/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(s)) {
+      s = s.replace(/,/g, "");
+    } else if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s)) {
+      s = s.replace(/\./g, "").replace(",", ".");
+    } else {
+      s = s.replace(",", ".");
+    }
+    const val = parseFloat(s);
+    return Number.isFinite(val) ? val : NaN;
+  }
+
   function parseVoucherText(rawText) {
     const text = (rawText || "").replace(/\r/g, "");
     const lines = text.split("\n").map(l => l.replace(/[|]/g, " ").trim()).filter(Boolean);
     const fullClean = text.replace(/\s+/g, " ").trim();
     const lower = fullClean.toLowerCase();
 
-    // 1. Monto total: prioriza "Importe pagado", "Total a pagar", "Total" y montos tipo S/ 63.30
+    // 1. Monto total
     let amount = null;
-    const paidLabelMatch = fullClean.match(/(?:importe\s*pagado|total\s*a\s*pagar|importe\s*total|monto\s*pagado|total)\s*[:\-]?\s*(?:s\/?\.?\s*)?(\d+(?:[.,]\d{1,2})?)/i);
+    const paidLabelMatch = fullClean.match(/(?:importe\s*pagado|total\s*a\s*pagar|importe\s*total|monto\s*pagado|yapeaste|transferiste|total)\s*[:\-]?\s*(?:s\/?\.?\s*|pen\s*)?(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)/i);
     if (paidLabelMatch) {
-      amount = parseFloat(paidLabelMatch[1].replace(",", "."));
-    }
-    if (!amount || isNaN(amount)) {
-      const solMatches = [...fullClean.matchAll(/(?:s\/?\.|soles)\s*(\d+(?:[.,]\d{1,2}))/gi)];
-      const candidates = solMatches
-        .map(m => parseFloat(m[1].replace(",", ".")))
-        .filter(n => !isNaN(n) && n > 0 && n < 50000);
-      if (candidates.length) {
-        const decCandidates = solMatches
-          .filter(m => /[.,]\d{2}$/.test(m[1]))
-          .map(m => parseFloat(m[1].replace(",", ".")))
-          .filter(n => !isNaN(n) && n > 0);
-        amount = decCandidates.length ? Math.max(...decCandidates) : Math.max(...candidates);
+      const parsedPaid = parseMoneyToken(paidLabelMatch[1]);
+      if (!isNaN(parsedPaid) && parsedPaid > 0 && parsedPaid < 100000) {
+        amount = parsedPaid;
       }
     }
+
     if (!amount || isNaN(amount)) {
-      const decAny = fullClean.match(/\b(\d+[.,]\d{2})\b/);
-      if (decAny) amount = parseFloat(decAny[1].replace(",", "."));
+      const solMatches = [...fullClean.matchAll(/(?:s\/?\.|soles|pen)\s*(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2}))/gi)];
+      const parsedList = solMatches
+        .map(m => ({ raw: m[1], val: parseMoneyToken(m[1]) }))
+        .filter(item => !isNaN(item.val) && item.val > 0 && item.val < 100000);
+
+      if (parsedList.length) {
+        const decItems = parsedList.filter(item => /[.,]\d{2}$/.test(item.raw));
+        amount = decItems.length
+          ? Math.max(...decItems.map(i => i.val))
+          : Math.max(...parsedList.map(i => i.val));
+      }
     }
 
-    // 2. Comercio / Servicio: busca campos estructurados ("Nombre del servicio", "Comercio", "Establecimiento")
+    if (!amount || isNaN(amount)) {
+      const decAny = fullClean.match(/\b(\d{1,3}(?:,\d{3})*\.\d{2}|\d+[.,]\d{2})\b/);
+      if (decAny) {
+        const v = parseMoneyToken(decAny[1]);
+        if (!isNaN(v) && v > 0) amount = v;
+      }
+    }
+
+    // 2. Comercio / Servicio
     let merchant = "";
-    const serviceFieldMatch = fullClean.match(/(?:nombre\s*del\s*servicio|servicio|comercio|establecimiento|beneficiario|destinatario)\s*[:\-]?\s*([a-zA-Z0-9áéíóúñÁÉÍÓÚÑ\s._\-]{2,45}?)(?=\s+(?:referencia|nombre\s*del\s*titular|titular|documento|fecha|forma\s*de\s*pago|comisi[oó]n|tipo\s*de\s*operaci[oó]n|n[uú]mero\s*de\s*operaci[oó]n|total|importe|s\/?\.)|$)/i);
+    const serviceFieldMatch = fullClean.match(/(?:nombre\s*del\s*servicio|servicio|comercio|establecimiento|beneficiario|destinatario|yapeo\s*a|pagaste\s*a)\s*[:\-]?\s*([a-zA-Z0-9áéíóúñÁÉÍÓÚÑ\s._\-]{2,45}?)(?=\s+(?:referencia|nombre\s*del\s*titular|titular|documento|fecha|hora|forma\s*de\s*pago|comisi[oó]n|tipo\s*de\s*operaci[oó]n|n[uú]mero\s*de\s*operaci[oó]n|total|importe|s\/?\.)|$)/i);
     if (serviceFieldMatch && serviceFieldMatch[1]) {
       merchant = serviceFieldMatch[1].replace(/\s+/g, " ").trim();
     }
@@ -1744,7 +1666,9 @@
         { re: /little\s*caesars/i, label: "Little Caesars" },
         { re: /el\s*tabl[oó]n/i, label: "El Tablón" },
         { re: /pedidosya/i, label: "PedidosYa" },
-        { re: /rappi/i, label: "Rappi" }
+        { re: /rappi/i, label: "Rappi" },
+        { re: /inkafarma/i, label: "Inkafarma" },
+        { re: /mifarma/i, label: "Mifarma" }
       ];
       const foundBrand = knownBrands.find(b => b.re.test(lower));
       if (foundBrand) merchant = foundBrand.label;
@@ -1761,11 +1685,14 @@
       if (candidateLine) merchant = candidateLine.slice(0, 65);
     }
 
-    // 3. Fecha: soporta DD/MM/YYYY, DD-MM-YYYY y "29 nov 2026"
+    // 3. Fecha
     let isoDate = "";
-    const slashDate = fullClean.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
-    if (slashDate) {
-      isoDate = `${slashDate[3]}-${slashDate[2].padStart(2, "0")}-${slashDate[1].padStart(2, "0")}`;
+    const slashDate4 = fullClean.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
+    const slashDate2 = fullClean.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})\b/);
+    if (slashDate4) {
+      isoDate = `${slashDate4[3]}-${slashDate4[2].padStart(2, "0")}-${slashDate4[1].padStart(2, "0")}`;
+    } else if (slashDate2) {
+      isoDate = `20${slashDate2[3]}-${slashDate2[2].padStart(2, "0")}-${slashDate2[1].padStart(2, "0")}`;
     } else {
       const monthsEs = {
         ene: "01", enero: "01",
@@ -1781,9 +1708,10 @@
         nov: "11", noviembre: "11",
         dic: "12", diciembre: "12"
       };
-      const textDate = lower.match(/\b(\d{1,2})\s+(ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-z]*\s+(20\d{2})\b/i);
+      const textDate = lower.match(/\b(\d{1,2})\s+(?:de\s+)?(ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-z]*(?:\s+(?:del?\s+)?(20\d{2}))?\b/i);
       if (textDate && monthsEs[textDate[2].toLowerCase()]) {
-        isoDate = `${textDate[3]}-${monthsEs[textDate[2].toLowerCase()]}-${textDate[1].padStart(2, "0")}`;
+        const yr = textDate[3] || "2026";
+        isoDate = `${yr}-${monthsEs[textDate[2].toLowerCase()]}-${textDate[1].padStart(2, "0")}`;
       }
     }
 
@@ -1796,14 +1724,15 @@
     else if (/6491|\bio\b/.test(lower)) method = "BCP iO";
     else if (/2153|mastercard/.test(lower)) method = "BBVA Mastercard Black";
     else if (/0416|visa\s*signature|bbva/.test(lower)) method = "BBVA Visa Signature";
-    else if (/yape/.test(lower)) method = "Yape";
+    else if (/yape|yapeaste|plin/.test(lower)) method = "Yape";
 
     // 5. Categoría
     let category = null;
-    if (/makro|mass|tottus|plaza vea|metro|leche|yogurt|arroz|azucar|hard discount/.test(lower)) category = "Mercado y Alimentación";
-    else if (/pollo|pizza|torta|menu|almuerzo|rappi|pedidosya|kfc|chicharron|little caesars/.test(lower)) category = "Comida y Delivery";
-    else if (/glp|gasolina|gnv|combustible|grifo|estacion|cayro|angelito|peaje|taxi/.test(lower)) category = "Auto y Transporte";
-    else if (/mi\s*fibra|entel|claro|bitel|fibra|agua|luz|sedapar|seal|servicio/.test(lower)) category = "Servicios y Hogar";
+    if (/makro|mass|tottus|plaza vea|metro|leche|yogurt|arroz|azucar|hard discount|huevo|aceite/.test(lower)) category = "Mercado y Alimentación";
+    else if (/pollo|pizza|torta|menu|almuerzo|rappi|pedidosya|kfc|chicharron|little caesars|tabl[oó]n/.test(lower)) category = "Comida y Delivery";
+    else if (/glp|gasolina|gnv|combustible|grifo|estacion|cayro|angelito|peaje|taxi|cochera|aparka/.test(lower)) category = "Auto y Transporte";
+    else if (/mi\s*fibra|entel|claro|bitel|fibra|agua|luz|sedapar|seal|servicio|bidon/.test(lower)) category = "Servicios y Hogar";
+    else if (/inkafarma|mifarma|farmacia|clinica|salud/.test(lower)) category = "Salud y Cuidado Personal";
 
     return { amount, merchant, isoDate, method, category, fullClean };
   }
@@ -1877,6 +1806,7 @@
       const detectedParts = [];
       if (parsed.amount) detectedParts.push("Monto S/ " + parsed.amount.toFixed(2));
       if (parsed.merchant) detectedParts.push("Comercio: " + parsed.merchant);
+      if (parsed.isoDate) detectedParts.push("Fecha: " + parsed.isoDate);
       if (parsed.method) detectedParts.push("Medio: " + parsed.method);
 
       status.textContent = detectedParts.length
@@ -1891,16 +1821,8 @@
     }
   }
 
-
-  // =========================================================================
-  // 8. ASISTENTE DE VOZ CONVERSACIONAL IA (DETECTA DATOS FALTANTES)
-  // =========================================================================
-  function openVoiceModal() {
-    document.getElementById("voiceModal").classList.add("open");
-  }
-  function closeModal(id) {
-    document.getElementById(id).classList.remove("open");
-  }
+  function openVoiceModal() { document.getElementById("voiceModal").classList.add("open"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
   function testVoicePhrase(phrase) {
     document.getElementById("voiceTextInput").value = phrase;
     processVoiceCommand();
@@ -1926,11 +1848,9 @@
     if (!raw) return;
     const lower = raw.toLowerCase();
 
-    // Extraer monto
     const amountMatch = lower.match(/(\d+(?:[.,]\d{1,2})?)/);
     const amount = amountMatch ? parseFloat(amountMatch[1].replace(",", ".")) : (pendingVoiceDraft?.amount || null);
 
-    // Extraer medio de pago
     let detectedMethod = pendingVoiceDraft?.method || null;
     if (lower.includes("amex") || lower.includes("interbank")) detectedMethod = "Interbank Amex Black";
     else if (lower.includes("io") || lower.includes("bcp")) detectedMethod = "BCP iO";
@@ -1946,13 +1866,11 @@
       if (customMatch) detectedMethod = customMatch.name;
     }
 
-    // Extraer comercio
     let merchant = pendingVoiceDraft?.merchant || null;
     const enMatch = raw.match(/(?:en|de|para)\s+([a-zA-Z0-9áéíóúñÁÉÍÓÚÑ\s]+?)(?:\s+con|\s+por|\s+pagu[eé]|$)/i);
     if (enMatch && enMatch[1].trim().length > 1) merchant = enMatch[1].trim();
     else if (!merchant && amount) merchant = raw.replace(amountMatch[0], "").replace(/soles|gast[eé]|pagu[eé]|compr[eé]/gi, "").trim();
 
-    // Categoría automática
     let category = "Hogar/Otros";
     if (/makro|mass|tottus|plaza vea|metro|leche|yogurt/.test(lower)) category = "Supermercado";
     else if (/pollo|pizza|torta|menu|almuerzo|rappi|pedidosya|kfc/.test(lower)) category = "Alimentación";
@@ -1964,7 +1882,6 @@
 
     pendingVoiceDraft = { amount, merchant, method: detectedMethod, category, owner };
 
-    // Verificar si falta algún dato
     const missing = [];
     if (!amount) missing.push("el monto en soles");
     if (!merchant) missing.push("el comercio");
@@ -2021,18 +1938,12 @@
     document.getElementById("voiceTextInput").value = "";
   }
 
-  // =========================================================================
-  // 9. BOTÓN DE CIERRE DE PERÍODO FLEXIBLE (25–35 DÍAS) CON CHEQUEO DE MORAS
-  // =========================================================================
   function openClosePeriodModal() {
     const cycleKey = document.getElementById("cycleFilter").value === "ALL" ? "nov-2026" : document.getElementById("cycleFilter").value;
     const txs = appState.transactions.filter(t => t.cycle === cycleKey);
 
-    // Agrupar deuda pendiente por tarjeta de crédito
     const byCard = {};
-    txs.forEach(t => {
-      byCard[t.method] = (byCard[t.method] || 0) + Number(t.amount);
-    });
+    txs.forEach(t => { byCard[t.method] = (byCard[t.method] || 0) + Number(t.amount); });
 
     const cardsSummary = Object.entries(byCard).map(([m, sum]) => {
       const mObj = getMethodObj(m);
@@ -2108,9 +2019,6 @@
     alert("🎉 Período cerrado como MES PAGADO. Ya puedes descargar su Reporte PDF.");
   }
 
-  // =========================================================================
-  // 10. REPORTE PDF LIMPIO Y AMABLE (COLORES INSTITUCIONALES + CADA CONSUMO EN SU FILA)
-  // =========================================================================
   function openPdfModal() {
     const cur = document.getElementById("cycleFilter").value;
     if (cur !== "ALL") document.getElementById("pdfCycleSelect").value = cur;
@@ -2123,7 +2031,6 @@
     const meta = appState.cyclesMeta[cycleKey] || { label: cycleKey.toUpperCase(), periodText: "Período registrado", status: "Mes Pagado", closed: true, liquidations: [] };
     const txs = appState.transactions.filter(t => t.cycle === cycleKey).sort((a, b) => a.date.localeCompare(b.date));
 
-    // Ordenar tarjetas cronológicamente según cuál tuvo el PRIMER gasto en el período
     const cardOrder = [];
     const grouped = {};
     txs.forEach(t => {
@@ -2136,7 +2043,6 @@
 
     const grandTotal = txs.reduce((s, t) => s + Number(t.amount), 0);
 
-    // Tablas por tarjeta con color institucional y cada gasto individual en su propia fila
     const cardsHtml = cardOrder.map(methodName => {
       const mObj = getMethodObj(methodName);
       const items = grouped[methodName];
@@ -2215,7 +2121,6 @@
       `;
     }).join("");
 
-    // Tabla de liquidación fila por fila
     const liqRows = (meta.liquidations && meta.liquidations.length > 0)
       ? meta.liquidations
       : cardOrder.map(m => ({ concept: m, amount: grouped[m].reduce((s, x) => s + Number(x.amount), 0), type: "cargo" }));
@@ -2227,7 +2132,6 @@
       </tr>
     `).join("");
 
-    // Extracto de cuentas (BN, BCP UNSA, Caja Cusco) con ingresos azul y egresos rojo
     const accountsExtractHtml = Object.values(appState.bankAccounts).map(acc => {
       const sortedMovs = [...(acc.movs || [])].sort((a, b) => a.date.localeCompare(b.date));
       return `
@@ -2289,9 +2193,6 @@
     `;
   }
 
-  // =========================================================================
-  // 11. ANÁLISIS (TORTA SVG + FIN DE PERÍODO) Y CUENTAS BANCARIAS
-  // =========================================================================
   function renderAnalysis() {
     const cycle = document.getElementById("cycleFilter").value;
     const txs = appState.transactions.filter(t => cycle === "ALL" || t.cycle === cycle);
@@ -2370,12 +2271,7 @@
         .filter(p => p.cardName === c.name && (cycleFilterVal === "ALL" || p.cycle === cycleFilterVal))
         .reduce((s, p) => s + Number(p.amount || 0), 0);
       const pending = Math.max(0, Number((spent - paid).toFixed(2)));
-      return {
-        ...c,
-        spent: Number(spent.toFixed(2)),
-        paid: Number(paid.toFixed(2)),
-        pending
-      };
+      return { ...c, spent: Number(spent.toFixed(2)), paid: Number(paid.toFixed(2)), pending };
     });
   }
 
@@ -2399,7 +2295,6 @@
       targetSel.value = prevSelected;
     }
 
-    // Mostrar resumen compacto de saldos de tarjetas
     const activeStats = stats.filter(c => c.spent > 0 || c.paid > 0);
     summaryBox.innerHTML = activeStats.length
       ? activeStats.map(c => `
@@ -2415,7 +2310,6 @@
 
     updatePayCardSuggestedAmount();
 
-    // Historial reciente de pagos a tarjetas
     ensureCardPaymentsArray();
     const recentPayments = [...appState.cardPayments].sort((a, b) => b.date.localeCompare(a.date));
     if (historyBox) {
@@ -2507,7 +2401,6 @@
 
     saveState();
     renderPayCardSection();
-    renderPayCardSection();
     renderBankAccounts();
     renderAll();
     document.getElementById("payCardNote").value = "";
@@ -2537,7 +2430,6 @@
 
     appState.cardPayments = appState.cardPayments.filter(p => p.id !== paymentId);
     saveState();
-    renderPayCardSection();
     renderPayCardSection();
     renderBankAccounts();
     renderAll();
@@ -2597,17 +2489,13 @@
     const newBalStr = prompt("Saldo actual exacto (S/):", Number(acc.balance).toFixed(2));
     if (newBalStr === null) return;
     const newBal = parseFloat(newBalStr);
-    if (isNaN(newBal)) {
-      alert("Ingresa un monto numérico válido.");
-      return;
-    }
+    if (isNaN(newBal)) { alert("Ingresa un monto numérico válido."); return; }
     acc.name = newName.trim();
     acc.subtitle = newSub.trim();
     acc.balance = Number(newBal.toFixed(2));
     saveState();
     renderPayCardSection();
     renderBankAccounts();
-    renderPayCardSection();
     if (document.getElementById("pdfModal")?.classList.contains("open")) renderPdfPreview();
   }
 
@@ -2623,20 +2511,14 @@
     const newAmountStr = prompt("Monto (S/):", Number(mov.amount).toFixed(2));
     if (newAmountStr === null) return;
     const newAmount = parseFloat(newAmountStr);
-    if (isNaN(newAmount) || newAmount <= 0) {
-      alert("Monto inválido.");
-      return;
-    }
+    if (isNaN(newAmount) || newAmount <= 0) { alert("Monto inválido."); return; }
 
     const newTypeRaw = prompt("Tipo ('ingreso' o 'egreso'):", mov.type);
     if (newTypeRaw === null) return;
     const newType = newTypeRaw.trim().toLowerCase() === "egreso" ? "egreso" : "ingreso";
 
     const newDate = prompt("Fecha (YYYY-MM-DD):", mov.date);
-    if (newDate === null || !/^\d{4}-\d{2}-\d{2}$/.test(newDate.trim())) {
-      alert("Usa el formato de fecha YYYY-MM-DD.");
-      return;
-    }
+    if (newDate === null || !/^\d{4}-\d{2}-\d{2}$/.test(newDate.trim())) { alert("Usa el formato de fecha YYYY-MM-DD."); return; }
 
     const oldSigned = mov.type === "ingreso" ? Number(mov.amount) : -Number(mov.amount);
     const newSigned = newType === "ingreso" ? newAmount : -newAmount;
@@ -2680,16 +2562,8 @@
 
     ensureBankMovIds(key);
     const acc = appState.bankAccounts[key];
-    acc.movs.push({
-      id: `${key}-mov-${Date.now()}`,
-      date,
-      detail,
-      type,
-      amount: Number(amount.toFixed(2))
-    });
-    acc.balance = type === "ingreso"
-      ? Number((Number(acc.balance) + amount).toFixed(2))
-      : Number((Number(acc.balance) - amount).toFixed(2));
+    acc.movs.push({ id: `${key}-mov-${Date.now()}`, date, detail, type, amount: Number(amount.toFixed(2)) });
+    acc.balance = type === "ingreso" ? Number((Number(acc.balance) + amount).toFixed(2)) : Number((Number(acc.balance) - amount).toFixed(2));
     saveState();
     renderPayCardSection();
     renderBankAccounts();
@@ -2752,7 +2626,7 @@
           <div class="tx-meta">${c.feeNote || ""}</div>
         </div>
         ${idx >= 9
-          ? `<button class="tx-del" onclick="deleteCustomCard('${c.id.replace(/'/g, "\'")}')">Quitar</button>`
+          ? `<button class="tx-del" onclick="deleteCustomCard('${c.id.replace(/'/g, "\\'")}')">Quitar</button>`
           : `<span class="badge">Base</span>`}
       </div>
     `).join("");
@@ -2778,14 +2652,7 @@
     }
 
     appState.paymentMethods.push({
-      id: name,
-      name,
-      type,
-      closeDay,
-      payDay,
-      desgravamen,
-      color,
-      textColor: "#ffffff",
+      id: name, name, type, closeDay, payDay, desgravamen, color, textColor: "#ffffff",
       feeNote: desgravamen ? `${feeNote} · Desgravamen: ${desgravamen}` : feeNote
     });
 
@@ -2889,9 +2756,6 @@
     }
   }
 
-  // =========================================================================
-  // 12. EXPORTAR EXCEL (.CSV), RESPALDO JSON Y PIN
-  // =========================================================================
   function exportExcelCSV() {
     const headers = ["Periodo", "Fecha", "Tarjeta_Medio", "Comercio", "Categoria", "Tipo_Gasto", "Monto_PEN"];
     const rows = appState.transactions.map(t => [
@@ -2922,16 +2786,16 @@
         const parsed = JSON.parse(ev.target.result);
         if (parsed.transactions) {
           if (Array.isArray(parsed.transactions)) {
-          parsed.transactions = normalizeTransactionsList(parsed.transactions);
-        }
-        appState = parsed;
+            parsed.transactions = normalizeTransactionsList(parsed.transactions);
+          }
+          appState = parsed;
           if (!Array.isArray(appState.cardPayments)) appState.cardPayments = [];
           Object.keys(appState.bankAccounts || {}).forEach(ensureBankMovIds);
           saveState();
           refreshMethodSelects();
           renderAll();
           renderPayCardSection();
-    renderBankAccounts();
+          renderBankAccounts();
           renderManagedCards();
           renderMotor();
           renderMemberships();
@@ -2952,10 +2816,6 @@
     alert("🔒 PIN de seguridad guardado localmente.");
   }
 
-
-  // =========================================================================
-  // 13. SEGURIDAD BIOMÉTRICA (WEBAUTHN HUELLA DIGITAL DEL TELÉFONO) + PIN
-  // =========================================================================
   function checkInitialLock() {
     if (appState.bioEnabled || appState.pinHash) {
       document.getElementById("appLockOverlay").classList.add("active");
@@ -3061,9 +2921,6 @@
     document.getElementById("bioSetupStatus").textContent = "🔓 Bloqueo de seguridad desactivado.";
   }
 
-  // =========================================================================
-  // 14. CONSULTOR FINANCIERO IA EN PESTAÑA DE ANÁLISIS
-  // =========================================================================
   function askFinanceAI(presetQuestion) {
     const input = document.getElementById("aiChatInput");
     const q = (presetQuestion || input.value).trim();
@@ -3079,7 +2936,6 @@
     const creditTxs = list.filter(t => getMethodObj(t.method).type === "credit");
     const creditSum = creditTxs.reduce((s, t) => s + Number(t.amount), 0);
 
-    // Agrupar por tarjeta
     const byCard = {};
     creditTxs.forEach(t => { byCard[t.method] = (byCard[t.method] || 0) + Number(t.amount); });
     const cardBreakdown = Object.entries(byCard)
@@ -3087,7 +2943,6 @@
       .map(([m, v]) => `• <strong>${m}</strong>: S/ ${v.toFixed(2)} (cierra día ${getMethodObj(m).closeDay})`)
       .join("<br/>");
 
-    // Agrupar por categoría
     const byCat = {};
     list.forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + Number(t.amount); });
     const catBreakdown = Object.entries(byCat)
@@ -3126,7 +2981,6 @@
     }, 180);
   }
 
-  
   window.addEventListener("error", function(e) {
     const banner = document.createElement("div");
     banner.style.cssText = "position:fixed;bottom:70px;left:12px;right:12px;background:#fef2f2;color:#991b1b;border:1px solid #fca5a5;padding:10px 12px;border-radius:10px;font-size:12px;z-index:99999;box-shadow:0 4px 12px rgba(0,0,0,0.15);";
@@ -3137,315 +2991,310 @@
   window.addEventListener("DOMContentLoaded", () => { init(); checkInitialLock(); });
 </script>
 
-  <script id="speech-mic-fix">
-    (function() {
-      let activeRec = null;
-      let toastTimer = null;
+<script id="speech-mic-fix">
+  (function() {
+    let activeRec = null;
+    let toastTimer = null;
 
-      function isInstalledPwa() {
-        return (
-          window.matchMedia("(display-mode: standalone)").matches ||
-          window.matchMedia("(display-mode: minimal-ui)").matches ||
-          window.navigator.standalone === true
+    function isInstalledPwa() {
+      return (
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: minimal-ui)").matches ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function isAndroid() {
+      return /Android/i.test(navigator.userAgent || "");
+    }
+
+    function showToast(htmlContent, variant = "", autoHideMs = 0) {
+      const toast = document.getElementById("voiceLiveToast");
+      if (!toast) return;
+      if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+      toast.className = "voice-live-toast show" + (variant ? " " + variant : "");
+      toast.innerHTML = htmlContent;
+      if (autoHideMs > 0) {
+        toastTimer = setTimeout(() => { toast.classList.remove("show"); }, autoHideMs);
+      }
+    }
+
+    function hideToast() {
+      const toast = document.getElementById("voiceLiveToast");
+      if (toast) toast.classList.remove("show");
+    }
+
+    function setFabListening(isListening) {
+      const btn = document.getElementById("fabMicBtn");
+      if (!btn) return;
+      if (isListening) {
+        btn.classList.add("listening");
+        btn.innerHTML = "⏹️ Escuchando... (Toca para parar)";
+      } else {
+        btn.classList.remove("listening");
+        btn.innerHTML = "🎙️ Dictar Compra";
+      }
+    }
+
+    function stopActiveMic() {
+      if (activeRec) {
+        try { activeRec.abort(); } catch (e) {}
+        activeRec = null;
+      }
+      setFabListening(false);
+    }
+
+    function handleDirectTranscript(rawText) {
+      const raw = (rawText || "").trim();
+      if (!raw) return;
+      const lower = raw.toLowerCase();
+
+      const amountMatch = lower.match(/(\d+(?:[.,]\d{1,2})?)/);
+      const amount = amountMatch ? parseFloat(amountMatch[1].replace(",", ".")) : null;
+
+      let detectedMethod = null;
+      if (lower.includes("amex") || lower.includes("interbank")) detectedMethod = "Interbank Amex Black";
+      else if (lower.includes("io") || lower.includes("bcp")) detectedMethod = "BCP iO";
+      else if (lower.includes("oh") || lower.includes("sip")) detectedMethod = "Financiera Oh! / SIP";
+      else if (lower.includes("cmr") || lower.includes("falabella") || lower.includes("saga")) detectedMethod = "CMR Visa Signature";
+      else if (lower.includes("mastercard")) detectedMethod = "BBVA Mastercard Black";
+      else if (lower.includes("bbva") || lower.includes("visa")) detectedMethod = "BBVA Visa Signature";
+      else if (lower.includes("cencosud") || lower.includes("metro")) detectedMethod = "Cencosud Scotiabank";
+      else if (lower.includes("yape")) detectedMethod = "Yape";
+      else if (lower.includes("efectivo") || lower.includes("cash")) detectedMethod = "Efectivo";
+      else if (typeof getAllMethods === "function") {
+        const customMatch = getAllMethods().find(m => lower.includes(m.name.toLowerCase()));
+        if (customMatch) detectedMethod = customMatch.name;
+      }
+
+      let merchant = null;
+      const enMatch = raw.match(/(?:en|de|para)\s+([a-zA-Z0-9áéíóúñÁÉÍÓÚÑ\s]+?)(?:\s+con|\s+por|\s+pagu[eé]|$)/i);
+      if (enMatch && enMatch[1].trim().length > 1) {
+        merchant = enMatch[1].trim();
+      } else if (amount) {
+        const cleaned = raw.replace(amountMatch[0], "").replace(/soles|gast[eé]|pagu[eé]|compr[eé]|con|en/gi, "").trim();
+        if (cleaned.length > 1) merchant = cleaned;
+      }
+
+      let category = "Hogar/Otros";
+      if (/makro|mass|tottus|plaza vea|metro|leche|yogurt/.test(lower)) category = "Supermercado";
+      else if (/pollo|pizza|torta|menu|almuerzo|rappi|pedidosya|kfc/.test(lower)) category = "Alimentación";
+      else if (/gas|gasolina|taxi|aparka|cochera/.test(lower)) category = "Transporte";
+      else if (/entel|claro|bitel|fibra|luz|agua/.test(lower)) category = "Servicios";
+
+      const owner = /desgravamen/.test(lower) ? "Desgravamen" : (/dina|vender|reembols/.test(lower) ? "Reembolsable" : "Propio");
+      if (owner === "Desgravamen") category = "Seguro de Desgravamen";
+
+      if (amount && merchant && detectedMethod) {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        appState.transactions.push({
+          id: "v-" + Date.now(),
+          cycle: "nov-2026",
+          date: todayStr,
+          method: detectedMethod,
+          merchant: merchant.charAt(0).toUpperCase() + merchant.slice(1),
+          category: category,
+          owner: owner,
+          amount: amount
+        });
+        if (typeof expandedCardGroups === "object") {
+          expandedCardGroups[detectedMethod] = true;
+        }
+        saveState();
+        renderAll();
+        showToast(
+          `<div style="display:flex;justify-content:space-between;align-items:start;gap:8px;">
+            <div>
+              <div style="font-weight:800;font-size:13.5px;margin-bottom:2px;">✅ ¡Guardado directo!</div>
+              <div style="font-size:12.5px;opacity:0.95;"><strong>${merchant}</strong> · <strong>S/ ${amount.toFixed(2)}</strong> · ${detectedMethod}</div>
+            </div>
+            <button onclick="document.getElementById('voiceLiveToast').classList.remove('show')" style="background:none;border:none;color:#fff;font-weight:800;font-size:15px;cursor:pointer;">✕</button>
+          </div>`,
+          "success",
+          4500
         );
+        return;
       }
 
-      function isAndroid() {
-        return /Android/i.test(navigator.userAgent || "");
+      hideToast();
+      openVoiceInputFallback(raw);
+    }
+
+    function openVoiceInputFallback(prefillText = "", noticeHtml = "") {
+      if (typeof openVoiceModal === "function") {
+        openVoiceModal();
+      } else {
+        const m = document.getElementById("voiceModal");
+        if (m) m.classList.add("open");
       }
-
-      function showToast(htmlContent, variant = "", autoHideMs = 0) {
-        const toast = document.getElementById("voiceLiveToast");
-        if (!toast) return;
-        if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
-        toast.className = "voice-live-toast show" + (variant ? " " + variant : "");
-        toast.innerHTML = htmlContent;
-        if (autoHideMs > 0) {
-          toastTimer = setTimeout(() => {
-            toast.classList.remove("show");
-          }, autoHideMs);
-        }
+      const fb = document.getElementById("voiceAiFeedback");
+      if (fb && noticeHtml) {
+        fb.innerHTML = noticeHtml;
       }
-
-      function hideToast() {
-        const toast = document.getElementById("voiceLiveToast");
-        if (toast) toast.classList.remove("show");
-      }
-
-      function setFabListening(isListening) {
-        const btn = document.getElementById("fabMicBtn");
-        if (!btn) return;
-        if (isListening) {
-          btn.classList.add("listening");
-          btn.innerHTML = "⏹️ Escuchando... (Toca para parar)";
-        } else {
-          btn.classList.remove("listening");
-          btn.innerHTML = "🎙️ Dictar Compra";
-        }
-      }
-
-      function stopActiveMic() {
-        if (activeRec) {
-          try { activeRec.abort(); } catch (e) {}
-          activeRec = null;
-        }
-        setFabListening(false);
-      }
-
-      function handleDirectTranscript(rawText) {
-        const raw = (rawText || "").trim();
-        if (!raw) return;
-        const lower = raw.toLowerCase();
-
-        const amountMatch = lower.match(/(\d+(?:[.,]\d{1,2})?)/);
-        const amount = amountMatch ? parseFloat(amountMatch[1].replace(",", ".")) : null;
-
-        let detectedMethod = null;
-        if (lower.includes("amex") || lower.includes("interbank")) detectedMethod = "Interbank Amex Black";
-        else if (lower.includes("io") || lower.includes("bcp")) detectedMethod = "BCP iO";
-        else if (lower.includes("oh") || lower.includes("sip")) detectedMethod = "Financiera Oh! / SIP";
-        else if (lower.includes("cmr") || lower.includes("falabella") || lower.includes("saga")) detectedMethod = "CMR Visa Signature";
-        else if (lower.includes("mastercard")) detectedMethod = "BBVA Mastercard Black";
-        else if (lower.includes("bbva") || lower.includes("visa")) detectedMethod = "BBVA Visa Signature";
-        else if (lower.includes("cencosud") || lower.includes("metro")) detectedMethod = "Cencosud Scotiabank";
-        else if (lower.includes("yape")) detectedMethod = "Yape";
-        else if (lower.includes("efectivo") || lower.includes("cash")) detectedMethod = "Efectivo";
-        else if (typeof getAllMethods === "function") {
-          const customMatch = getAllMethods().find(m => lower.includes(m.name.toLowerCase()));
-          if (customMatch) detectedMethod = customMatch.name;
-        }
-
-        let merchant = null;
-        const enMatch = raw.match(/(?:en|de|para)\s+([a-zA-Z0-9áéíóúñÁÉÍÓÚÑ\s]+?)(?:\s+con|\s+por|\s+pagu[eé]|$)/i);
-        if (enMatch && enMatch[1].trim().length > 1) {
-          merchant = enMatch[1].trim();
-        } else if (amount) {
-          const cleaned = raw.replace(amountMatch[0], "").replace(/soles|gast[eé]|pagu[eé]|compr[eé]|con|en/gi, "").trim();
-          if (cleaned.length > 1) merchant = cleaned;
-        }
-
-        let category = "Hogar/Otros";
-        if (/makro|mass|tottus|plaza vea|metro|leche|yogurt/.test(lower)) category = "Supermercado";
-        else if (/pollo|pizza|torta|menu|almuerzo|rappi|pedidosya|kfc/.test(lower)) category = "Alimentación";
-        else if (/gas|gasolina|taxi|aparka|cochera/.test(lower)) category = "Transporte";
-        else if (/entel|claro|bitel|fibra|luz|agua/.test(lower)) category = "Servicios";
-
-        const owner = /desgravamen/.test(lower) ? "Desgravamen" : (/dina|vender|reembols/.test(lower) ? "Reembolsable" : "Propio");
-        if (owner === "Desgravamen") category = "Seguro de Desgravamen";
-
-        if (amount && merchant && detectedMethod) {
-          const todayStr = new Date().toISOString().slice(0, 10);
-          appState.transactions.push({
-            id: "v-" + Date.now(),
-            cycle: "nov-2026",
-            date: todayStr,
-            method: detectedMethod,
-            merchant: merchant.charAt(0).toUpperCase() + merchant.slice(1),
-            category: category,
-            owner: owner,
-            amount: amount
-          });
-          if (typeof expandedCardGroups === "object") {
-            expandedCardGroups[detectedMethod] = true;
+      const inputEl = document.getElementById("voiceTextInput");
+      if (inputEl) {
+        if (prefillText) inputEl.value = prefillText;
+        setTimeout(() => {
+          try { inputEl.focus(); } catch (e) {}
+          if (prefillText && typeof window.processVoiceCommand === "function") {
+            window.processVoiceCommand();
           }
-          saveState();
-          renderAll();
-          showToast(
-            `<div style="display:flex;justify-content:space-between;align-items:start;gap:8px;">
-              <div>
-                <div style="font-weight:800;font-size:13.5px;margin-bottom:2px;">✅ ¡Guardado directo!</div>
-                <div style="font-size:12.5px;opacity:0.95;"><strong>${merchant}</strong> · <strong>S/ ${amount.toFixed(2)}</strong> · ${detectedMethod}</div>
-              </div>
-              <button onclick="document.getElementById('voiceLiveToast').classList.remove('show')" style="background:none;border:none;color:#fff;font-weight:800;font-size:15px;cursor:pointer;">✕</button>
-            </div>`,
-            "success",
-            4500
-          );
-          return;
-        }
+        }, 100);
+      }
+    }
 
+    window.triggerDirectMic = function() {
+      if (activeRec) {
+        stopActiveMic();
         hideToast();
-        openVoiceInputFallback(raw);
+        return;
       }
 
-      function openVoiceInputFallback(prefillText = "", noticeHtml = "") {
-        if (typeof openVoiceModal === "function") {
-          openVoiceModal();
-        } else {
-          const m = document.getElementById("voiceModal");
-          if (m) m.classList.add("open");
-        }
-        const fb = document.getElementById("voiceAiFeedback");
-        if (fb && noticeHtml) {
-          fb.innerHTML = noticeHtml;
-        }
-        const inputEl = document.getElementById("voiceTextInput");
-        if (inputEl) {
-          if (prefillText) inputEl.value = prefillText;
-          setTimeout(() => {
-            try { inputEl.focus(); } catch (e) {}
-            if (prefillText && typeof window.processVoiceCommand === "function") {
-              window.processVoiceCommand();
-            }
-          }, 100);
-        }
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        openVoiceInputFallback(
+          "",
+          `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
+            <h3 style="color:#92400e;">🎙️ Dictado por teclado</h3>
+            <p style="color:#78350f;">Toca el cuadro de abajo y presiona el <strong>micrófono de tu teclado</strong> (Gboard) para dictar tu compra:</p>
+          </div>`
+        );
+        return;
       }
 
-      // Respuesta 100% SÍNCRONA al toque del usuario para conservar el gesto de usuario (user gesture)
-      // y evitar que un "await" previo bloquee SpeechRecognition en Android/Chrome.
-      window.triggerDirectMic = function() {
-        if (activeRec) {
-          stopActiveMic();
-          hideToast();
-          return;
-        }
+      try {
+        const rec = new SpeechRec();
+        activeRec = rec;
+        rec.lang = "es-PE";
+        rec.continuous = false;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
 
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRec) {
-          openVoiceInputFallback(
-            "",
-            `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
-              <h3 style="color:#92400e;">🎙️ Dictado por teclado</h3>
-              <p style="color:#78350f;">Toca el cuadro de abajo y presiona el <strong>micrófono de tu teclado</strong> (Gboard) para dictar tu compra:</p>
-            </div>`
-          );
-          return;
-        }
+        let finalTranscript = "";
+        let gotAudio = false;
 
-        try {
-          const rec = new SpeechRec();
-          activeRec = rec;
-          rec.lang = "es-PE";
-          rec.continuous = false;
-          rec.interimResults = true;
-          rec.maxAlternatives = 1;
+        showToast(
+          `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div style="font-weight:800;font-size:13px;">🎙️ Activando micrófono...</div>
+              <div id="directLiveText" style="font-size:12px;opacity:0.85;margin-top:2px;">Habla cuando veas &quot;Escuchando&quot;</div>
+            </div>
+            <button onclick="triggerDirectMic()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:5px 9px;border-radius:8px;font-size:11px;font-weight:700;">Cancelar</button>
+          </div>`
+        );
 
-          let finalTranscript = "";
-          let gotAudio = false;
-
-          // Feedback inmediato mientras arranca el motor de voz
-          showToast(
-            `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <div>
-                <div style="font-weight:800;font-size:13px;">🎙️ Activando micrófono...</div>
-                <div id="directLiveText" style="font-size:12px;opacity:0.85;margin-top:2px;">Habla cuando veas &quot;Escuchando&quot;</div>
-              </div>
-              <button onclick="triggerDirectMic()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:5px 9px;border-radius:8px;font-size:11px;font-weight:700;">Cancelar</button>
-            </div>`
-          );
-
-          const startWatchdog = setTimeout(() => {
-            if (!gotAudio && !finalTranscript) {
-              stopActiveMic();
-              hideToast();
-              const msg = isInstalledPwa()
-                ? `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
-                    <h3 style="color:#92400e;">🎙️ Usa el micrófono del teclado o abre en Chrome</h3>
-                    <p style="color:#78350f;margin-bottom:8px;">La app instalada en Android tiene el micrófono web restringido. Toca el cuadro de abajo y presiona el <strong>micrófono de tu teclado</strong>, o abre en Chrome:</p>
-                    <button class="btn btn-dark btn-sm" onclick="openInExternalChrome()">🌐 Abrir en Google Chrome</button>
-                  </div>`
-                : `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
-                    <p style="color:#92400e;">No se detectó audio. Toca el cuadro de abajo y usa el <strong>micrófono de tu teclado</strong>.</p>
-                  </div>`;
-              openVoiceInputFallback("", msg);
-            }
-          }, 3000);
-
-          rec.onstart = () => {
-            setFabListening(true);
-            showToast(
-              `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <div>
-                  <div style="font-weight:800;font-size:13px;">🎤 Escuchando... habla ahora</div>
-                  <div id="directLiveText" style="font-size:12px;opacity:0.85;margin-top:2px;">Ej: &quot;Gasté 45 soles en Makro con Cencosud&quot;</div>
-                </div>
-                <button onclick="triggerDirectMic()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:5px 9px;border-radius:8px;font-size:11px;font-weight:700;">Parar</button>
-              </div>`
-            );
-          };
-
-          rec.onaudiostart = () => {
-            gotAudio = true;
-            clearTimeout(startWatchdog);
-          };
-
-          rec.onspeechstart = () => {
-            gotAudio = true;
-            clearTimeout(startWatchdog);
-            const liveEl = document.getElementById("directLiveText");
-            if (liveEl) liveEl.innerHTML = "🎧 Captando tu voz...";
-          };
-
-          rec.onresult = (ev) => {
-            gotAudio = true;
-            clearTimeout(startWatchdog);
-            let txt = "";
-            for (let i = 0; i < ev.results.length; i++) {
-              txt += ev.results[i][0].transcript;
-            }
-            finalTranscript = txt.trim();
-            const liveEl = document.getElementById("directLiveText");
-            if (liveEl && finalTranscript) {
-              liveEl.innerHTML = `🗣️ <strong>&quot;${finalTranscript}&quot;</strong>`;
-            }
-          };
-
-          rec.onerror = (ev) => {
-            clearTimeout(startWatchdog);
+        const startWatchdog = setTimeout(() => {
+          if (!gotAudio && !finalTranscript) {
             stopActiveMic();
             hideToast();
-            const code = ev && ev.error ? ev.error : "error";
-            if (code === "aborted") return;
             const msg = isInstalledPwa()
               ? `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
                   <h3 style="color:#92400e;">🎙️ Usa el micrófono del teclado o abre en Chrome</h3>
-                  <p style="color:#78350f;margin-bottom:8px;">Android bloqueó el micrófono web (${code}) en el acceso directo. Presiona el <strong>micrófono de tu teclado</strong> aquí abajo o ábrelo en Chrome:</p>
+                  <p style="color:#78350f;margin-bottom:8px;">La app instalada en Android tiene el micrófono web restringido. Toca el cuadro de abajo y presiona el <strong>micrófono de tu teclado</strong>, o abre en Chrome:</p>
                   <button class="btn btn-dark btn-sm" onclick="openInExternalChrome()">🌐 Abrir en Google Chrome</button>
                 </div>`
               : `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
-                  <p style="color:#92400e;">Aviso de micrófono (${code}). Usa el micrófono de tu teclado aquí abajo.</p>
+                  <p style="color:#92400e;">No se detectó audio. Toca el cuadro de abajo y usa el <strong>micrófono de tu teclado</strong>.</p>
                 </div>`;
             openVoiceInputFallback("", msg);
-          };
+          }
+        }, 3000);
 
-          rec.onend = () => {
-            clearTimeout(startWatchdog);
-            stopActiveMic();
-            if (finalTranscript) {
-              handleDirectTranscript(finalTranscript);
-            } else {
-              hideToast();
-            }
-          };
-
-          rec.start();
-        } catch (err) {
-          stopActiveMic();
-          hideToast();
-          openVoiceInputFallback(
-            "",
-            `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
-              <p style="color:#92400e;">Toca el cuadro de texto y usa el <strong>micrófono de tu teclado</strong> para dictar tu compra:</p>
+        rec.onstart = () => {
+          setFabListening(true);
+          showToast(
+            `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div style="font-weight:800;font-size:13px;">🎤 Escuchando... habla ahora</div>
+                <div id="directLiveText" style="font-size:12px;opacity:0.85;margin-top:2px;">Ej: &quot;Gasté 45 soles en Makro con Cencosud&quot;</div>
+              </div>
+              <button onclick="triggerDirectMic()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:5px 9px;border-radius:8px;font-size:11px;font-weight:700;">Parar</button>
             </div>`
           );
-        }
-      };
+        };
 
-      window.openInExternalChrome = function() {
-        const cleanUrl = window.location.href.split("?")[0].split("#")[0];
-        if (isAndroid() && cleanUrl.startsWith("https://")) {
-          const noProto = cleanUrl.replace(/^https:\/\//i, "");
-          window.location.href = "intent://" + noProto + "#Intent;scheme=https;package=com.android.chrome;end";
-          return;
-        }
-        window.open(cleanUrl, "_blank");
-      };
+        rec.onaudiostart = () => {
+          gotAudio = true;
+          clearTimeout(startWatchdog);
+        };
 
-      window.startSpeechRecognition = function() {
-        if (typeof closeModal === "function") closeModal("voiceModal");
-        window.triggerDirectMic();
-      };
-    })();
-  </script>
+        rec.onspeechstart = () => {
+          gotAudio = true;
+          clearTimeout(startWatchdog);
+          const liveEl = document.getElementById("directLiveText");
+          if (liveEl) liveEl.innerHTML = "🎧 Captando tu voz...";
+        };
+
+        rec.onresult = (ev) => {
+          gotAudio = true;
+          clearTimeout(startWatchdog);
+          let txt = "";
+          for (let i = 0; i < ev.results.length; i++) {
+            txt += ev.results[i][0].transcript;
+          }
+          finalTranscript = txt.trim();
+          const liveEl = document.getElementById("directLiveText");
+          if (liveEl && finalTranscript) {
+            liveEl.innerHTML = `🗣️ <strong>&quot;${finalTranscript}&quot;</strong>`;
+          }
+        };
+
+        rec.onerror = (ev) => {
+          clearTimeout(startWatchdog);
+          stopActiveMic();
+          hideToast();
+          const code = ev && ev.error ? ev.error : "error";
+          if (code === "aborted") return;
+          const msg = isInstalledPwa()
+            ? `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
+                <h3 style="color:#92400e;">🎙️ Usa el micrófono del teclado o abre en Chrome</h3>
+                <p style="color:#78350f;margin-bottom:8px;">Android bloqueó el micrófono web (${code}) en el acceso directo. Presiona el <strong>micrófono de tu teclado</strong> aquí abajo o ábrelo en Chrome:</p>
+                <button class="btn btn-dark btn-sm" onclick="openInExternalChrome()">🌐 Abrir en Google Chrome</button>
+              </div>`
+            : `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
+                <p style="color:#92400e;">Aviso de micrófono (${code}). Usa el micrófono de tu teclado aquí abajo.</p>
+              </div>`;
+          openVoiceInputFallback("", msg);
+        };
+
+        rec.onend = () => {
+          clearTimeout(startWatchdog);
+          stopActiveMic();
+          if (finalTranscript) {
+            handleDirectTranscript(finalTranscript);
+          } else {
+            hideToast();
+          }
+        };
+
+        rec.start();
+      } catch (err) {
+        stopActiveMic();
+        hideToast();
+        openVoiceInputFallback(
+          "",
+          `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
+            <p style="color:#92400e;">Toca el cuadro de texto y usa el <strong>micrófono de tu teclado</strong> para dictar tu compra:</p>
+          </div>`
+        );
+      }
+    };
+
+    window.openInExternalChrome = function() {
+      const cleanUrl = window.location.href.split("?")[0].split("#")[0];
+      if (isAndroid() && cleanUrl.startsWith("https://")) {
+        const noProto = cleanUrl.replace(/^https:\/\//i, "");
+        window.location.href = "intent://" + noProto + "#Intent;scheme=https;package=com.android.chrome;end";
+        return;
+      }
+      window.open(cleanUrl, "_blank");
+    };
+
+    window.startSpeechRecognition = function() {
+      if (typeof closeModal === "function") closeModal("voiceModal");
+      window.triggerDirectMic();
+    };
+  })();
+</script>
 </body>
 </html>
