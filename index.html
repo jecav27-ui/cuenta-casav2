@@ -1644,9 +1644,8 @@
   }
 
   function parseVoucherText(rawText) {
-    const text = (rawText || "").replace(//g, "");
-    const lines = text.split("
-").map(l => l.replace(/[|]/g, " ").trim()).filter(Boolean);
+    const text = (rawText || "").replace(/\r/g, "");
+    const lines = text.split("\n").map(l => l.replace(/[|]/g, " ").trim()).filter(Boolean);
     const fullClean = text.replace(/\s+/g, " ").trim();
     const lower = fullClean.toLowerCase();
 
@@ -1811,8 +1810,7 @@
             method: parsed.method || parsed2.method,
             category: parsed.category || parsed2.category
           };
-          text = (text + "
-" + text2).trim();
+          text = (text + "\n" + text2).trim();
         }
       }
 
@@ -2796,8 +2794,7 @@
     const rows = appState.transactions.map(t => [
       t.cycle, t.date, `"${t.method}"`, `"${t.merchant}"`, `"${t.category}"`, t.owner, Number(t.amount).toFixed(2)
     ].join(","));
-    const csv = "﻿" + [headers.join(","), ...rows].join("
-");
+    const csv = "﻿" + [headers.join(","), ...rows].join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
