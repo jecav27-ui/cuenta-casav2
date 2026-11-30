@@ -455,7 +455,7 @@
           <div class="hero-pill">🏠 Propio: <strong class="sensitive" id="kpiPropio">S/ 955.49</strong></div>
           <div class="hero-pill">💳 A transferir TC/Yape: <strong class="sensitive" id="kpiCreditTransfer">S/ 365.05</strong></div>
           <div class="hero-pill">🔄 Reembolsable: <strong class="sensitive" id="kpiReemb">S/ 0.00</strong></div>
-          <div class="hero-pill">🛡️ Desgravamen est.: <strong>S/ 0.00</strong></div>
+          <div class="hero-pill">🛡️ Desgravamen: <strong class="sensitive" id="kpiDesgravamen">S/ 0.00</strong></div>
         </div>
       </div>
 
@@ -586,6 +586,7 @@
             <select id="regOwner">
               <option value="Propio">🏠 Propio (Casa)</option>
               <option value="Reembolsable">🔄 Reembolsable / Terceros</option>
+              <option value="Desgravamen">🛡️ Seguro de Desgravamen</option>
             </select>
           </div>
           <div>
@@ -1224,6 +1225,28 @@
   let hideSensitive = false;
   let pendingVoiceDraft = null;
 
+  function isDesgravamenTx(t) {
+    if (!t) return false;
+    if (t.owner === "Desgravamen") return true;
+    const desc = (t.merchant || "").toLowerCase();
+    const cat = (t.category || "").toLowerCase();
+    return desc.includes("desgravamen") || cat.includes("desgravamen");
+  }
+
+  function normalizeTransactionsList(txList) {
+    if (!Array.isArray(txList)) return [];
+    return txList.map(t => {
+      if (isDesgravamenTx(t)) {
+        return {
+          ...t,
+          owner: "Desgravamen",
+          category: "Seguro de Desgravamen"
+        };
+      }
+      return t;
+    });
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -1232,11 +1255,14 @@
         if (!parsed.paymentMethods || !Array.isArray(parsed.paymentMethods) || !parsed.paymentMethods.length) {
           parsed.paymentMethods = PAYMENT_METHODS.map(m => ({ ...m }));
         }
+        if (Array.isArray(parsed.transactions)) {
+          parsed.transactions = normalizeTransactionsList(parsed.transactions);
+        }
         return parsed;
       }
     } catch (e) {}
     return {
-      transactions: INITIAL_TRANSACTIONS,
+      transactions: normalizeTransactionsList(INITIAL_TRANSACTIONS),
       cyclesMeta: INITIAL_CYCLES_META,
       bankAccounts: INITIAL_BANK_ACCOUNTS,
       paymentMethods: PAYMENT_METHODS.map(m => ({ ...m })),
@@ -1354,8 +1380,9 @@
     list.sort((a, b) => a.date.localeCompare(b.date));
 
     const total = list.reduce((s, t) => s + Number(t.amount), 0);
-    const propio = list.filter(t => t.owner !== "Reembolsable").reduce((s, t) => s + Number(t.amount), 0);
-    const reemb = list.filter(t => t.owner === "Reembolsable").reduce((s, t) => s + Number(t.amount), 0);
+    const desgravamen = list.filter(t => isDesgravamenTx(t)).reduce((s, t) => s + Number(t.amount), 0);
+    const reemb = list.filter(t => !isDesgravamenTx(t) && t.owner === "Reembolsable").reduce((s, t) => s + Number(t.amount), 0);
+    const propio = list.filter(t => !isDesgravamenTx(t) && t.owner !== "Reembolsable").reduce((s, t) => s + Number(t.amount), 0);
     ensureCardPaymentsArray();
     const paidInCycle = appState.cardPayments
       .filter(p => cycle === "ALL" || p.cycle === cycle)
@@ -1370,6 +1397,7 @@
     document.getElementById("kpiPropio").textContent = fmt(propio);
     if (document.getElementById("kpiCreditTransfer")) document.getElementById("kpiCreditTransfer").textContent = fmt(creditTransfer);
     document.getElementById("kpiReemb").textContent = fmt(reemb);
+    if (document.getElementById("kpiDesgravamen")) document.getElementById("kpiDesgravamen").textContent = fmt(desgravamen);
     document.getElementById("kpiStatusBadge").textContent = meta.status;
 
     const container = document.getElementById("txListContainer");
@@ -1401,7 +1429,7 @@
         const initials = mName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
 
         const itemsHtml = items.map(t => {
-          const reembTag = t.owner === "Reembolsable" ? `<span class="badge warn">Reembolsable</span>` : "";
+          const reembTag = isDesgravamenTx(t) ? `<span class="badge blue">🛡️ Desgravamen</span>` : (t.owner === "Reembolsable" ? `<span class="badge warn">Reembolsable</span>` : "");
           return `
             <div class="tx-item">
               <div class="tx-left">
@@ -1451,7 +1479,7 @@
       document.getElementById("listCountTitle").textContent = `Consumos Individuales (${list.length})`;
       container.innerHTML = list.map(t => {
         const mObj = getMethodObj(t.method);
-        const reembTag = t.owner === "Reembolsable" ? `<span class="badge warn">Reembolsable</span>` : "";
+        const reembTag = isDesgravamenTx(t) ? `<span class="badge blue">🛡️ Desgravamen</span>` : (t.owner === "Reembolsable" ? `<span class="badge warn">Reembolsable</span>` : "");
         return `
           <div class="tx-item">
             <div class="tx-left">
@@ -1617,14 +1645,16 @@
   // =========================================================================
   function handleManualSubmit(e) {
     e.preventDefault();
+    const merchantVal = document.getElementById("regMerchant").value.trim();
+    const isDesg = /desgravamen/i.test(merchantVal) || document.getElementById("regOwner").value === "Desgravamen";
     const tx = {
       id: "tx-" + Date.now(),
       date: document.getElementById("regDate").value,
       amount: parseFloat(document.getElementById("regAmount").value),
-      merchant: document.getElementById("regMerchant").value.trim(),
+      merchant: merchantVal,
       method: document.getElementById("regMethod").value,
-      category: document.getElementById("regCategory").value,
-      owner: document.getElementById("regOwner").value,
+      category: isDesg ? "Seguro de Desgravamen" : document.getElementById("regCategory").value,
+      owner: isDesg ? "Desgravamen" : document.getElementById("regOwner").value,
       cycle: document.getElementById("regCycle").value
     };
     appState.transactions.push(tx);
@@ -1797,7 +1827,8 @@
     else if (/gas|gasolina|taxi|aparka|cochera/.test(lower)) category = "Transporte";
     else if (/entel|claro|bitel|fibra|luz|agua/.test(lower)) category = "Servicios";
 
-    const owner = /dina|vender|reembols/.test(lower) ? "Reembolsable" : "Propio";
+    const owner = /desgravamen/.test(lower) ? "Desgravamen" : (/dina|vender|reembols/.test(lower) ? "Reembolsable" : "Propio");
+    if (owner === "Desgravamen") category = "Seguro de Desgravamen";
 
     pendingVoiceDraft = { amount, merchant, method: detectedMethod, category, owner };
 
@@ -2758,7 +2789,10 @@
       try {
         const parsed = JSON.parse(ev.target.result);
         if (parsed.transactions) {
-          appState = parsed;
+          if (Array.isArray(parsed.transactions)) {
+          parsed.transactions = normalizeTransactionsList(parsed.transactions);
+        }
+        appState = parsed;
           if (!Array.isArray(appState.cardPayments)) appState.cardPayments = [];
           Object.keys(appState.bankAccounts || {}).forEach(ensureBankMovIds);
           saveState();
@@ -3064,7 +3098,8 @@
         else if (/gas|gasolina|taxi|aparka|cochera/.test(lower)) category = "Transporte";
         else if (/entel|claro|bitel|fibra|luz|agua/.test(lower)) category = "Servicios";
 
-        const owner = /dina|vender|reembols/.test(lower) ? "Reembolsable" : "Propio";
+        const owner = /desgravamen/.test(lower) ? "Desgravamen" : (/dina|vender|reembols/.test(lower) ? "Reembolsable" : "Propio");
+        if (owner === "Desgravamen") category = "Seguro de Desgravamen";
 
         if (amount && merchant && detectedMethod) {
           const todayStr = new Date().toISOString().slice(0, 10);
