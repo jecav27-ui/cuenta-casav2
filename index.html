@@ -278,7 +278,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-sheet {
-      background: #fff; width: 100%; max-width: 720px;
+      background: #fff; width: 100%; max-width: 780px;
       border-radius: 18px; padding: 18px;
       max-height: 90vh; overflow-y: auto;
       box-shadow: 0 20px 40px rgba(0,0,0,0.25);
@@ -286,36 +286,64 @@
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
     .close-x { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; font-weight: 700; cursor: pointer; }
 
-    /* PDF Report Sheet Preview */
+    /* PDF Report Sheet Preview - Optimizado: letra más legible y filas compactas en 1 línea */
     .pdf-paper {
       background: #fff;
       border: 1px solid #cbd5e1;
-      padding: 18px;
+      padding: 14px;
       border-radius: 8px;
-      font-size: 12px;
+      font-size: 12.5px;
       color: #111827;
+      line-height: 1.25;
     }
     .pdf-header-bar {
       display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 2px solid #0f3d3e; padding-bottom: 10px; margin-bottom: 14px;
+      border-bottom: 2px solid #0f3d3e; padding-bottom: 8px; margin-bottom: 10px;
       flex-wrap: wrap; gap: 8px;
     }
-    .pdf-month-title { font-size: 20px; font-weight: 900; color: #0f3d3e; text-transform: uppercase; }
+    .pdf-month-title { font-size: 19px; font-weight: 900; color: #0f3d3e; text-transform: uppercase; line-height: 1.15; }
     .pdf-period-sub { font-size: 12.5px; color: #334155; font-weight: 600; margin-top: 2px; }
     .pdf-status-pill {
-      padding: 6px 12px; border-radius: 6px; font-weight: 800; font-size: 12px;
+      padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 12px;
       background: #dcfce7; color: #166534; border: 1px solid #86efac;
     }
     .pdf-status-pill.open { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
-    .pdf-card-block { margin-bottom: 16px; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; }
+    .pdf-card-block { margin-bottom: 10px; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; }
     .pdf-card-banner {
-      padding: 8px 12px; color: #fff; font-weight: 800; font-size: 13px;
+      padding: 5px 10px; color: #fff; font-weight: 800; font-size: 13px;
       display: flex; justify-content: space-between; align-items: center;
+      line-height: 1.2;
     }
-    .pdf-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-    .pdf-table th { background: #f8fafc; text-align: left; padding: 6px 8px; border-bottom: 1px solid #cbd5e1; color: #475569; font-weight: 700; }
-    .pdf-table td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; }
-    .pdf-table tr.subtotal-row td { font-weight: 800; border-top: 1.5px solid #94a3b8; border-bottom: none; }
+    .pdf-table { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.2; }
+    .pdf-table th {
+      background: #f8fafc; text-align: left; padding: 4px 7px;
+      border-bottom: 1px solid #cbd5e1; color: #334155; font-weight: 700;
+      font-size: 12px; white-space: nowrap;
+    }
+    .pdf-table td {
+      padding: 3.5px 7px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+    .pdf-col-date { width: 46px; white-space: nowrap; }
+    .pdf-col-cat {
+      width: 175px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 12px;
+    }
+    .pdf-col-amt { width: 82px; white-space: nowrap; }
+    .pdf-table tr.subtotal-row td {
+      font-weight: 800;
+      border-top: 1.5px solid #94a3b8;
+      border-bottom: none;
+      padding: 4.5px 7px;
+    }
+    .pdf-table tr.status-row td {
+      padding: 4px 7px;
+      font-size: 12px;
+    }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .txt-blue { color: #1d4ed8; font-weight: 700; }
     .txt-red { color: #dc2626; font-weight: 700; }
@@ -324,7 +352,7 @@
     .tab-pane.active { display: block; }
 
     @media print {
-      @page { size: A4 portrait; margin: 12mm; }
+      @page { size: A4 portrait; margin: 9mm 10mm; }
       html, body {
         background: #ffffff !important; height: auto !important; overflow: visible !important;
         margin: 0 !important; padding: 0 !important;
@@ -343,11 +371,21 @@
         padding: 0 !important; margin: 0 !important;
       }
       .no-print { display: none !important; }
-      .pdf-paper { border: none !important; padding: 0 !important; width: 100% !important; overflow: visible !important; }
-      .pdf-card-block, .pdf-account-block { break-inside: avoid !important; page-break-inside: avoid !important; margin-bottom: 12px !important; }
-      .pdf-table { width: 100% !important; border-collapse: collapse !important; }
+      .pdf-paper {
+        border: none !important; padding: 0 !important; width: 100% !important;
+        overflow: visible !important; font-size: 12px !important; line-height: 1.18 !important;
+      }
+      .pdf-header-bar { padding-bottom: 6px !important; margin-bottom: 8px !important; }
+      .pdf-card-block, .pdf-account-block {
+        break-inside: avoid !important; page-break-inside: avoid !important;
+        margin-bottom: 8px !important;
+      }
+      .pdf-card-banner { padding: 4px 8px !important; font-size: 12.5px !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .pdf-table { width: 100% !important; border-collapse: collapse !important; font-size: 12px !important; line-height: 1.15 !important; }
+      .pdf-table th { padding: 3.5px 6px !important; font-size: 11.5px !important; }
+      .pdf-table td { padding: 3px 6px !important; }
+      .pdf-col-cat { width: 185px !important; white-space: nowrap !important; font-size: 11.5px !important; }
       .pdf-table tr { break-inside: avoid !important; page-break-inside: avoid !important; }
-      .pdf-card-banner { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     }
   </style>
 </head>
@@ -1606,12 +1644,12 @@
   }
 
   function parseVoucherText(rawText) {
-    const text = (rawText || "").replace(/\r/g, "");
-    const lines = text.split("\n").map(l => l.replace(/[|]/g, " ").trim()).filter(Boolean);
+    const text = (rawText || "").replace(//g, "");
+    const lines = text.split("
+").map(l => l.replace(/[|]/g, " ").trim()).filter(Boolean);
     const fullClean = text.replace(/\s+/g, " ").trim();
     const lower = fullClean.toLowerCase();
 
-    // 1. Monto total
     let amount = null;
     const paidLabelMatch = fullClean.match(/(?:importe\s*pagado|total\s*a\s*pagar|importe\s*total|monto\s*pagado|yapeaste|transferiste|total)\s*[:\-]?\s*(?:s\/?\.?\s*|pen\s*)?(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)/i);
     if (paidLabelMatch) {
@@ -1636,14 +1674,13 @@
     }
 
     if (!amount || isNaN(amount)) {
-      const decAny = fullClean.match(/\b(\d{1,3}(?:,\d{3})*\.\d{2}|\d+[.,]\d{2})\b/);
+      const decAny = fullClean.match(/(\d{1,3}(?:,\d{3})*\.\d{2}|\d+[.,]\d{2})/);
       if (decAny) {
         const v = parseMoneyToken(decAny[1]);
         if (!isNaN(v) && v > 0) amount = v;
       }
     }
 
-    // 2. Comercio / Servicio
     let merchant = "";
     const serviceFieldMatch = fullClean.match(/(?:nombre\s*del\s*servicio|servicio|comercio|establecimiento|beneficiario|destinatario|yapeo\s*a|pagaste\s*a)\s*[:\-]?\s*([a-zA-Z0-9áéíóúñÁÉÍÓÚÑ\s._\-]{2,45}?)(?=\s+(?:referencia|nombre\s*del\s*titular|titular|documento|fecha|hora|forma\s*de\s*pago|comisi[oó]n|tipo\s*de\s*operaci[oó]n|n[uú]mero\s*de\s*operaci[oó]n|total|importe|s\/?\.)|$)/i);
     if (serviceFieldMatch && serviceFieldMatch[1]) {
@@ -1659,7 +1696,7 @@
         { re: /sedapar/i, label: "SEDAPAR" },
         { re: /seal/i, label: "SEAL" },
         { re: /makro/i, label: "Makro" },
-        { re: /tiendas\s*mass|\bmass\b/i, label: "Mass" },
+        { re: /tiendas\s*mass|mass/i, label: "Mass" },
         { re: /tottus/i, label: "Tottus" },
         { re: /plaza\s*vea/i, label: "Plaza Vea" },
         { re: /metro/i, label: "Metro" },
@@ -1685,10 +1722,9 @@
       if (candidateLine) merchant = candidateLine.slice(0, 65);
     }
 
-    // 3. Fecha
     let isoDate = "";
-    const slashDate4 = fullClean.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
-    const slashDate2 = fullClean.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})\b/);
+    const slashDate4 = fullClean.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})/);
+    const slashDate2 = fullClean.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})/);
     if (slashDate4) {
       isoDate = `${slashDate4[3]}-${slashDate4[2].padStart(2, "0")}-${slashDate4[1].padStart(2, "0")}`;
     } else if (slashDate2) {
@@ -1708,25 +1744,23 @@
         nov: "11", noviembre: "11",
         dic: "12", diciembre: "12"
       };
-      const textDate = lower.match(/\b(\d{1,2})\s+(?:de\s+)?(ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-z]*(?:\s+(?:del?\s+)?(20\d{2}))?\b/i);
+      const textDate = lower.match(/(\d{1,2})\s+(?:de\s+)?(ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-z]*(?:\s+(?:del?\s+)?(20\d{2}))?/i);
       if (textDate && monthsEs[textDate[2].toLowerCase()]) {
         const yr = textDate[3] || "2026";
         isoDate = `${yr}-${monthsEs[textDate[2].toLowerCase()]}-${textDate[1].padStart(2, "0")}`;
       }
     }
 
-    // 4. Medio de pago
     let method = null;
     if (/credito\s*sip|financiera\s*oh|0137|1036/.test(lower)) method = "Financiera Oh! / SIP";
     else if (/cencosud|0783/.test(lower)) method = "Cencosud Scotiabank";
     else if (/cmr|falabella|2450/.test(lower)) method = "CMR Visa Signature";
     else if (/amex|american\s*express|2198/.test(lower)) method = "Interbank Amex Black";
-    else if (/6491|\bio\b/.test(lower)) method = "BCP iO";
+    else if (/6491|io/.test(lower)) method = "BCP iO";
     else if (/2153|mastercard/.test(lower)) method = "BBVA Mastercard Black";
     else if (/0416|visa\s*signature|bbva/.test(lower)) method = "BBVA Visa Signature";
     else if (/yape|yapeaste|plin/.test(lower)) method = "Yape";
 
-    // 5. Categoría
     let category = null;
     if (/makro|mass|tottus|plaza vea|metro|leche|yogurt|arroz|azucar|hard discount|huevo|aceite/.test(lower)) category = "Mercado y Alimentación";
     else if (/pollo|pizza|torta|menu|almuerzo|rappi|pedidosya|kfc|chicharron|little caesars|tabl[oó]n/.test(lower)) category = "Comida y Delivery";
@@ -1777,7 +1811,8 @@
             method: parsed.method || parsed2.method,
             category: parsed.category || parsed2.category
           };
-          text = (text + "\n" + text2).trim();
+          text = (text + "
+" + text2).trim();
         }
       }
 
@@ -2050,10 +2085,10 @@
 
       const rowsHtml = items.map(item => `
         <tr>
-          <td style="width:78px;">${item.date.slice(5).split("-").reverse().join("/")}</td>
+          <td class="pdf-col-date">${item.date.slice(5).split("-").reverse().join("/")}</td>
           <td>${item.merchant}${item.owner === "Reembolsable" ? " <em>(Reembolsable)</em>" : ""}</td>
-          <td style="width:105px;">${item.category}</td>
-          <td class="num" style="width:82px;">S/ ${Number(item.amount).toFixed(2)}</td>
+          <td class="pdf-col-cat" title="${item.category}">${item.category}</td>
+          <td class="num pdf-col-amt">S/ ${Number(item.amount).toFixed(2)}</td>
         </tr>
       `).join("");
 
@@ -2099,19 +2134,19 @@
           <table class="pdf-table">
             <thead>
               <tr>
-                <th>Fecha</th>
+                <th class="pdf-col-date">Fecha</th>
                 <th>Comercio / Descripción</th>
-                <th>Clasificación</th>
-                <th class="num">Monto</th>
+                <th class="pdf-col-cat">Clasificación</th>
+                <th class="num pdf-col-amt">Monto</th>
               </tr>
             </thead>
             <tbody>
               ${rowsHtml}
               <tr class="subtotal-row" style="background:${mObj.color}18;">
                 <td colspan="3">SUBTOTAL ${methodName.toUpperCase()}</td>
-                <td class="num">S/ ${sub.toFixed(2)}</td>
+                <td class="num pdf-col-amt">S/ ${sub.toFixed(2)}</td>
               </tr>
-              <tr style="background:${statusBg};color:${statusColor};font-weight:700;">
+              <tr class="status-row" style="background:${statusBg};color:${statusColor};font-weight:700;">
                 <td colspan="2">Estado: ${statusText}</td>
                 <td colspan="2" class="num">Pagado con: ${originText}</td>
               </tr>
@@ -2135,17 +2170,17 @@
     const accountsExtractHtml = Object.values(appState.bankAccounts).map(acc => {
       const sortedMovs = [...(acc.movs || [])].sort((a, b) => a.date.localeCompare(b.date));
       return `
-      <div class="pdf-account-block" style="margin-top:10px;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;">
-        <div style="background:#f1f5f9;padding:6px 10px;font-weight:800;display:flex;justify-content:space-between;">
+      <div class="pdf-account-block" style="margin-top:8px;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;">
+        <div style="background:#f1f5f9;padding:4px 8px;font-weight:800;font-size:12px;display:flex;justify-content:space-between;">
           <span>${acc.name} — <span style="font-weight:400;color:#475569;">${acc.subtitle}</span></span>
           <span>Saldo Actual: S/ ${Number(acc.balance).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         </div>
         <table class="pdf-table">
-          <thead><tr><th style="width:82px;">Fecha</th><th>Detalle del Movimiento</th><th class="num" style="width:105px;">Monto</th></tr></thead>
+          <thead><tr><th class="pdf-col-date">Fecha</th><th>Detalle del Movimiento</th><th class="num" style="width:105px;">Monto</th></tr></thead>
           <tbody>
             ${sortedMovs.length ? sortedMovs.map(m => `
               <tr>
-                <td>${m.date.slice(5).split("-").reverse().join("/")}</td>
+                <td class="pdf-col-date">${m.date.slice(5).split("-").reverse().join("/")}</td>
                 <td>${m.detail}</td>
                 <td class="num ${m.type === 'ingreso' ? 'txt-blue' : 'txt-red'}">
                   ${m.type === 'ingreso' ? '+' : '-'} S/ ${Number(m.amount).toFixed(2)}
@@ -2186,7 +2221,7 @@
         </table>
       </div>
 
-      <div style="margin-top:14px;">
+      <div style="margin-top:10px;">
         <strong style="font-size:12.5px;color:#0f3d3e;">EXTRACTO DE CUENTAS (INGRESOS EN AZUL · EGRESOS EN ROJO)</strong>
         ${accountsExtractHtml}
       </div>
@@ -2626,7 +2661,7 @@
           <div class="tx-meta">${c.feeNote || ""}</div>
         </div>
         ${idx >= 9
-          ? `<button class="tx-del" onclick="deleteCustomCard('${c.id.replace(/'/g, "\\'")}')">Quitar</button>`
+          ? `<button class="tx-del" onclick="deleteCustomCard('${c.id.replace(/'/g, "\'")}')">Quitar</button>`
           : `<span class="badge">Base</span>`}
       </div>
     `).join("");
@@ -2712,7 +2747,7 @@
 
       let detectedName = "";
       if (/interbank|amex|american express/.test(lower)) detectedName = "Interbank ";
-      else if (/bcp|banco de cr[eé]dito|\bio\b/.test(lower)) detectedName = "BCP ";
+      else if (/bcp|banco de cr[eé]dito|io/.test(lower)) detectedName = "BCP ";
       else if (/bbva/.test(lower)) detectedName = "BBVA ";
       else if (/scotiabank|cencosud/.test(lower)) detectedName = "Scotiabank ";
       else if (/falabella|cmr/.test(lower)) detectedName = "CMR Falabella ";
@@ -2761,7 +2796,8 @@
     const rows = appState.transactions.map(t => [
       t.cycle, t.date, `"${t.method}"`, `"${t.merchant}"`, `"${t.category}"`, t.owner, Number(t.amount).toFixed(2)
     ].join(","));
-    const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+    const csv = "﻿" + [headers.join(","), ...rows].join("
+");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
