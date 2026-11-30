@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -1988,6 +1988,39 @@
         </tr>
       `).join("");
 
+      ensureCardPaymentsArray();
+      const cyclePayments = appState.cardPayments.filter(p => p.cardName === methodName && p.cycle === cycleKey);
+      const paidForMethod = Number(cyclePayments.reduce((s, p) => s + Number(p.amount || 0), 0).toFixed(2));
+      const pendingForMethod = Math.max(0, Number((sub - paidForMethod).toFixed(2)));
+      const sourcesList = [...new Set(cyclePayments.map(p => p.sourceLabel).filter(Boolean))];
+
+      let statusText = "";
+      let statusColor = "#92400e";
+      let statusBg = "#fef3c7";
+      let originText = "Sin pago registrado";
+
+      if (mObj.type === "cash") {
+        statusText = "💵 Pagado al contado (Efectivo)";
+        statusColor = "#166534";
+        statusBg = "#dcfce7";
+        originText = "Efectivo";
+      } else if (paidForMethod >= sub && sub > 0) {
+        statusText = "✅ Pagado completo";
+        statusColor = "#166534";
+        statusBg = "#dcfce7";
+        originText = sourcesList.length ? sourcesList.join(" + ") : "Liquidado";
+      } else if (paidForMethod > 0) {
+        statusText = `⚠️ Pago parcial (Pagado S/ ${paidForMethod.toFixed(2)} · Pendiente S/ ${pendingForMethod.toFixed(2)})`;
+        statusColor = "#92400e";
+        statusBg = "#fef3c7";
+        originText = sourcesList.length ? sourcesList.join(" + ") : "Parcial";
+      } else {
+        statusText = `⏳ Pendiente de pago (S/ ${pendingForMethod.toFixed(2)})`;
+        statusColor = "#991b1b";
+        statusBg = "#fee2e2";
+        originText = "Por pagar";
+      }
+
       return `
         <div class="pdf-card-block">
           <div class="pdf-card-banner" style="background:${mObj.color};color:${mObj.textColor};">
@@ -2008,6 +2041,10 @@
               <tr class="subtotal-row" style="background:${mObj.color}18;">
                 <td colspan="3">SUBTOTAL ${methodName.toUpperCase()}</td>
                 <td class="num">S/ ${sub.toFixed(2)}</td>
+              </tr>
+              <tr style="background:${statusBg};color:${statusColor};font-weight:700;">
+                <td colspan="2">Estado: ${statusText}</td>
+                <td colspan="2" class="num">Pagado con: ${originText}</td>
               </tr>
             </tbody>
           </table>
