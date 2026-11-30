@@ -1,0 +1,3183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f3d3e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Cuenta Casa" />
+  <title>Cuenta Casa — Control Financiero Personal</title>
+  <link id="pwa-manifest" rel="manifest" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #0f3d3e;
+      --primary-light: #1e5f5b;
+      --accent: #059669;
+      --accent-soft: #ecfdf5;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 96px;
+      line-height: 1.4;
+    }
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary) 0%, #134e4a 100%);
+      color: #fff;
+      padding: 16px 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+    }
+    .topbar-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(255,255,255,0.16);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; letter-spacing: 0.5px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 800; }
+    .brand p { font-size: 11px; opacity: 0.85; }
+    .top-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+    .chip-btn {
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .chip-btn.gold { background: #f59e0b; border-color: #f59e0b; color: #111827; font-weight: 700; }
+    .chip-btn.emerald { background: #10b981; border-color: #10b981; color: #fff; font-weight: 700; }
+
+    /* Container & Cards */
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--text); }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .badge.blue { background: var(--blue-soft); color: var(--blue); }
+
+    /* Hero KPI */
+    .hero-kpi {
+      background: linear-gradient(135deg, #064e3b 0%, #0f766e 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .hero-label { font-size: 12px; opacity: 0.9; font-weight: 600; }
+    .hero-amount { font-size: 32px; font-weight: 800; margin: 4px 0; letter-spacing: -0.5px; }
+    .hero-sub { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; }
+    .hero-pill { background: rgba(255,255,255,0.16); padding: 5px 10px; border-radius: 8px; }
+
+    /* Forms & Inputs */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-full { grid-column: 1 / -1; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid #cbd5e1; font-size: 14px; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(5,150,105,0.12); }
+    .btn {
+      width: 100%; padding: 12px 16px; border-radius: 11px; border: none;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-dark { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; width: auto; }
+
+    
+    /* View Toggle & Expandable Card Accordion */
+    .view-toggle {
+      display: flex; gap: 6px; margin-bottom: 12px; background: #f1f5f9; padding: 4px; border-radius: 10px;
+    }
+    .view-pill {
+      flex: 1; border: none; background: transparent; padding: 7px 10px; border-radius: 8px;
+      font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .view-pill.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .card-group {
+      border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; background: #fff;
+    }
+    .card-group-head {
+      padding: 12px; display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; user-select: none; transition: background 0.15s;
+    }
+    .card-group-head:hover { background: #f8fafc; }
+    .card-group-left { display: flex; align-items: center; gap: 10px; }
+    .card-group-badge {
+      width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; font-size: 12px; flex-shrink: 0;
+    }
+    .card-group-body {
+      display: none; border-top: 1px solid var(--border); padding: 6px 12px 10px; background: #fafbfc;
+    }
+    .card-group.open .card-group-body { display: block; }
+    .card-group-chevron { font-size: 12px; color: var(--muted); transition: transform 0.2s; display: inline-block; margin-left: 6px; }
+    .card-group.open .card-group-chevron { transform: rotate(180deg); }
+
+    
+    /* Lock Screen Overlay (Biometría / PIN) */
+    .lock-overlay {
+      display: none; position: fixed; inset: 0; z-index: 9999;
+      background: linear-gradient(160deg, #072122 0%, #0f3d3e 55%, #064e3b 100%);
+      color: #fff; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+    }
+    .lock-overlay.active { display: flex; }
+    .lock-circle {
+      width: 76px; height: 76px; border-radius: 50%;
+      background: rgba(255,255,255,0.14); border: 2px solid rgba(255,255,255,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 34px; margin-bottom: 16px;
+    }
+
+    /* Consultor Financiero IA Chat */
+    .ai-chat-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; max-height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ai-msg {
+      padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; max-width: 90%;
+    }
+    .ai-msg.bot { background: #ffffff; border: 1px solid #cbd5e1; color: var(--text); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .ai-msg.user { background: var(--primary); color: #ffffff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .ai-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .ai-chip {
+      background: var(--accent-soft); color: #065f46; border: 1px solid #a7f3d0;
+      padding: 6px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Transaction list */
+    .tx-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 0; border-bottom: 1px solid var(--border); gap: 10px;
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-left { flex: 1; min-width: 0; }
+    .tx-title { font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .card-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .tx-right { text-align: right; flex-shrink: 0; }
+    .tx-amount { font-size: 15px; font-weight: 800; color: var(--text); }
+    .tx-del { background: none; border: none; color: #94a3b8; font-size: 12px; cursor: pointer; margin-top: 2px; }
+
+    /* Recommendation cards */
+    .rec-box {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .rec-box h3 { font-size: 14px; color: #065f46; margin-bottom: 4px; }
+    .rec-box p { font-size: 12.5px; color: #047857; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #ffffff; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; align-items: center;
+      padding: 6px 4px 10px; z-index: 45;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 4px 8px; cursor: pointer;
+    }
+    .nav-btn span.ico { font-size: 19px; }
+    .nav-btn.active { color: var(--primary); font-weight: 800; }
+
+    /* Floating Voice Toast (1-Step Direct Dictation without opening Modal) */
+    .voice-live-toast {
+      position: fixed; left: 14px; right: 14px; bottom: 132px;
+      background: #0f172a; color: #fff;
+      border-radius: 16px; padding: 14px 16px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35);
+      z-index: 55; display: none;
+      border: 1px solid rgba(255,255,255,0.14);
+      animation: slideUpToast 0.2s ease-out;
+    }
+    .voice-live-toast.show { display: block; }
+    .voice-live-toast.success { background: #064e3b; border-color: #10b981; }
+    .voice-live-toast.warn { background: #78350f; border-color: #f59e0b; }
+    @keyframes slideUpToast {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes pulseMic {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.65); }
+      70% { box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    .fab-mic.listening {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+      animation: pulseMic 1.3s infinite;
+    }
+    /* Floating Voice Mic Button */
+    .fab-mic {
+      position: fixed; right: 16px; bottom: 74px;
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #fff; border: none; border-radius: 999px;
+      padding: 13px 18px; font-size: 14px; font-weight: 800;
+      box-shadow: 0 6px 20px rgba(5, 150, 105, 0.4);
+      cursor: pointer; z-index: 46;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.65); z-index: 60;
+      align-items: flex-end; justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: #fff; width: 100%; max-width: 720px;
+      border-radius: 18px; padding: 18px;
+      max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .close-x { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; font-weight: 700; cursor: pointer; }
+
+    /* PDF Report Sheet Preview (Notebook Executive Format) */
+    .pdf-paper {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      padding: 18px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #111827;
+    }
+    .pdf-header-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 2px solid #0f3d3e; padding-bottom: 10px; margin-bottom: 14px;
+      flex-wrap: wrap; gap: 8px;
+    }
+    .pdf-month-title { font-size: 20px; font-weight: 900; color: #0f3d3e; text-transform: uppercase; }
+    .pdf-period-sub { font-size: 12.5px; color: #334155; font-weight: 600; margin-top: 2px; }
+    .pdf-status-pill {
+      padding: 6px 12px; border-radius: 6px; font-weight: 800; font-size: 12px;
+      background: #dcfce7; color: #166534; border: 1px solid #86efac;
+    }
+    .pdf-status-pill.open { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .pdf-card-block { margin-bottom: 16px; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; }
+    .pdf-card-banner {
+      padding: 8px 12px; color: #fff; font-weight: 800; font-size: 13px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .pdf-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .pdf-table th { background: #f8fafc; text-align: left; padding: 6px 8px; border-bottom: 1px solid #cbd5e1; color: #475569; font-weight: 700; }
+    .pdf-table td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; }
+    .pdf-table tr.subtotal-row td { font-weight: 800; border-top: 1.5px solid #94a3b8; border-bottom: none; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .txt-blue { color: #1d4ed8; font-weight: 700; }
+    .txt-red { color: #dc2626; font-weight: 700; }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Print Media Query for Clean PDF Export */
+    @media print {
+      body * { visibility: hidden; }
+      #pdfModal, #pdfModal * { visibility: visible; }
+      #pdfModal { position: absolute; left: 0; top: 0; width: 100%; background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .modal-sheet { box-shadow: none; max-height: none; padding: 0; }
+    }
+  </style>
+
+
+</head>
+<body>
+  <!-- PANTALLA DE BLOQUEO BIOMÉTRICO / PIN -->
+  <div id="appLockOverlay" class="lock-overlay">
+    <div class="lock-circle">👆</div>
+    <h2 style="font-size:22px;font-weight:800;margin-bottom:6px;">Cuenta Casa Protegida</h2>
+    <p style="font-size:13px;opacity:0.85;max-width:300px;margin-bottom:20px;">
+      Verifica tu identidad con la huella digital de tu teléfono o tu PIN de respaldo.
+    </p>
+    <button class="btn btn-primary" style="max-width:280px;margin-bottom:12px;" onclick="unlockWithBiometrics()">
+      👆 Desbloquear con Huella / Rostro
+    </button>
+    <div style="display:flex;gap:8px;max-width:280px;width:100%;">
+      <input type="password" inputmode="numeric" maxlength="4" id="unlockPinInput" placeholder="PIN respaldo (4 dígitos)" style="text-align:center;font-weight:700;" />
+      <button class="btn btn-dark btn-sm" onclick="unlockWithBackupPin()">Entrar</button>
+    </div>
+    <div id="lockFeedback" style="margin-top:10px;font-size:12px;color:#fca5a5;"></div>
+  </div>
+
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-logo">CC</div>
+        <div>
+          <h1>Cuenta Casa</h1>
+          <p id="headerCycleSub">Período Activo · Noviembre 2026</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="chip-btn" onclick="togglePrivacy()" id="btnPrivacy">👁️ Ocultar</button>
+        <button class="chip-btn" onclick="openPinModal()" id="btnBioTop">👆 Huella</button>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="chip-btn gold" onclick="openClosePeriodModal()">🔒 Cerrar Período</button>
+      <button class="chip-btn emerald" onclick="openPdfModal()">📄 Reporte PDF</button>
+      <button class="chip-btn" onclick="exportExcelCSV()">📊 Excel</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== PESTAÑA 1: BITÁCORA ==================== -->
+    <section id="tab-bitacora" class="tab-pane active">
+      <div class="hero-kpi">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label" id="kpiCycleTitle">TOTAL ACUMULADO · NOVIEMBRE 2026</div>
+            <div class="hero-amount sensitive" id="kpiTotalAmount">S/ 955.49</div>
+          </div>
+          <span class="badge" id="kpiStatusBadge" style="background:#fff;color:#065f46;">Período Abierto</span>
+        </div>
+        <div class="hero-sub">
+          <div class="hero-pill">🏠 Propio: <strong class="sensitive" id="kpiPropio">S/ 955.49</strong></div>
+          <div class="hero-pill">💳 A transferir TC: <strong class="sensitive" id="kpiCreditTransfer">S/ 365.05</strong></div>
+          <div class="hero-pill">🔄 Reembolsable: <strong class="sensitive" id="kpiReemb">S/ 0.00</strong></div>
+          <div class="hero-pill">🛡️ Desgravamen est.: <strong>S/ 0.00</strong></div>
+        </div>
+      </div>
+
+      <!-- Selector de Período y Filtros -->
+      <div class="card">
+        <div class="form-grid">
+          <div>
+            <label>Período / Ciclo de Gastos</label>
+            <select id="cycleFilter" onchange="renderAll()">
+              <option value="nov-2026">Noviembre 2026 (Actual - S/ 955.49)</option>
+              <option value="oct-nov-2026">Oct – Nov 2026 (Cuaderno Cerrado)</option>
+              <option value="sep-oct-2026">Sep – Oct 2026 (Cuaderno Cerrado)</option>
+              <option value="ago-2026">Agosto 2026 (Cuaderno Cerrado)</option>
+              <option value="ALL">Todos los períodos</option>
+            </select>
+          </div>
+          <div>
+            <label>Filtrar por Medio de Pago</label>
+            <select id="methodFilter" onchange="renderAll()">
+              <option value="ALL">Todos (9 medios)</option>
+            </select>
+          </div>
+          <div class="form-full">
+            <input type="text" id="searchFilter" placeholder="Buscar comercio (ej. Makro, Mass, Gas, PedidosYa...)" oninput="renderAll()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista de Movimientos Agrupados por Tarjeta (Expandibles) e Individuales -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" id="listCountTitle">Consumos por Tarjeta (4)</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-outline btn-sm" onclick="downloadJsonBackup()">💾 Respaldo</button>
+            <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
+              📂 Restaurar
+              <input type="file" accept=".json" style="display:none;" onchange="restoreJsonBackup(event)" />
+            </label>
+          </div>
+        </div>
+        <div class="view-toggle">
+          <button class="view-pill active" id="viewBtnGrouped" onclick="setBitacoraView('grouped')">💳 Por Tarjeta (Tocar para abrir)</button>
+          <button class="view-pill" id="viewBtnFlat" onclick="setBitacoraView('flat')">📋 Todos Individuales</button>
+        </div>
+        <div id="txListContainer"></div>
+      </div>
+
+      <!-- Modal para Desglosar un Consumo Consolidado en Varios Individuales -->
+      <div id="splitTxModal" class="modal-backdrop">
+        <div class="modal-sheet">
+          <div class="modal-head">
+            <strong>✂️ Desglosar Consumo en Gastos Individuales</strong>
+            <button class="close-x" onclick="closeModal('splitTxModal')">✕</button>
+          </div>
+          <div id="splitTxBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 2: MOTOR TARJETAS ==================== -->
+    <section id="tab-motor" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🧠 Motor de Decisión (Sueldo 20–25)</span>
+          <span class="badge">Desgravamen S/ 0.00</span>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label>Simular fecha de compra (Hoy)</label>
+          <input type="date" id="simDateInput" value="2026-11-29" onchange="renderMotor()" />
+        </div>
+        <div id="motorRecommendationBox"></div>
+        <h4 id="motorCardsTitle" style="font-size:13px;margin:12px 0 8px;color:var(--muted);">Calendario de tus Medios de Pago</h4>
+        <div id="cardsCalendarList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 3: REGISTRAR GASTO / BOLETA ==================== -->
+    <section id="tab-registrar" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🧾 Registrar Compra o Escanear Boleta</span>
+          <span class="badge blue">IA Lista</span>
+        </div>
+
+        <div style="background:#f8fafc;border:1.5px dashed #94a3b8;border-radius:12px;padding:12px;text-align:center;margin-bottom:14px;">
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Sube foto de boleta o voucher para extraer comercio y monto</p>
+          <input type="file" accept="image/*" id="receiptInput" onchange="simulateReceiptOCR(event)" />
+          <div id="ocrStatus" style="font-size:12px;color:var(--accent);font-weight:700;margin-top:6px;"></div>
+        </div>
+
+        <form onsubmit="handleManualSubmit(event)" class="form-grid">
+          <div>
+            <label>Fecha de compra</label>
+            <input type="date" id="regDate" value="2026-11-29" required />
+          </div>
+          <div>
+            <label>Monto (S/)</label>
+            <input type="number" step="0.01" id="regAmount" placeholder="0.00" required />
+          </div>
+          <div class="form-full">
+            <label>Comercio / Descripción exacta</label>
+            <input type="text" id="regMerchant" placeholder="Ej. Makro, Gas carro, PedidosYa..." required />
+          </div>
+          <div>
+            <label>Medio de Pago</label>
+            <select id="regMethod" required></select>
+          </div>
+          <div>
+            <label>Categoría</label>
+            <select id="regCategory">
+              <option value="Auto y Transporte">Auto y Transporte</option>
+              <option value="Servicios y Hogar">Servicios y Hogar</option>
+              <option value="Mercado y Alimentación">Mercado y Alimentación</option>
+              <option value="Comida y Delivery">Comida y Delivery</option>
+              <option value="Apoyo Solidario / Donaciones">Apoyo Solidario / Donaciones</option>
+              <option value="Salud y Cuidado Personal">Salud y Cuidado Personal</option>
+              <option value="Supermercado">Supermercado</option>
+              <option value="Alimentación">Alimentación</option>
+              <option value="Transporte">Transporte</option>
+              <option value="Servicios">Servicios</option>
+              <option value="Salud/Terceros">Salud / Terceros</option>
+              <option value="Ropa/Regalos">Ropa / Regalos</option>
+              <option value="Hogar/Otros">Hogar / Otros</option>
+            </select>
+          </div>
+          <div>
+            <label>Tipo de Gasto</label>
+            <select id="regOwner">
+              <option value="Propio">🏠 Propio (Casa)</option>
+              <option value="Reembolsable">🔄 Reembolsable / Terceros</option>
+            </select>
+          </div>
+          <div>
+            <label>Período</label>
+            <select id="regCycle">
+              <option value="nov-2026">Noviembre 2026 (Actual)</option>
+              <option value="dic-2026">Diciembre 2026</option>
+            </select>
+          </div>
+          <div class="form-full" style="margin-top:4px;">
+            <button type="submit" class="btn btn-primary">✅ Guardar Consumo Individual</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 4: ANÁLISIS + CONSULTOR IA ==================== -->
+    <section id="tab-analisis" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🤖 Consultor Financiero IA</span>
+          <span class="badge blue">En vivo</span>
+        </div>
+        <div class="ai-chips">
+          <button class="ai-chip" onclick="askFinanceAI('¿Cuánto debo transferir a mis tarjetas este mes?')">💳 ¿Cuánto transfiero a tarjetas?</button>
+          <button class="ai-chip" onclick="askFinanceAI('¿Cómo van mis gastos por categoría?')">📊 Resumen por categoría</button>
+          <button class="ai-chip" onclick="askFinanceAI('¿Qué tarjeta me conviene usar hoy para desgravamen S/ 0?')">🛡️ Mejor tarjeta hoy</button>
+          <button class="ai-chip" onclick="askFinanceAI('¿Cómo están mis cuentas bancarias y ahorros?')">🏦 Saldos y ahorros</button>
+        </div>
+        <div id="aiChatHistory" class="ai-chat-box">
+          <div class="ai-msg bot">
+            👋 Hola, soy tu <strong>Consultor IA de Cuenta Casa</strong>. Analizo tus consumos reales, cierres de tarjetas y cuentas en tiempo real. ¿Qué deseas revisar hoy?
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="aiChatInput" placeholder="Pregunta sobre tus gastos, tarjetas o ahorros..." onkeydown="if(event.key==='Enter') askFinanceAI()" />
+          <button class="btn btn-primary btn-sm" onclick="askFinanceAI()">Enviar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📊 Distribución de Gastos por Categoría</span>
+          <span class="badge" id="chartCycleLabel">Nov 2026</span>
+        </div>
+        <div id="pieChartContainer" style="display:flex;flex-direction:column;align-items:center;gap:12px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📈 Diagnóstico de Fin de Período</span>
+        </div>
+        <div id="analysisSummaryBox" style="font-size:13px;line-height:1.6;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 5: CUENTAS BANCARIAS Y AHORROS ==================== -->
+    <section id="tab-cuentas" class="tab-pane">
+      <!-- NUEVA SECCIÓN: PAGAR TARJETAS DE CRÉDITO -->
+      <div class="card" style="border-left:4px solid var(--accent);">
+        <div class="card-header">
+          <span class="card-title">💳 Pagar Tarjetas de Crédito</span>
+          <span class="badge" id="payCardsPendingTotalBadge">Pendiente: S/ 0.00</span>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+          Selecciona la tarjeta a pagar y el origen del dinero (una de tus cuentas o <strong>Apoyo de esposa</strong>). Si eliges una cuenta bancaria, se descontará y registrará el egreso automáticamente.
+        </p>
+
+        <div id="creditCardsBalanceSummary" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;"></div>
+
+        <form onsubmit="handlePayCardSubmit(event)" class="form-grid">
+          <div>
+            <label>Tarjeta a Pagar</label>
+            <select id="payCardTarget" onchange="updatePayCardSuggestedAmount()" required></select>
+          </div>
+          <div>
+            <label>Origen del Pago</label>
+            <select id="payCardSource" required>
+              <option value="bn">🏦 Banco de la Nación (Sueldo)</option>
+              <option value="bcp">🏦 Banco BCP (Sueldo UNSA / RxH)</option>
+              <option value="cusco">🏦 Caja Cusco (Ahorros)</option>
+              <option value="esposa">💝 Apoyo de esposa</option>
+            </select>
+          </div>
+          <div>
+            <label>Fecha de Pago</label>
+            <input type="date" id="payCardDate" value="2026-11-29" required />
+          </div>
+          <div>
+            <label>Monto a Pagar (S/)</label>
+            <input type="number" step="0.01" id="payCardAmount" placeholder="0.00" required />
+          </div>
+          <div>
+            <label>Período / Ciclo</label>
+            <select id="payCardCycle" onchange="renderPayCardSection()">
+              <option value="nov-2026">Noviembre 2026 (Actual)</option>
+              <option value="dic-2026">Diciembre 2026</option>
+              <option value="oct-nov-2026">Oct – Nov 2026</option>
+            </select>
+          </div>
+          <div>
+            <label>Nota opcional</label>
+            <input type="text" id="payCardNote" placeholder="Ej. Pago total antes de cierre" />
+          </div>
+          <div class="form-full">
+            <button type="submit" class="btn btn-primary">✅ Registrar Pago de Tarjeta</button>
+          </div>
+        </form>
+
+        <div id="cardPaymentsHistoryBox" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🏦 Mis Cuentas Reales y Ahorros</span>
+          <span class="badge blue">Extracto Actualizado</span>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+          Sueldo principal en <strong>Banco de la Nación</strong>, Sueldo UNSA/Honorarios en <strong>BCP</strong> y fondo exclusivamente de ahorros en <strong>Caja Cusco</strong>.
+        </p>
+        <div id="bankAccountsContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">➕ Registrar Movimiento Bancario / Ahorro</span>
+        </div>
+        <form onsubmit="handleBankTxSubmit(event)" class="form-grid">
+          <div>
+            <label>Cuenta</label>
+            <select id="bankAccSelect">
+              <option value="bn">Banco de la Nación (Sueldo)</option>
+              <option value="bcp">Banco BCP (Sueldo UNSA / RxH)</option>
+              <option value="cusco">Caja Cusco (Únicamente Ahorros)</option>
+            </select>
+          </div>
+          <div>
+            <label>Tipo</label>
+            <select id="bankTxType">
+              <option value="ingreso">➕ Ingreso / Abono / Interés</option>
+              <option value="egreso">➖ Egreso / Retiro / Pago Tarjeta</option>
+            </select>
+          </div>
+          <div>
+            <label>Fecha</label>
+            <input type="date" id="bankTxDate" value="2026-11-29" required />
+          </div>
+          <div>
+            <label>Monto (S/)</label>
+            <input type="number" step="0.01" id="bankTxAmount" placeholder="0.00" required />
+          </div>
+          <div class="form-full">
+            <label>Detalle del movimiento</label>
+            <input type="text" id="bankTxDetail" placeholder="Ej. Sueldo UNSA, Pago Tarjeta Oh!, Interés..." required />
+          </div>
+          <div class="form-full">
+            <button type="submit" class="btn btn-dark">Guardar en Extracto Bancario</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">💳 Mis Tarjetas y Medios de Pago</span>
+          <span class="badge blue" id="cardsCountBadge">9 activos</span>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+          Agrega nuevas tarjetas manualmente o sube un <strong>PDF o imagen de tu estado de cuenta</strong> para extraer automáticamente fechas de cierre, pago, desgravamen y membresía.
+        </p>
+
+        <!-- Extractor PDF / Imagen -->
+        <div style="background:var(--blue-soft);border:1px dashed #93c5fd;border-radius:12px;padding:12px;margin-bottom:14px;">
+          <strong style="font-size:13px;color:var(--blue);display:block;margin-bottom:4px;">
+            📄 Extraer datos desde Estado de Cuenta (PDF o Imagen)
+          </strong>
+          <p style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">
+            Selecciona un archivo <strong>.pdf</strong> o captura (<strong>.jpg, .png</strong>) de tu estado de cuenta.
+          </p>
+          <input type="file" id="cardStatementFile" accept=".pdf,image/*" onchange="extractCardFromStatement(event)" style="font-size:12px;" />
+          <div id="cardExtractStatus" style="font-size:12px;font-weight:600;color:var(--primary);margin-top:6px;"></div>
+        </div>
+
+        <!-- Formulario Manual / Autocompletado -->
+        <form onsubmit="handleAddCardSubmit(event)" class="form-grid" style="margin-bottom:14px;">
+          <div>
+            <label>Nombre de Tarjeta / Medio</label>
+            <input type="text" id="newCardName" placeholder="Ej. Scotiabank Visa Infinite" required />
+          </div>
+          <div>
+            <label>Tipo de Medio</label>
+            <select id="newCardType" onchange="toggleNewCardCreditFields()">
+              <option value="credit">Tarjeta de Crédito</option>
+              <option value="debit">Débito / Billetera Digital</option>
+              <option value="cash">Efectivo</option>
+            </select>
+          </div>
+          <div id="newCardCloseWrap">
+            <label>Día de Cierre / Facturación (1–31)</label>
+            <input type="number" id="newCardCloseDay" min="1" max="31" placeholder="Ej. 15" />
+          </div>
+          <div id="newCardPayWrap">
+            <label>Último Día de Pago (1–31)</label>
+            <input type="number" id="newCardPayDay" min="1" max="31" placeholder="Ej. 5" />
+          </div>
+          <div>
+            <label>Seguro de Desgravamen (S/ o %)</label>
+            <input type="text" id="newCardDesgravamen" placeholder="Ej. S/ 0.00 (antes cierre) / S/ 14.90" />
+          </div>
+          <div>
+            <label>Color Identificador</label>
+            <input type="color" id="newCardColor" value="#0f766e" style="height:38px;padding:2px;" />
+          </div>
+          <div class="form-full">
+            <label>Nota de Membresía / Condiciones</label>
+            <input type="text" id="newCardFeeNote" placeholder="Ej. Exonerada consumiendo S/ 1 al mes / Llamar mes 11" />
+          </div>
+          <div class="form-full">
+            <button type="submit" class="btn btn-primary">➕ Agregar Tarjeta a Cuenta Casa</button>
+          </div>
+        </form>
+
+        <!-- Lista de tarjetas registradas -->
+        <div id="managedCardsList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 6: ALERTAS MEMBRESÍA ==================== -->
+    <section id="tab-alertas" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🔔 Control de Membresías Anuales</span>
+          <span class="badge">Meta: S/ 0.00</span>
+        </div>
+        <div id="membershipList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FLOATING 1-STEP VOICE LIVE TOAST -->
+  <div id="voiceLiveToast" class="voice-live-toast"></div>
+
+  <!-- FLOATING DIRECT 1-TAP VOICE MIC BUTTON -->
+  <button id="fabMicBtn" class="fab-mic" onclick="triggerDirectMic()">🎙️ Dictar Compra</button>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('bitacora', this)"><span class="ico">📒</span>Bitácora</button>
+    <button class="nav-btn" onclick="switchTab('motor', this)"><span class="ico">💳</span>Tarjetas</button>
+    <button class="nav-btn" onclick="switchTab('registrar', this)"><span class="ico">➕</span>Registrar</button>
+    <button class="nav-btn" onclick="switchTab('analisis', this)"><span class="ico">📊</span>Análisis</button>
+    <button class="nav-btn" onclick="switchTab('cuentas', this)"><span class="ico">🏦</span>Cuentas</button>
+    <button class="nav-btn" onclick="switchTab('alertas', this)"><span class="ico">🔔</span>Alertas</button>
+  </nav>
+
+  <!-- ==================== MODAL: ASISTENTE DE VOZ IA ==================== -->
+  <div id="voiceModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong>🎙️ Asistente de Voz IA — Cuenta Casa</strong>
+        <button class="close-x" onclick="closeModal('voiceModal')">✕</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+        Dicta tu compra natural. Si falta el monto, comercio o tarjeta, la IA te preguntará antes de guardar.
+      </p>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" style="flex:1;" onclick="startSpeechRecognition()">🎤 Hablar ahora</button>
+        <button class="btn btn-outline btn-sm" onclick="openInExternalChrome()">🌐 Abrir en Chrome</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <input type="text" id="voiceTextInput" placeholder="O escribe: 'Gasté 45 soles en Makro con Cencosud'" />
+        <button class="btn btn-dark btn-sm" onclick="processVoiceCommand()">Enviar</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+        <button class="btn btn-outline btn-sm" onclick="testVoicePhrase('Gasté 48 soles en Plaza Vea')">Probar incompleto (falta tarjeta)</button>
+        <button class="btn btn-outline btn-sm" onclick="testVoicePhrase('Pagué 65.50 en Metro con BCP iO')">Probar completo</button>
+      </div>
+      <div id="voiceAiFeedback"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CERRAR PERÍODO FLEXIBLE ==================== -->
+  <div id="closePeriodModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong>🔒 Cerrar Período de Compras (25–35 días)</strong>
+        <button class="close-x" onclick="closeModal('closePeriodModal')">✕</button>
+      </div>
+      <div id="closePeriodContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: REPORTE PDF FORMATO CUADERNO EJECUTIVO ==================== -->
+  <div id="pdfModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head no-print">
+        <strong>📄 Vista Previa Reporte PDF (Detalle Línea por Línea)</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Guardar / Imprimir PDF</button>
+          <button class="close-x" onclick="closeModal('pdfModal')">✕</button>
+        </div>
+      </div>
+      <div class="no-print" style="margin-bottom:10px;display:flex;gap:8px;align-items:center;">
+        <label style="margin:0;">Período a exportar:</label>
+        <select id="pdfCycleSelect" onchange="renderPdfPreview()" style="width:auto;padding:6px 10px;">
+          <option value="nov-2026">Noviembre 2026 (Actual)</option>
+          <option value="oct-nov-2026">Oct – Nov 2026</option>
+          <option value="sep-oct-2026">Sep – Oct 2026</option>
+          <option value="ago-2026">Agosto 2026</option>
+        </select>
+      </div>
+      <div id="pdfPreviewArea" class="pdf-paper"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SEGURIDAD CON HUELLA DIGITAL Y PIN ==================== -->
+  <div id="pinModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong>👆 Seguridad Biométrica (Huella del Teléfono)</strong>
+        <button class="close-x" onclick="closeModal('pinModal')">✕</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
+        Vincula la <strong>huella digital o reconocimiento facial</strong> de tu teléfono (WebAuthn nativo en Chrome/HTTPS) para proteger Cuenta Casa sin memorizar claves.
+      </p>
+      <button class="btn btn-primary" style="margin-bottom:10px;" onclick="registerBiometricLock()">
+        👆 Vincular Huella Digital del Teléfono
+      </button>
+      <div id="bioSetupStatus" style="font-size:12px;color:var(--accent);font-weight:700;margin-bottom:12px;"></div>
+
+      <div style="border-top:1px solid var(--border);padding-top:12px;">
+        <label>PIN de respaldo de 4 dígitos (obligatorio por si falla el sensor)</label>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <input type="password" inputmode="numeric" maxlength="4" id="pinInput" placeholder="Ej. 1234" />
+          <button class="btn btn-dark btn-sm" onclick="savePin()">Guardar PIN</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="lockAppNow()">🔒 Bloquear App Ahora (Probar)</button>
+          <button class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="disableSecurityLock()">Desactivar Bloqueo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // =========================================================================
+  // 1. CONFIGURACIÓN DE MEDIOS DE PAGO Y COLORES INSTITUCIONALES
+  // =========================================================================
+  const PAYMENT_METHODS = [
+    { id: "Interbank Amex Black", name: "Interbank Amex Black", type: "credit", closeDay: 26, payDay: 20, color: "#009B3A", textColor: "#ffffff", feeNote: "Membresía exonerada por llamada (Llamar mes 11)" },
+    { id: "BCP iO", name: "BCP iO", type: "credit", closeDay: 25, payDay: 19, color: "#002A8D", textColor: "#ffffff", feeNote: "Membresía S/ 0.00 de por vida (Sin cobro)" },
+    { id: "Financiera Oh! / SIP", name: "Financiera Oh! / SIP", type: "credit", closeDay: 4, payDay: 28, color: "#00A3E0", textColor: "#ffffff", feeNote: "Bono / exoneración confirmada (Revisar aniversario)" },
+    { id: "CMR Visa Signature", name: "CMR Visa Signature", type: "credit", closeDay: 4, payDay: 28, color: "#43B02A", textColor: "#ffffff", feeNote: "Llamar 15 días antes de aniversario para exonerar" },
+    { id: "BBVA Mastercard Black", name: "BBVA Mastercard Black", type: "credit", closeDay: 10, payDay: 4, color: "#072146", textColor: "#ffffff", feeNote: "Exonerada hasta Diciembre 2027" },
+    { id: "BBVA Visa Signature", name: "BBVA Visa Signature", type: "credit", closeDay: 10, payDay: 4, color: "#14549C", textColor: "#ffffff", feeNote: "Verificar consumo mensual / aniversario" },
+    { id: "Cencosud Scotiabank", name: "Cencosud Scotiabank", type: "credit", closeDay: 10, payDay: 4, color: "#F36F21", textColor: "#ffffff", feeNote: "Llamar antes del aniversario para anulación" },
+    { id: "Yape", name: "Yape", type: "debit", closeDay: null, payDay: null, color: "#742284", textColor: "#ffffff", feeNote: "Débito inmediato · Sin desgravamen" },
+    { id: "Efectivo", name: "Efectivo", type: "cash", closeDay: null, payDay: null, color: "#334155", textColor: "#ffffff", feeNote: "Cash · Sin desgravamen" }
+  ];
+
+  // =========================================================================
+  // 2. DATOS INICIALES: BITÁCORA NOV 2026 INTACTA + CUADERNO DESAGRUPADO LÍNEA POR LÍNEA
+  // =========================================================================
+  const INITIAL_TRANSACTIONS = [
+    // --- BITÁCORA ACTUAL NOVIEMBRE 2026 (22 MOVIMIENTOS INDIVIDUALES EXACTOS = S/ 955.49) ---
+    {"id": "nov-1", "cycle": "nov-2026", "date": "2026-11-16", "method": "Yape", "merchant": "Dos bidones de agua 20 L", "category": "Servicios y Hogar", "owner": "Propio", "amount": 40.0},
+    {"id": "nov-2", "cycle": "nov-2026", "date": "2026-11-16", "method": "Yape", "merchant": "Corte de cabello", "category": "Salud y Cuidado Personal", "owner": "Propio", "amount": 10.0},
+    {"id": "nov-3", "cycle": "nov-2026", "date": "2026-11-18", "method": "BBVA Visa Signature", "merchant": "Recibo Entel", "category": "Servicios y Hogar", "owner": "Propio", "amount": 34.95},
+    {"id": "nov-4", "cycle": "nov-2026", "date": "2026-11-19", "method": "BBVA Visa Signature", "merchant": "Servicio Claro postpago (esposa)", "category": "Servicios y Hogar", "owner": "Propio", "amount": 37.45},
+    {"id": "nov-5", "cycle": "nov-2026", "date": "2026-11-19", "method": "Financiera Oh! / SIP", "merchant": "Little Caesars Porongoche (PD-Pepperoni + 14 Extra Extra)", "category": "Comida y Delivery", "owner": "Propio", "amount": 42.8},
+    {"id": "nov-6", "cycle": "nov-2026", "date": "2026-11-20", "method": "Yape", "merchant": "Pasteles, tortas y pan", "category": "Mercado y Alimentación", "owner": "Propio", "amount": 16.0},
+    {"id": "nov-7", "cycle": "nov-2026", "date": "2026-11-21", "method": "Financiera Oh! / SIP", "merchant": "GLP tanque lleno — Estación Cayro", "category": "Auto y Transporte", "owner": "Propio", "amount": 98.01},
+    {"id": "nov-8", "cycle": "nov-2026", "date": "2026-11-21", "method": "Cencosud Scotiabank", "merchant": "Gasolina G-Premium (4.621 gal, dscto S/ 6.93) — E/S Angelito", "category": "Auto y Transporte", "owner": "Propio", "amount": 87.29},
+    {"id": "nov-9", "cycle": "nov-2026", "date": "2026-11-21", "method": "Financiera Oh! / SIP", "merchant": "Víveres apoyo social (22 und. — Tiendas Mass)", "category": "Apoyo Solidario / Donaciones", "owner": "Propio", "amount": 64.55},
+    {"id": "nov-10", "cycle": "nov-2026", "date": "2026-11-21", "method": "Yape", "merchant": "Chicharrón (apoyo social)", "category": "Apoyo Solidario / Donaciones", "owner": "Propio", "amount": 12.0},
+    {"id": "nov-11", "cycle": "nov-2026", "date": "2026-11-22", "method": "Financiera Oh! / SIP", "merchant": "Mass compra de huevos", "category": "Comida y Delivery", "owner": "Propio", "amount": 6.0},
+    {"id": "nov-12", "cycle": "nov-2026", "date": "2026-11-23", "method": "Financiera Oh! / SIP", "merchant": "Mass compra para abuelita kari", "category": "Mercado y Alimentación", "owner": "Propio", "amount": 55.67},
+    {"id": "nov-13", "cycle": "nov-2026", "date": "2026-11-23", "method": "BCP iO", "merchant": "Pago Chatpdf noviembre", "category": "Hogar/Otros", "owner": "Propio", "amount": 17.94},
+    {"id": "nov-14", "cycle": "nov-2026", "date": "2026-11-21", "method": "BBVA Visa Signature", "merchant": "Rappi /popeyes", "category": "Comida y Delivery", "owner": "Propio", "amount": 29.42},
+    {"id": "nov-15", "cycle": "nov-2026", "date": "2026-11-23", "method": "Interbank Amex Black", "merchant": "Playa de estacionamiento Colegio Noviembre", "category": "Auto y Transporte", "owner": "Propio", "amount": 120.0},
+    {"id": "nov-16", "cycle": "nov-2026", "date": "2026-11-22", "method": "Yape", "merchant": "Menu kiosko", "category": "Comida y Delivery", "owner": "Propio", "amount": 40.0},
+    {"id": "nov-17", "cycle": "nov-2026", "date": "2026-11-27", "method": "CMR Visa Signature", "merchant": "1 pollo el tablón", "category": "Comida y Delivery", "owner": "Propio", "amount": 93.9},
+    {"id": "nov-18", "cycle": "nov-2026", "date": "2026-11-28", "method": "CMR Visa Signature", "merchant": "Almuerzo marino en Purito Limon", "category": "Comida y Delivery", "owner": "Propio", "amount": 82.0},
+    {"id": "nov-19", "cycle": "nov-2026", "date": "2026-11-28", "method": "CMR Visa Signature", "merchant": "1 botella de durazno macerado", "category": "Alimentación", "owner": "Propio", "amount": 35.0},
+    {"id": "nov-20", "cycle": "nov-2026", "date": "2026-11-25", "method": "BCP iO", "merchant": "Desgravamen", "category": "Servicios y Hogar", "owner": "Propio", "amount": 0.39},
+    {"id": "nov-21", "cycle": "nov-2026", "date": "2026-11-26", "method": "Interbank Amex Black", "merchant": "Desgravamen", "category": "Servicios", "owner": "Propio", "amount": 7.05},
+    {"id": "nov-22", "cycle": "nov-2026", "date": "2026-11-29", "method": "Cencosud Scotiabank", "merchant": "5kilos comida Luna", "category": "Mercado y Alimentación", "owner": "Propio", "amount": 25.07},
+
+    // --- CICLO AGOSTO 2026 (DESAGRUPADO LÍNEA POR LÍNEA SEGÚN CUADERNO) ---
+    // Tarjeta BCP iO (Primer gasto 12/08)
+    { id: "ago-io-1", cycle: "ago-2026", date: "2026-08-12", method: "BCP iO", merchant: "Mass Lima", category: "Supermercado", owner: "Propio", amount: 12.70 },
+    { id: "ago-io-2", cycle: "ago-2026", date: "2026-08-12", method: "BCP iO", merchant: "Culinarias", category: "Alimentación", owner: "Propio", amount: 32.90 },
+    { id: "ago-io-3", cycle: "ago-2026", date: "2026-08-12", method: "BCP iO", merchant: "Entel Jesús", category: "Servicios", owner: "Propio", amount: 34.95 },
+    { id: "ago-io-4", cycle: "ago-2026", date: "2026-08-13", method: "BCP iO", merchant: "Mass Lima", category: "Supermercado", owner: "Propio", amount: 39.60 },
+    { id: "ago-io-5", cycle: "ago-2026", date: "2026-08-13", method: "BCP iO", merchant: "Claro BB", category: "Servicios", owner: "Propio", amount: 37.95 },
+    { id: "ago-io-6", cycle: "ago-2026", date: "2026-08-16", method: "BCP iO", merchant: "Cine", category: "Hogar/Otros", owner: "Propio", amount: 14.00 },
+    { id: "ago-io-7", cycle: "ago-2026", date: "2026-08-16", method: "BCP iO", merchant: "Juegos RV", category: "Hogar/Otros", owner: "Propio", amount: 24.00 },
+    { id: "ago-io-8", cycle: "ago-2026", date: "2026-08-16", method: "BCP iO", merchant: "KFC", category: "Alimentación", owner: "Propio", amount: 14.90 },
+    { id: "ago-io-9", cycle: "ago-2026", date: "2026-08-19", method: "BCP iO", merchant: "Reproduce (Consumo 1)", category: "Hogar/Otros", owner: "Propio", amount: 200.00 },
+    { id: "ago-io-10", cycle: "ago-2026", date: "2026-08-23", method: "BCP iO", merchant: "Chat PDF", category: "Servicios", owner: "Propio", amount: 17.41 },
+    { id: "ago-io-11", cycle: "ago-2026", date: "2026-08-25", method: "BCP iO", merchant: "Seguro de Desgravamen", category: "Servicios", owner: "Propio", amount: 2.84 },
+    { id: "ago-io-12", cycle: "ago-2026", date: "2026-08-25", method: "BCP iO", merchant: "Culinarias", category: "Alimentación", owner: "Propio", amount: 76.50 },
+    { id: "ago-io-13", cycle: "ago-2026", date: "2026-08-28", method: "BCP iO", merchant: "Claro Recarga Mamá", category: "Servicios", owner: "Propio", amount: 10.00 },
+    { id: "ago-io-14", cycle: "ago-2026", date: "2026-08-29", method: "BCP iO", merchant: "Madalu", category: "Hogar/Otros", owner: "Propio", amount: 4.90 },
+    { id: "ago-io-15", cycle: "ago-2026", date: "2026-08-30", method: "BCP iO", merchant: "Falabella Pijama", category: "Ropa/Regalos", owner: "Propio", amount: 54.80 },
+    { id: "ago-io-16", cycle: "ago-2026", date: "2026-09-03", method: "BCP iO", merchant: "Gas Carro", category: "Transporte", owner: "Propio", amount: 84.10 },
+    { id: "ago-io-17", cycle: "ago-2026", date: "2026-09-06", method: "BCP iO", merchant: "Metro Torta", category: "Alimentación", owner: "Propio", amount: 13.80 },
+    { id: "ago-io-18", cycle: "ago-2026", date: "2026-09-06", method: "BCP iO", merchant: "Metro Papas", category: "Supermercado", owner: "Propio", amount: 9.95 },
+    { id: "ago-io-19", cycle: "ago-2026", date: "2026-09-10", method: "BCP iO", merchant: "Mass Lima", category: "Supermercado", owner: "Propio", amount: 15.00 },
+    { id: "ago-io-20", cycle: "ago-2026", date: "2026-09-10", method: "BCP iO", merchant: "Mass Parque Uma", category: "Supermercado", owner: "Propio", amount: 8.40 },
+
+    // Tarjeta Oh! / SIP (Primer gasto 20/08)
+    { id: "ago-oh-1", cycle: "ago-2026", date: "2026-08-20", method: "Financiera Oh! / SIP", merchant: "Gas - Carro", category: "Transporte", owner: "Propio", amount: 157.19 },
+    { id: "ago-oh-2", cycle: "ago-2026", date: "2026-09-10", method: "Financiera Oh! / SIP", merchant: "Aparka Mall", category: "Transporte", owner: "Propio", amount: 3.50 },
+
+    // Tarjeta Falabella CMR (Primer gasto 25/08)
+    { id: "ago-cmr-1", cycle: "ago-2026", date: "2026-08-25", method: "CMR Visa Signature", merchant: "PedidosYa - Moca Torta", category: "Alimentación", owner: "Propio", amount: 60.48 },
+    { id: "ago-cmr-2", cycle: "ago-2026", date: "2026-08-26", method: "CMR Visa Signature", merchant: "Balanza Falabella", category: "Hogar/Otros", owner: "Propio", amount: 69.90 },
+    { id: "ago-cmr-3", cycle: "ago-2026", date: "2026-09-04", method: "CMR Visa Signature", merchant: "Seguro de Desgravamen", category: "Servicios", owner: "Propio", amount: 5.26 },
+
+    // Tarjeta Interbank Amex Black (Primer gasto 27/08)
+    { id: "ago-ibk-1", cycle: "ago-2026", date: "2026-08-27", method: "Interbank Amex Black", merchant: "Rappi Gaseosas BB", category: "Alimentación", owner: "Propio", amount: 32.22 },
+    { id: "ago-ibk-2", cycle: "ago-2026", date: "2026-08-27", method: "Interbank Amex Black", merchant: "Rappi Torta BB", category: "Alimentación", owner: "Propio", amount: 71.52 },
+    { id: "ago-ibk-3", cycle: "ago-2026", date: "2026-08-28", method: "Interbank Amex Black", merchant: "Ambulancia (Tramo 1)", category: "Salud/Terceros", owner: "Reembolsable", amount: 500.00 },
+    { id: "ago-ibk-4", cycle: "ago-2026", date: "2026-08-28", method: "Interbank Amex Black", merchant: "Ambulancia (Tramo 2)", category: "Salud/Terceros", owner: "Reembolsable", amount: 100.00 },
+    { id: "ago-ibk-5", cycle: "ago-2026", date: "2026-08-28", method: "Interbank Amex Black", merchant: "Ambulancia por Horas", category: "Salud/Terceros", owner: "Reembolsable", amount: 120.00 },
+    { id: "ago-ibk-6", cycle: "ago-2026", date: "2026-08-28", method: "Interbank Amex Black", merchant: "Cochera Raúl", category: "Transporte", owner: "Propio", amount: 120.00 },
+    { id: "ago-ibk-7", cycle: "ago-2026", date: "2026-08-28", method: "Interbank Amex Black", merchant: "Ambulancia Emergencia", category: "Salud/Terceros", owner: "Reembolsable", amount: 400.00 },
+    { id: "ago-ibk-8", cycle: "ago-2026", date: "2026-08-28", method: "Interbank Amex Black", merchant: "Rodetes", category: "Hogar/Otros", owner: "Propio", amount: 18.00 },
+    { id: "ago-ibk-9", cycle: "ago-2026", date: "2026-08-28", method: "Interbank Amex Black", merchant: "Agua", category: "Alimentación", owner: "Propio", amount: 3.30 },
+    { id: "ago-ibk-10", cycle: "ago-2026", date: "2026-08-28", method: "Interbank Amex Black", merchant: "Colchón Escaras", category: "Salud/Terceros", owner: "Reembolsable", amount: 145.00 },
+    { id: "ago-ibk-11", cycle: "ago-2026", date: "2026-08-29", method: "Interbank Amex Black", merchant: "Taxi", category: "Transporte", owner: "Propio", amount: 8.00 },
+    { id: "ago-ibk-12", cycle: "ago-2026", date: "2026-08-29", method: "Interbank Amex Black", merchant: "Gastos Varios (Dina)", category: "Salud/Terceros", owner: "Reembolsable", amount: 100.00 },
+    { id: "ago-ibk-13", cycle: "ago-2026", date: "2026-08-29", method: "Interbank Amex Black", merchant: "Farmacia (Crema Pañal)", category: "Salud/Terceros", owner: "Reembolsable", amount: 94.60 },
+    { id: "ago-ibk-14", cycle: "ago-2026", date: "2026-08-29", method: "Interbank Amex Black", merchant: "Taxi Hospital", category: "Transporte", owner: "Propio", amount: 11.00 },
+    { id: "ago-ibk-15", cycle: "ago-2026", date: "2026-08-30", method: "Interbank Amex Black", merchant: "Comida Parrilla", category: "Alimentación", owner: "Propio", amount: 131.00 },
+    { id: "ago-ibk-16", cycle: "ago-2026", date: "2026-08-30", method: "Interbank Amex Black", merchant: "Mas Ventas", category: "Hogar/Otros", owner: "Propio", amount: 44.70 },
+    { id: "ago-ibk-17", cycle: "ago-2026", date: "2026-09-04", method: "Interbank Amex Black", merchant: "Colchón", category: "Hogar/Otros", owner: "Propio", amount: 260.00 },
+    { id: "ago-ibk-18", cycle: "ago-2026", date: "2026-09-11", method: "Interbank Amex Black", merchant: "Consulta Endocrino", category: "Salud/Terceros", owner: "Propio", amount: 75.00 },
+    { id: "ago-ibk-19", cycle: "ago-2026", date: "2026-09-12", method: "Interbank Amex Black", merchant: "Exámenes Sangre Endocrino", category: "Salud/Terceros", owner: "Propio", amount: 305.00 },
+
+    // --- CICLO SEP - OCT 2026 (DESAGRUPADO LÍNEA POR LÍNEA) ---
+    { id: "so-cmr-1", cycle: "sep-oct-2026", date: "2026-09-14", method: "CMR Visa Signature", merchant: "Tottus", category: "Supermercado", owner: "Propio", amount: 52.66 },
+    { id: "so-ibk-1", cycle: "sep-oct-2026", date: "2026-09-14", method: "Interbank Amex Black", merchant: "Claro BB (Sep)", category: "Servicios", owner: "Propio", amount: 37.45 },
+    { id: "so-ibk-2", cycle: "sep-oct-2026", date: "2026-09-14", method: "Interbank Amex Black", merchant: "Rappi Yogurt", category: "Supermercado", owner: "Propio", amount: 13.50 },
+    { id: "so-cmr-2", cycle: "sep-oct-2026", date: "2026-09-18", method: "CMR Visa Signature", merchant: "Falabella BB", category: "Ropa/Regalos", owner: "Propio", amount: 129.82 },
+    { id: "so-cmr-3", cycle: "sep-oct-2026", date: "2026-09-23", method: "CMR Visa Signature", merchant: "Tottus BB", category: "Supermercado", owner: "Propio", amount: 11.80 },
+    { id: "so-ibk-3", cycle: "sep-oct-2026", date: "2026-09-24", method: "Interbank Amex Black", merchant: "Plin Marisol", category: "Hogar/Otros", owner: "Propio", amount: 50.00 },
+    { id: "so-ibk-4", cycle: "sep-oct-2026", date: "2026-09-24", method: "Interbank Amex Black", merchant: "Plin Vicente", category: "Hogar/Otros", owner: "Propio", amount: 14.00 },
+    { id: "so-oh-1", cycle: "sep-oct-2026", date: "2026-09-25", method: "Financiera Oh! / SIP", merchant: "PedidosYa - 1/2 Pollo Tablón", category: "Alimentación", owner: "Propio", amount: 27.75 },
+    { id: "so-ibk-5", cycle: "sep-oct-2026", date: "2026-09-25", method: "Interbank Amex Black", merchant: "Seguro de Desgravamen", category: "Servicios", owner: "Propio", amount: 4.26 },
+    { id: "so-ibk-6", cycle: "sep-oct-2026", date: "2026-09-25", method: "Interbank Amex Black", merchant: "Playa de Estación Colegio", category: "Transporte", owner: "Propio", amount: 120.00 },
+    { id: "so-ibk-7", cycle: "sep-oct-2026", date: "2026-09-25", method: "Interbank Amex Black", merchant: "Plin Marisol (Lavado de Ternos)", category: "Servicios", owner: "Propio", amount: 44.00 },
+    { id: "so-oh-2", cycle: "sep-oct-2026", date: "2026-09-28", method: "Financiera Oh! / SIP", merchant: "PedidosYa - Torta Aniversario", category: "Alimentación", owner: "Propio", amount: 49.40 },
+    { id: "so-oh-3", cycle: "sep-oct-2026", date: "2026-09-28", method: "Financiera Oh! / SIP", merchant: "Rappi Silbato Miri", category: "Hogar/Otros", owner: "Propio", amount: 7.23 },
+    { id: "so-oh-4", cycle: "sep-oct-2026", date: "2026-09-30", method: "Financiera Oh! / SIP", merchant: "PedidosYa - Comida Luna", category: "Alimentación", owner: "Propio", amount: 11.80 },
+    { id: "so-ibk-8", cycle: "sep-oct-2026", date: "2026-10-01", method: "Interbank Amex Black", merchant: "Deysi - Dina (Tramo 1)", category: "Salud/Terceros", owner: "Reembolsable", amount: 500.00 },
+    { id: "so-ibk-9", cycle: "sep-oct-2026", date: "2026-10-01", method: "Interbank Amex Black", merchant: "Deysi - Dina (Tramo 2)", category: "Salud/Terceros", owner: "Reembolsable", amount: 500.00 },
+    { id: "so-ibk-10", cycle: "sep-oct-2026", date: "2026-10-01", method: "Interbank Amex Black", merchant: "Deysi - Dina (Tramo 3)", category: "Salud/Terceros", owner: "Reembolsable", amount: 500.00 },
+    { id: "so-oh-5", cycle: "sep-oct-2026", date: "2026-10-02", method: "Financiera Oh! / SIP", merchant: "Gasolina", category: "Transporte", owner: "Propio", amount: 216.32 },
+    { id: "so-oh-6", cycle: "sep-oct-2026", date: "2026-10-02", method: "Financiera Oh! / SIP", merchant: "Gas - Carro", category: "Transporte", owner: "Propio", amount: 58.00 },
+    { id: "so-oh-7", cycle: "sep-oct-2026", date: "2026-10-02", method: "Financiera Oh! / SIP", merchant: "Seguro de Desgravamen", category: "Servicios", owner: "Propio", amount: 1.94 },
+    { id: "so-cmr-4", cycle: "sep-oct-2026", date: "2026-10-03", method: "CMR Visa Signature", merchant: "Footloose BB", category: "Ropa/Regalos", owner: "Propio", amount: 107.20 },
+    { id: "so-cmr-5", cycle: "sep-oct-2026", date: "2026-10-03", method: "CMR Visa Signature", merchant: "Seguro de Desgravamen", category: "Servicios", owner: "Propio", amount: 4.00 },
+    { id: "so-ibk-11", cycle: "sep-oct-2026", date: "2026-10-04", method: "Interbank Amex Black", merchant: "Plin Zulay Tec. (Dina)", category: "Salud/Terceros", owner: "Reembolsable", amount: 80.00 },
+    { id: "so-ibk-12", cycle: "sep-oct-2026", date: "2026-10-05", method: "Interbank Amex Black", merchant: "Plin Ariana Tec. (Dina)", category: "Salud/Terceros", owner: "Reembolsable", amount: 90.00 },
+    { id: "so-ibk-13", cycle: "sep-oct-2026", date: "2026-10-05", method: "Interbank Amex Black", merchant: "Plin Iracema (Dina)", category: "Salud/Terceros", owner: "Reembolsable", amount: 150.00 },
+    { id: "so-ibk-14", cycle: "sep-oct-2026", date: "2026-10-05", method: "Interbank Amex Black", merchant: "Plin Elizabet - Cuadro Dina", category: "Salud/Terceros", owner: "Reembolsable", amount: 80.00 },
+    { id: "so-cmr-6", cycle: "sep-oct-2026", date: "2026-10-06", method: "CMR Visa Signature", merchant: "Makro BB (Dina)", category: "Supermercado", owner: "Reembolsable", amount: 356.46 },
+    { id: "so-ibk-15", cycle: "sep-oct-2026", date: "2026-10-06", method: "Interbank Amex Black", merchant: "Plin Julio - Mozo (Dina)", category: "Salud/Terceros", owner: "Reembolsable", amount: 60.00 },
+    { id: "so-ibk-16", cycle: "sep-oct-2026", date: "2026-10-07", method: "Interbank Amex Black", merchant: "Plin Xiomara - Empanada (Dina)", category: "Salud/Terceros", owner: "Reembolsable", amount: 313.00 },
+    { id: "so-ibk-17", cycle: "sep-oct-2026", date: "2026-10-07", method: "Interbank Amex Black", merchant: "Plin Acobe - Velatorio (Dina)", category: "Salud/Terceros", owner: "Reembolsable", amount: 850.00 },
+    { id: "so-oh-8", cycle: "sep-oct-2026", date: "2026-10-10", method: "Financiera Oh! / SIP", merchant: "Acequia Alta", category: "Supermercado", owner: "Propio", amount: 142.50 },
+    { id: "so-oh-9", cycle: "sep-oct-2026", date: "2026-10-10", method: "Financiera Oh! / SIP", merchant: "Mass - Av. Lima Huevo", category: "Supermercado", owner: "Propio", amount: 7.74 },
+    { id: "so-oh-10", cycle: "sep-oct-2026", date: "2026-10-10", method: "Financiera Oh! / SIP", merchant: "Mifarma Prueba Em", category: "Salud/Terceros", owner: "Propio", amount: 16.50 },
+    { id: "so-io-1", cycle: "sep-oct-2026", date: "2026-10-13", method: "BCP iO", merchant: "Los Lacayote", category: "Alimentación", owner: "Propio", amount: 66.00 },
+    { id: "so-io-2", cycle: "sep-oct-2026", date: "2026-10-13", method: "BCP iO", merchant: "Waikiki", category: "Alimentación", owner: "Propio", amount: 92.00 },
+    { id: "so-io-3", cycle: "sep-oct-2026", date: "2026-10-13", method: "BCP iO", merchant: "Aparka", category: "Transporte", owner: "Propio", amount: 3.50 },
+    { id: "so-io-4", cycle: "sep-oct-2026", date: "2026-10-13", method: "BCP iO", merchant: "Bitel - Mamá", category: "Servicios", owner: "Propio", amount: 10.00 },
+    { id: "so-io-5", cycle: "sep-oct-2026", date: "2026-10-14", method: "BCP iO", merchant: "Entel - Jesús", category: "Servicios", owner: "Propio", amount: 34.95 },
+    { id: "so-io-6", cycle: "sep-oct-2026", date: "2026-10-17", method: "BCP iO", merchant: "Mall", category: "Hogar/Otros", owner: "Propio", amount: 32.00 },
+    { id: "so-io-7", cycle: "sep-oct-2026", date: "2026-10-17", method: "BCP iO", merchant: "Aparka", category: "Transporte", owner: "Propio", amount: 3.50 },
+    { id: "so-io-8", cycle: "sep-oct-2026", date: "2026-10-18", method: "BCP iO", merchant: "C40 Arequipa Inkafarma", category: "Salud/Terceros", owner: "Propio", amount: 8.00 },
+    { id: "so-io-9", cycle: "sep-oct-2026", date: "2026-10-19", method: "BCP iO", merchant: "Inkafarma", category: "Salud/Terceros", owner: "Propio", amount: 29.10 },
+    { id: "so-io-10", cycle: "sep-oct-2026", date: "2026-10-19", method: "BCP iO", merchant: "Gas - Carro", category: "Transporte", owner: "Propio", amount: 81.14 },
+    { id: "so-io-11", cycle: "sep-oct-2026", date: "2026-10-22", method: "BCP iO", merchant: "Bitel - Dina", category: "Servicios", owner: "Reembolsable", amount: 10.00 },
+    { id: "so-io-12", cycle: "sep-oct-2026", date: "2026-10-23", method: "BCP iO", merchant: "Chat PDF", category: "Servicios", owner: "Propio", amount: 17.52 },
+    { id: "so-io-13", cycle: "sep-oct-2026", date: "2026-10-25", method: "BCP iO", merchant: "Seguro de Desgravamen", category: "Servicios", owner: "Propio", amount: 3.40 },
+    { id: "so-io-14", cycle: "sep-oct-2026", date: "2026-10-27", method: "BCP iO", merchant: "Temu", category: "Ropa/Regalos", owner: "Propio", amount: 61.56 },
+    { id: "so-io-15", cycle: "sep-oct-2026", date: "2026-10-10", method: "BCP iO", merchant: "Claro Bebé (Oct)", category: "Servicios", owner: "Propio", amount: 37.45 },
+
+    // --- CICLO OCT - NOV 2026 (DESAGRUPADO LÍNEA POR LÍNEA) ---
+    { id: "on-bbva-1", cycle: "oct-nov-2026", date: "2026-10-01", method: "BBVA Visa Signature", merchant: "Mi Fibra (Octubre)", category: "Servicios", owner: "Propio", amount: 65.80 },
+    { id: "on-oh-1", cycle: "oct-nov-2026", date: "2026-10-11", method: "Financiera Oh! / SIP", merchant: "Gastrococina x 3", category: "Hogar/Otros", owner: "Propio", amount: 160.50 },
+    { id: "on-cmr-1", cycle: "oct-nov-2026", date: "2026-10-11", method: "CMR Visa Signature", merchant: "Saga Bebé", category: "Ropa/Regalos", owner: "Propio", amount: 119.92 },
+    { id: "on-cmr-2", cycle: "oct-nov-2026", date: "2026-10-15", method: "CMR Visa Signature", merchant: "Saga BB", category: "Ropa/Regalos", owner: "Propio", amount: 119.82 },
+    { id: "on-oh-2", cycle: "oct-nov-2026", date: "2026-10-16", method: "Financiera Oh! / SIP", merchant: "Tienda Mass Av. Lima", category: "Supermercado", owner: "Propio", amount: 22.40 },
+    { id: "on-oh-3", cycle: "oct-nov-2026", date: "2026-10-17", method: "Financiera Oh! / SIP", merchant: "Aparka Tottus", category: "Transporte", owner: "Propio", amount: 3.50 },
+    { id: "on-oh-4", cycle: "oct-nov-2026", date: "2026-10-18", method: "Financiera Oh! / SIP", merchant: "Mass Lima (Compra 1)", category: "Supermercado", owner: "Propio", amount: 7.80 },
+    { id: "on-oh-5", cycle: "oct-nov-2026", date: "2026-10-18", method: "Financiera Oh! / SIP", merchant: "Mass Lima (Compra 2)", category: "Supermercado", owner: "Propio", amount: 33.87 },
+    { id: "on-oh-6", cycle: "oct-nov-2026", date: "2026-10-18", method: "Financiera Oh! / SIP", merchant: "Gas Carro", category: "Transporte", owner: "Propio", amount: 48.01 },
+    { id: "on-io-1", cycle: "oct-nov-2026", date: "2026-10-19", method: "BCP iO", merchant: "Entel Jesús", category: "Servicios", owner: "Propio", amount: 34.95 },
+    { id: "on-oh-7", cycle: "oct-nov-2026", date: "2026-10-20", method: "Financiera Oh! / SIP", merchant: "Mass Lima", category: "Supermercado", owner: "Propio", amount: 12.18 },
+    { id: "on-oh-8", cycle: "oct-nov-2026", date: "2026-10-23", method: "Financiera Oh! / SIP", merchant: "PedidosYa - Pizza", category: "Alimentación", owner: "Propio", amount: 32.88 },
+    { id: "on-oh-9", cycle: "oct-nov-2026", date: "2026-10-23", method: "Financiera Oh! / SIP", merchant: "Makro", category: "Supermercado", owner: "Propio", amount: 1029.99 },
+    { id: "on-oh-10", cycle: "oct-nov-2026", date: "2026-10-23", method: "Financiera Oh! / SIP", merchant: "Makro Dina", category: "Supermercado", owner: "Reembolsable", amount: 76.40 },
+    { id: "on-cmr-3", cycle: "oct-nov-2026", date: "2026-10-23", method: "CMR Visa Signature", merchant: "Cuza Ofertas BB", category: "Ropa/Regalos", owner: "Propio", amount: 47.20 },
+    { id: "on-io-2", cycle: "oct-nov-2026", date: "2026-10-23", method: "BCP iO", merchant: "Chat PDF", category: "Servicios", owner: "Propio", amount: 17.88 },
+    { id: "on-oh-11", cycle: "oct-nov-2026", date: "2026-10-24", method: "Financiera Oh! / SIP", merchant: "PedidosYa Galpón", category: "Alimentación", owner: "Propio", amount: 65.10 },
+    { id: "on-ibk-1", cycle: "oct-nov-2026", date: "2026-10-25", method: "Interbank Amex Black", merchant: "Playa Colegio", category: "Transporte", owner: "Propio", amount: 120.00 },
+    { id: "on-cmr-4", cycle: "oct-nov-2026", date: "2026-10-25", method: "CMR Visa Signature", merchant: "Mocca July", category: "Alimentación", owner: "Propio", amount: 60.00 },
+    { id: "on-io-3", cycle: "oct-nov-2026", date: "2026-10-25", method: "BCP iO", merchant: "Seguro de Desgravamen", category: "Servicios", owner: "Propio", amount: 0.68 },
+    { id: "on-bbva-2", cycle: "oct-nov-2026", date: "2026-10-26", method: "BBVA Visa Signature", merchant: "Leche casa y yogurt", category: "Supermercado", owner: "Propio", amount: 159.60 },
+    { id: "on-io-4", cycle: "oct-nov-2026", date: "2026-10-26", method: "BCP iO", merchant: "Rappi 7 Leches + Yogurt", category: "Supermercado", owner: "Propio", amount: 79.20 },
+    { id: "on-io-5", cycle: "oct-nov-2026", date: "2026-10-28", method: "BCP iO", merchant: "Rappi x3 Shopo", category: "Supermercado", owner: "Propio", amount: 104.02 },
+    { id: "on-io-6", cycle: "oct-nov-2026", date: "2026-10-28", method: "BCP iO", merchant: "Rappi Shopo - Pasta b.", category: "Supermercado", owner: "Propio", amount: 23.45 },
+    { id: "on-oh-12", cycle: "oct-nov-2026", date: "2026-10-30", method: "Financiera Oh! / SIP", merchant: "Mass Lima", category: "Supermercado", owner: "Propio", amount: 20.10 },
+    { id: "on-cmr-5", cycle: "oct-nov-2026", date: "2026-10-30", method: "CMR Visa Signature", merchant: "Saga BB", category: "Ropa/Regalos", owner: "Propio", amount: 39.80 },
+    { id: "on-oh-13", cycle: "oct-nov-2026", date: "2026-10-31", method: "Financiera Oh! / SIP", merchant: "PedidosYa - Popcorn", category: "Alimentación", owner: "Propio", amount: 33.60 },
+    { id: "on-oh-14", cycle: "oct-nov-2026", date: "2026-10-31", method: "Financiera Oh! / SIP", merchant: "Oechsle - Mamá", category: "Ropa/Regalos", owner: "Propio", amount: 203.48 },
+    { id: "on-cmr-6", cycle: "oct-nov-2026", date: "2026-10-31", method: "CMR Visa Signature", merchant: "Acequia Alta", category: "Supermercado", owner: "Propio", amount: 64.00 },
+    { id: "on-cmr-7", cycle: "oct-nov-2026", date: "2026-10-31", method: "CMR Visa Signature", merchant: "Túpac", category: "Supermercado", owner: "Propio", amount: 64.00 },
+    { id: "on-ibk-2", cycle: "oct-nov-2026", date: "2026-11-01", method: "Interbank Amex Black", merchant: "Seguro de Desgravamen", category: "Servicios", owner: "Propio", amount: 7.49 },
+    { id: "on-ibk-3", cycle: "oct-nov-2026", date: "2026-11-01", method: "Interbank Amex Black", merchant: "Adelanto Germinado Alfalfa", category: "Alimentación", owner: "Propio", amount: 35.00 },
+    { id: "on-oh-15", cycle: "oct-nov-2026", date: "2026-11-01", method: "Financiera Oh! / SIP", merchant: "Makro", category: "Supermercado", owner: "Propio", amount: 76.90 },
+    { id: "on-bbva-3", cycle: "oct-nov-2026", date: "2026-11-01", method: "BBVA Visa Signature", merchant: "Mi Fibra (Noviembre)", category: "Servicios", owner: "Propio", amount: 100.90 },
+    { id: "on-oh-16", cycle: "oct-nov-2026", date: "2026-11-02", method: "Financiera Oh! / SIP", merchant: "Seguro de Desgravamen", category: "Servicios", owner: "Propio", amount: 15.90 },
+    { id: "on-bbva-4", cycle: "oct-nov-2026", date: "2026-11-02", method: "BBVA Visa Signature", merchant: "Leche para vender x10", category: "Supermercado", owner: "Reembolsable", amount: 176.12 },
+    { id: "on-bbva-5", cycle: "oct-nov-2026", date: "2026-11-02", method: "BBVA Visa Signature", merchant: "Leche para vender x13", category: "Supermercado", owner: "Reembolsable", amount: 161.82 },
+    { id: "on-cen-1", cycle: "oct-nov-2026", date: "2026-11-02", method: "Cencosud Scotiabank", merchant: "PedidosYa Aceites x 9", category: "Supermercado", owner: "Propio", amount: 41.07 },
+    { id: "on-oh-17", cycle: "oct-nov-2026", date: "2026-11-03", method: "Financiera Oh! / SIP", merchant: "Gas Carro", category: "Transporte", owner: "Propio", amount: 94.14 },
+    { id: "on-oh-18", cycle: "oct-nov-2026", date: "2026-11-03", method: "Financiera Oh! / SIP", merchant: "Gas 1 Balón", category: "Hogar/Otros", owner: "Propio", amount: 57.50 },
+    { id: "on-oh-19", cycle: "oct-nov-2026", date: "2026-11-03", method: "Financiera Oh! / SIP", merchant: "Little Caesars Pizza", category: "Alimentación", owner: "Propio", amount: 22.90 },
+    { id: "on-ibk-4", cycle: "oct-nov-2026", date: "2026-11-05", method: "Interbank Amex Black", merchant: "Prof. María Almuerzo PRIP", category: "Alimentación", owner: "Propio", amount: 40.00 },
+    { id: "on-ibk-5", cycle: "oct-nov-2026", date: "2026-11-05", method: "Interbank Amex Black", merchant: "Altiplano Chancho", category: "Alimentación", owner: "Propio", amount: 347.50 },
+    { id: "on-oh-20", cycle: "oct-nov-2026", date: "2026-11-05", method: "Financiera Oh! / SIP", merchant: "Max Shopping", category: "Hogar/Otros", owner: "Propio", amount: 24.00 },
+    { id: "on-cen-2", cycle: "oct-nov-2026", date: "2026-11-05", method: "Cencosud Scotiabank", merchant: "PedidosYa Pollo x 4", category: "Supermercado", owner: "Propio", amount: 59.08 },
+    { id: "on-ibk-6", cycle: "oct-nov-2026", date: "2026-11-06", method: "Interbank Amex Black", merchant: "Germinado", category: "Alimentación", owner: "Propio", amount: 35.00 },
+    { id: "on-oh-21", cycle: "oct-nov-2026", date: "2026-11-07", method: "Financiera Oh! / SIP", merchant: "Acequia Alta", category: "Supermercado", owner: "Propio", amount: 114.00 },
+    { id: "on-oh-22", cycle: "oct-nov-2026", date: "2026-11-08", method: "Financiera Oh! / SIP", merchant: "Aparka Aéreo", category: "Transporte", owner: "Propio", amount: 6.50 },
+    { id: "on-cmr-8", cycle: "oct-nov-2026", date: "2026-11-13", method: "CMR Visa Signature", merchant: "Tottus", category: "Supermercado", owner: "Propio", amount: 41.80 }
+  ];
+
+  const INITIAL_CYCLES_META = {
+    "nov-2026": { label: "NOVIEMBRE 2026", periodText: "Del 16/11/2026 al 29/11/2026 (Período en curso)", status: "Período Activo", closed: false, liquidations: [] },
+    "oct-nov-2026": {
+      label: "OCTUBRE – NOVIEMBRE 2026",
+      periodText: "Del 01/10/2026 al 13/11/2026 (44 días)",
+      status: "Mes Pagado",
+      closed: true,
+      liquidations: [
+        { concept: "Financiera Oh! / SIP (Tramo 1 + Tramo 2)", amount: 2155.65, type: "cargo" },
+        { concept: "BBVA Visa Signature", amount: 664.24, type: "cargo" },
+        { concept: "Interbank Amex Black", amount: 584.99, type: "cargo" },
+        { concept: "CMR Visa Signature (Saga)", amount: 556.54, type: "cargo" },
+        { concept: "BCP iO", amount: 265.18, type: "cargo" },
+        { concept: "Cencosud Scotiabank", amount: 100.15, type: "cargo" },
+        { concept: "Pago con Sueldo Banco de la Nación / BCP", amount: -3000.00, type: "abono" },
+        { concept: "Pago con Yape BCP / Efectivo (13/11)", amount: -1326.75, type: "abono" }
+      ]
+    },
+    "sep-oct-2026": {
+      label: "SEPTIEMBRE – OCTUBRE 2026",
+      periodText: "Del 14/09/2026 al 27/10/2026 (44 días)",
+      status: "Mes Pagado",
+      closed: true,
+      liquidations: [
+        { concept: "Interbank Amex Black (Incluye gastos Dina)", amount: 3406.21, type: "cargo" },
+        { concept: "CMR Visa Signature (Incluye Makro Dina)", amount: 661.94, type: "cargo" },
+        { concept: "Financiera Oh! / SIP", amount: 539.18, type: "cargo" },
+        { concept: "BCP iO", amount: 490.12, type: "cargo" },
+        { concept: "Reembolso Efectivo Dina", amount: -1500.00, type: "abono" },
+        { concept: "Pago con Sueldo (14/10) y Depósito", amount: -3597.45, type: "abono" }
+      ]
+    },
+    "ago-2026": {
+      label: "AGOSTO 2026",
+      periodText: "Del 12/08/2026 al 12/09/2026 (32 días)",
+      status: "Mes Pagado",
+      closed: true,
+      liquidations: [
+        { concept: "Tarjeta BCP iO", amount: 708.70, type: "cargo" },
+        { concept: "Tarjeta Oh! / SIP", amount: 160.69, type: "cargo" },
+        { concept: "Tarjeta Falabella (CMR)", amount: 135.64, type: "cargo" },
+        { concept: "Tarjeta Interbank Amex Black (Gastos Propios)", amount: 1539.34, type: "cargo" },
+        { concept: "Tarjeta Interbank (Gastos Dina Reembolsables)", amount: 1517.60, type: "cargo" },
+        { concept: "Reembolso Dina / Doctor", amount: -1517.60, type: "abono" },
+        { concept: "Cuenta UNSA BCP (Transferencia 12/10)", amount: -1960.00, type: "abono" },
+        { concept: "BB Transfiere (Tramo 1 - 12/10)", amount: -1009.37, type: "abono" },
+        { concept: "BB Transfiere (Tramo 2 - 12/10)", amount: -800.00, type: "abono" }
+      ]
+    }
+  };
+
+  const INITIAL_BANK_ACCOUNTS = {
+    bn: {
+      name: "Banco de la Nación",
+      subtitle: "Cuenta Sueldo Principal Docente",
+      balance: 2660.20,
+      movs: [
+        { id: "bn-mov-1", date: "2026-11-16", detail: "Saldo anterior disponible en cuenta (remanente)", type: "ingreso", amount: 96.28 },
+        { id: "bn-mov-2", date: "2026-11-17", detail: "Sueldo Noviembre (Docente)", type: "ingreso", amount: 2563.92 }
+      ]
+    },
+    bcp: {
+      name: "Banco BCP",
+      subtitle: "Cuenta Sueldo UNSA y Recibos por Honorarios",
+      balance: 2002.62,
+      movs: [
+        { date: "2026-08-31", detail: "Sueldo UNSA Agosto", type: "ingreso", amount: 2000.00 },
+        { date: "2026-09-04", detail: "Pago Mi Fibra", type: "egreso", amount: 60.90 },
+        { date: "2026-09-12", detail: "Transferencia para gastos Agosto", type: "egreso", amount: 1960.00 },
+        { date: "2026-11-19", detail: "Impuesto ITF", type: "egreso", amount: 0.10 },
+        { date: "2026-11-19", detail: "Sueldo UNSA Octubre (Abonado)", type: "ingreso", amount: 2000.00 }
+      ]
+    },
+    cusco: {
+      name: "Caja Cusco",
+      subtitle: "Cuenta Exclusiva de Ahorros (No sueldo)",
+      balance: 58623.33,
+      movs: [
+        { date: "2026-07-31", detail: "Capitalización Interés Julio", type: "ingreso", amount: 96.99 },
+        { date: "2026-08-31", detail: "Capitalización Interés Agosto", type: "ingreso", amount: 96.03 },
+        { date: "2026-09-10", detail: "Depósito Sueldo Jesús BN", type: "ingreso", amount: 9000.00 },
+        { date: "2026-09-10", detail: "Unificación de Cuenta Ahorros", type: "ingreso", amount: 25080.00 },
+        { date: "2026-09-30", detail: "Capitalización Interés Septiembre", type: "ingreso", amount: 185.56 },
+        { date: "2026-10-31", detail: "Capitalización Interés Octubre", type: "ingreso", amount: 233.35 }
+      ]
+    }
+  };
+
+  // =========================================================================
+  // 3. ESTADO PERSISTENTE EN LOCALSTORAGE (SOBREVIVE ACTUALIZACIONES DE UI)
+  // =========================================================================
+  const STORAGE_KEY = "cuenta_casa_v7_data";
+  let appState = loadState();
+  let hideSensitive = false;
+  let pendingVoiceDraft = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (!parsed.paymentMethods || !Array.isArray(parsed.paymentMethods) || !parsed.paymentMethods.length) {
+          parsed.paymentMethods = PAYMENT_METHODS.map(m => ({ ...m }));
+        }
+        return parsed;
+      }
+    } catch (e) {}
+    return {
+      transactions: INITIAL_TRANSACTIONS,
+      cyclesMeta: INITIAL_CYCLES_META,
+      bankAccounts: INITIAL_BANK_ACCOUNTS,
+      paymentMethods: PAYMENT_METHODS.map(m => ({ ...m })),
+      pinHash: null
+    };
+  }
+
+  function getAllMethods() {
+    return (appState && Array.isArray(appState.paymentMethods) && appState.paymentMethods.length)
+      ? appState.paymentMethods
+      : PAYMENT_METHODS;
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+  }
+
+  function fmt(num) {
+    if (hideSensitive) return "S/ •••.••";
+    return "S/ " + Number(num || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function getMethodObj(name) {
+    const list = getAllMethods();
+    return list.find(m => m.name === name) || list[0];
+  }
+
+  // =========================================================================
+  // 4. INICIALIZACIÓN Y NAVEGACIÓN
+  // =========================================================================
+  function init() {
+    // Manifest PWA limpio con scope explícito para permisos de micrófono en Android/Chrome
+    const baseHref = window.location.href.split("?")[0].split("#")[0];
+    const baseDir = baseHref.substring(0, baseHref.lastIndexOf("/") + 1);
+    const manifestObj = {
+      name: "Cuenta Casa — Control Financiero",
+      short_name: "Cuenta Casa",
+      start_url: baseHref,
+      scope: baseDir,
+      display: "minimal-ui",
+      background_color: "#0f3d3e",
+      theme_color: "#0f3d3e",
+      permissions: ["microphone"],
+      shortcuts: [
+        { name: "Dictar Compra por Voz", short_name: "Dictar", url: baseHref + "?action=mic" }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
+    document.getElementById("pwa-manifest").setAttribute("href", URL.createObjectURL(blob));
+
+    // Poblar selects de medios de pago
+    refreshMethodSelects();
+
+    renderAll();
+    renderMotor();
+    renderPayCardSection();
+    renderBankAccounts();
+    renderManagedCards();
+    renderMemberships();
+
+    // Si viene del acceso directo del micrófono
+    if (window.location.search.includes("action=mic")) {
+      setTimeout(() => triggerDirectMic(), 300);
+    }
+  }
+
+  function switchTab(tabId, btnEl) {
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+    document.getElementById("tab-" + tabId).classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+    if (tabId === "analisis") renderAnalysis();
+  }
+
+  function togglePrivacy() {
+    hideSensitive = !hideSensitive;
+    document.getElementById("btnPrivacy").textContent = hideSensitive ? "🙈 Mostrar" : "👁️ Ocultar";
+    renderAll();
+    renderPayCardSection();
+    renderBankAccounts();
+  }
+
+  // =========================================================================
+  // 5. RENDERIZADO DE BITÁCORA (CADA CONSUMO INDIVIDUAL)
+  // =========================================================================
+  let bitacoraViewMode = "grouped";
+  let expandedCardGroups = {};
+
+  function setBitacoraView(mode) {
+    bitacoraViewMode = mode;
+    document.getElementById("viewBtnGrouped").classList.toggle("active", mode === "grouped");
+    document.getElementById("viewBtnFlat").classList.toggle("active", mode === "flat");
+    renderAll();
+  }
+
+  function toggleCardGroup(methodName) {
+    methodName = decodeURIComponent(methodName);
+    expandedCardGroups[methodName] = !expandedCardGroups[methodName];
+    renderAll();
+  }
+
+  function renderAll() {
+    const cycle = document.getElementById("cycleFilter").value;
+    const method = document.getElementById("methodFilter").value;
+    const search = document.getElementById("searchFilter").value.toLowerCase().trim();
+
+    let list = appState.transactions.filter(t => {
+      if (cycle !== "ALL" && t.cycle !== cycle) return false;
+      if (method !== "ALL" && t.method !== method) return false;
+      if (search && !t.merchant.toLowerCase().includes(search) && !t.category.toLowerCase().includes(search) && !t.method.toLowerCase().includes(search)) return false;
+      return true;
+    });
+
+    // Orden cronológico
+    list.sort((a, b) => a.date.localeCompare(b.date));
+
+    const total = list.reduce((s, t) => s + Number(t.amount), 0);
+    const propio = list.filter(t => t.owner !== "Reembolsable").reduce((s, t) => s + Number(t.amount), 0);
+    const reemb = list.filter(t => t.owner === "Reembolsable").reduce((s, t) => s + Number(t.amount), 0);
+    ensureCardPaymentsArray();
+    const paidInCycle = appState.cardPayments
+      .filter(p => cycle === "ALL" || p.cycle === cycle)
+      .filter(p => method === "ALL" || p.cardName === method)
+      .reduce((s, p) => s + Number(p.amount || 0), 0);
+    const rawCreditSpent = list.filter(t => getMethodObj(t.method).type === "credit").reduce((s, t) => s + Number(t.amount), 0);
+    const creditTransfer = Math.max(0, Number((rawCreditSpent - paidInCycle).toFixed(2)));
+
+    const meta = appState.cyclesMeta[cycle] || { label: "HISTORIAL COMPLETO", closed: false, status: "Acumulado" };
+    document.getElementById("kpiCycleTitle").textContent = "TOTAL ACUMULADO · " + meta.label;
+    document.getElementById("kpiTotalAmount").textContent = fmt(total);
+    document.getElementById("kpiPropio").textContent = fmt(propio);
+    if (document.getElementById("kpiCreditTransfer")) document.getElementById("kpiCreditTransfer").textContent = fmt(creditTransfer);
+    document.getElementById("kpiReemb").textContent = fmt(reemb);
+    document.getElementById("kpiStatusBadge").textContent = meta.status;
+
+    const container = document.getElementById("txListContainer");
+    if (!list.length) {
+      document.getElementById("listCountTitle").textContent = "Sin consumos (0)";
+      container.innerHTML = `<p style="text-align:center;color:var(--muted);padding:20px 0;">No hay consumos registrados en este filtro.</p>`;
+      return;
+    }
+
+    if (bitacoraViewMode === "grouped") {
+      // Agrupar por tarjeta/medio de pago manteniendo orden cronológico de aparición
+      const groups = {};
+      const order = [];
+      list.forEach(t => {
+        if (!groups[t.method]) {
+          groups[t.method] = [];
+          order.push(t.method);
+        }
+        groups[t.method].push(t);
+      });
+
+      document.getElementById("listCountTitle").textContent = `${order.length} Tarjeta(s) · ${list.length} Consumo(s)`;
+
+      container.innerHTML = order.map(mName => {
+        const mObj = getMethodObj(mName);
+        const items = groups[mName];
+        const subTotal = items.reduce((s, x) => s + Number(x.amount), 0);
+        const isOpen = !!expandedCardGroups[mName] || search.length > 0;
+        const initials = mName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+
+        const itemsHtml = items.map(t => {
+          const reembTag = t.owner === "Reembolsable" ? `<span class="badge warn">Reembolsable</span>` : "";
+          return `
+            <div class="tx-item">
+              <div class="tx-left">
+                <div class="tx-title">${t.merchant}</div>
+                <div class="tx-meta">
+                  <span>📅 ${t.date}</span>
+                  <span>•</span>
+                  <span>${t.category}</span>
+                  ${reembTag}
+                </div>
+              </div>
+              <div class="tx-right">
+                <div class="tx-amount">${fmt(t.amount)}</div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:2px;">
+                  <button class="tx-del" style="color:var(--blue);font-weight:600;" onclick="openSplitTxModal('${t.id}')">✂️ Desglosar</button>
+                  <button class="tx-del" onclick="deleteTx('${t.id}')">Eliminar</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="card-group ${isOpen ? 'open' : ''}">
+            <div class="card-group-head" onclick="toggleCardGroup('${encodeURIComponent(mName)}')">
+              <div class="card-group-left">
+                <div class="card-group-badge" style="background:${mObj.color};">${initials}</div>
+                <div>
+                  <div style="font-weight:800;font-size:14px;color:var(--text);">${mName}</div>
+                  <div style="font-size:11.5px;color:var(--muted);">${items.length} consumo(s) · Toca para ${isOpen ? 'ocultar' : 'ver detalle'}</div>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:800;font-size:15px;color:var(--primary);">${fmt(subTotal)} <span class="card-group-chevron">▼</span></div>
+              </div>
+            </div>
+            <div class="card-group-body">
+              ${itemsHtml}
+              <div style="padding-top:8px;text-align:right;">
+                <button class="btn btn-outline btn-sm" onclick="quickAddForCard('${encodeURIComponent(mName)}')">+ Agregar consumo a ${mName}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    } else {
+      document.getElementById("listCountTitle").textContent = `Consumos Individuales (${list.length})`;
+      container.innerHTML = list.map(t => {
+        const mObj = getMethodObj(t.method);
+        const reembTag = t.owner === "Reembolsable" ? `<span class="badge warn">Reembolsable</span>` : "";
+        return `
+          <div class="tx-item">
+            <div class="tx-left">
+              <div class="tx-title">${t.merchant}</div>
+              <div class="tx-meta">
+                <span>📅 ${t.date}</span>
+                <span>•</span>
+                <span><i class="card-dot" style="background:${mObj.color}"></i> ${t.method}</span>
+                <span>•</span>
+                <span>${t.category}</span>
+                ${reembTag}
+              </div>
+            </div>
+            <div class="tx-right">
+              <div class="tx-amount">${fmt(t.amount)}</div>
+              <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:2px;">
+                <button class="tx-del" style="color:var(--blue);font-weight:600;" onclick="openSplitTxModal('${t.id}')">✂️ Desglosar</button>
+                <button class="tx-del" onclick="deleteTx('${t.id}')">Eliminar</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+  }
+
+  function quickAddForCard(methodName) {
+    methodName = decodeURIComponent(methodName);
+    document.getElementById("regMethod").value = methodName;
+    const curCycle = document.getElementById("cycleFilter").value;
+    if (curCycle !== "ALL") {
+      const sel = document.getElementById("regCycle");
+      if (!Array.from(sel.options).some(o => o.value === curCycle)) {
+        sel.innerHTML += `<option value="${curCycle}">${curCycle}</option>`;
+      }
+      sel.value = curCycle;
+    }
+    switchTab("registrar", document.querySelectorAll(".nav-btn")[2]);
+  }
+
+  let splittingTxId = null;
+  function openSplitTxModal(txId) {
+    const tx = appState.transactions.find(t => t.id === txId);
+    if (!tx) return;
+    splittingTxId = txId;
+    document.getElementById("splitTxBody").innerHTML = `
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+        Divide <strong>${tx.merchant}</strong> (${tx.method} · <strong>S/ ${Number(tx.amount).toFixed(2)}</strong>) en sus compras individuales exactas:
+      </p>
+      <div id="splitRowsContainer">
+        <div class="form-grid" style="margin-bottom:8px;">
+          <input type="text" class="sp-desc" placeholder="Comercio 1 (ej. Makro)" value="${tx.merchant}" />
+          <input type="number" step="0.01" class="sp-amt" placeholder="Monto S/" oninput="updateSplitDiff(${tx.amount})" />
+        </div>
+        <div class="form-grid" style="margin-bottom:8px;">
+          <input type="text" class="sp-desc" placeholder="Comercio 2 (ej. Mass / Gas)" />
+          <input type="number" step="0.01" class="sp-amt" placeholder="Monto S/" oninput="updateSplitDiff(${tx.amount})" />
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 12px;">
+        <button class="btn btn-outline btn-sm" onclick="addSplitRow(${tx.amount})">+ Otra línea</button>
+        <span id="splitDiffLabel" style="font-size:12px;font-weight:700;color:var(--warn);">Restante: S/ ${Number(tx.amount).toFixed(2)}</span>
+      </div>
+      <button class="btn btn-primary" onclick="saveSplitTx()">✅ Guardar Desglose Individual</button>
+    `;
+    document.getElementById("splitTxModal").classList.add("open");
+  }
+
+  function addSplitRow(targetTotal) {
+    const div = document.createElement("div");
+    div.className = "form-grid";
+    div.style.marginBottom = "8px";
+    div.innerHTML = `
+      <input type="text" class="sp-desc" placeholder="Otro comercio..." />
+      <input type="number" step="0.01" class="sp-amt" placeholder="Monto S/" oninput="updateSplitDiff(${targetTotal})" />
+    `;
+    document.getElementById("splitRowsContainer").appendChild(div);
+  }
+
+  function updateSplitDiff(targetTotal) {
+    const amts = Array.from(document.querySelectorAll(".sp-amt")).map(i => parseFloat(i.value) || 0);
+    const sum = amts.reduce((a, b) => a + b, 0);
+    const diff = Number((targetTotal - sum).toFixed(2));
+    const lbl = document.getElementById("splitDiffLabel");
+    lbl.textContent = diff === 0 ? "✅ Cuadra exacto (S/ 0.00)" : `Restante: S/ ${diff.toFixed(2)}`;
+    lbl.style.color = diff === 0 ? "var(--accent)" : "var(--warn)";
+  }
+
+  function saveSplitTx() {
+    const orig = appState.transactions.find(t => t.id === splittingTxId);
+    if (!orig) return;
+    const descs = Array.from(document.querySelectorAll(".sp-desc"));
+    const amts = Array.from(document.querySelectorAll(".sp-amt"));
+    const newItems = [];
+    for (let i = 0; i < descs.length; i++) {
+      const d = descs[i].value.trim();
+      const a = parseFloat(amts[i].value);
+      if (d && a > 0) {
+        newItems.push({
+          id: "sp-" + Date.now() + "-" + i,
+          cycle: orig.cycle,
+          date: orig.date,
+          method: orig.method,
+          merchant: d,
+          category: orig.category,
+          owner: orig.owner,
+          amount: a
+        });
+      }
+    }
+    if (newItems.length < 1) { alert("Ingresa al menos un consumo válido."); return; }
+    appState.transactions = appState.transactions.filter(t => t.id !== splittingTxId).concat(newItems);
+    expandedCardGroups[orig.method] = true;
+    saveState();
+    closeModal("splitTxModal");
+    renderAll();
+  }
+
+  function deleteTx(id) {
+    if (!confirm("¿Eliminar este consumo individual?")) return;
+    appState.transactions = appState.transactions.filter(t => t.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  // =========================================================================
+  // 6. MOTOR DE RECOMENDACIÓN (SUELDO 20–25 VS CIERRES)
+  // =========================================================================
+  function renderMotor() {
+    const dateVal = document.getElementById("simDateInput").value || "2026-11-23";
+    const day = parseInt(dateVal.split("-")[2], 10);
+
+    const allMethods = getAllMethods();
+    const titleEl = document.getElementById("motorCardsTitle");
+    if (titleEl) titleEl.textContent = `Calendario de tus ${allMethods.length} Medios de Pago`;
+
+    const creditCards = allMethods.filter(m => m.type === "credit").map(c => {
+      let daysToClose = c.closeDay >= day ? (c.closeDay - day) : (30 - day + c.closeDay);
+      return { ...c, daysToClose };
+    }).sort((a, b) => b.daysToClose - a.daysToClose);
+
+    const best = creditCards[0];
+    document.getElementById("motorRecommendationBox").innerHTML = `
+      <div class="rec-box">
+        <h3>✅ Mejor Tarjeta Hoy (Día ${day}): ${best.name}</h3>
+        <p>Cierra el <strong>día ${best.closeDay}</strong> (te da <strong>${best.daysToClose} días</strong> de plazo). Si pagas el saldo antes del cierre con tu sueldo del <strong>20 al 25</strong>, tu seguro de desgravamen será <strong>S/ 0.00</strong>.</p>
+      </div>
+    `;
+
+    document.getElementById("cardsCalendarList").innerHTML = creditCards.map(c => `
+      <div class="tx-item">
+        <div class="tx-left">
+          <div class="tx-title"><span class="card-dot" style="background:${c.color}"></span> ${c.name}</div>
+          <div class="tx-meta">Cierre: día <strong>${c.closeDay}</strong>${c.payDay ? ` · Pago: día <strong>${c.payDay}</strong>` : ''} · (${c.daysToClose} días restantes)${c.desgravamen ? ` · Desgravamen: <strong>${c.desgravamen}</strong>` : ''}</div>
+        </div>
+        <span class="badge ${c.daysToClose <= 4 ? 'warn' : ''}">${c.daysToClose <= 4 ? '⚠️ Cierra pronto' : 'Óptima'}</span>
+      </div>
+    `).join("");
+  }
+
+  // =========================================================================
+  // 7. REGISTRO MANUAL Y ESCÁNER DE BOLETA
+  // =========================================================================
+  function handleManualSubmit(e) {
+    e.preventDefault();
+    const tx = {
+      id: "tx-" + Date.now(),
+      date: document.getElementById("regDate").value,
+      amount: parseFloat(document.getElementById("regAmount").value),
+      merchant: document.getElementById("regMerchant").value.trim(),
+      method: document.getElementById("regMethod").value,
+      category: document.getElementById("regCategory").value,
+      owner: document.getElementById("regOwner").value,
+      cycle: document.getElementById("regCycle").value
+    };
+    appState.transactions.push(tx);
+    saveState();
+    e.target.reset();
+    document.getElementById("regDate").value = "2026-11-29";
+    alert("✅ Consumo individual guardado en Cuenta Casa.");
+    switchTab("bitacora", document.querySelector(".nav-btn"));
+    renderAll();
+  }
+
+  async function simulateReceiptOCR(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const status = document.getElementById("ocrStatus");
+    status.textContent = "⏳ Procesando imagen y leyendo boleta con OCR...";
+
+    try {
+      // Redimensionar imagen en canvas limpio para mejorar velocidad y precisión en móviles
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 1400;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.88));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      let text = "";
+      if (window.Tesseract) {
+        const res = await Tesseract.recognize(dataUrl, "spa+eng");
+        text = (res && res.data && res.data.text) ? res.data.text : "";
+      }
+
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const fullClean = text.replace(/\s+/g, " ");
+
+      // Extraer monto total (prioriza Total / Importe Total / S/)
+      const totalMatch =
+        fullClean.match(/(?:total(?:\s+a\s+pagar)?|importe\s+total|total\s+s\/?\.?)\s*[:\-]?\s*(?:S\/?\.?\s*)?(\d+(?:[.,]\d{1,2})?)/i) ||
+        fullClean.match(/(?:S\/?\.)\s*(\d+(?:[.,]\d{2}))(?!.*(?:S\/?\.)\s*\d+(?:[.,]\d{2}))/i) ||
+        fullClean.match(/(\d+\.\d{2})(?!.*\d+\.\d{2})/);
+
+      if (totalMatch) {
+        const parsedAmount = parseFloat(totalMatch[1].replace(",", "."));
+        if (!isNaN(parsedAmount) && parsedAmount > 0) {
+          document.getElementById("regAmount").value = parsedAmount.toFixed(2);
+        }
+      }
+
+      // Extraer comercio probable (ignorando palabras genéricas de cabecera)
+      const ignoredLine = /^(ruc|boleta|factura|venta|electronica|electrónica|cajero|fecha|igv|op\.|subtotal|total|vuelto|serie|ticket|sunat|cal\.|av\.|jr\.)/i;
+      const merchantLine = lines.find(l => l.length >= 3 && !ignoredLine.test(l) && !/^\d+([.,\-\/]\d+)*$/.test(l));
+      if (merchantLine) {
+        document.getElementById("regMerchant").value = merchantLine.slice(0, 65);
+      }
+
+      // Extraer fecha DD/MM/YYYY o DD-MM-YYYY
+      const dateMatch = fullClean.match(/\b(\d{2})[\/\-](\d{2})[\/\-](20\d{2})\b/);
+      if (dateMatch) {
+        document.getElementById("regDate").value = `${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}`;
+      }
+
+      // Detectar medio de pago si aparece en voucher
+      const lower = fullClean.toLowerCase();
+      if (/credito\s*sip|financiera\s*oh|0137|1036/.test(lower)) document.getElementById("regMethod").value = "Financiera Oh! / SIP";
+      else if (/cencosud|0783/.test(lower)) document.getElementById("regMethod").value = "Cencosud Scotiabank";
+      else if (/cmr|falabella|2450/.test(lower)) document.getElementById("regMethod").value = "CMR Visa Signature";
+      else if (/amex|american\s*express|2198/.test(lower)) document.getElementById("regMethod").value = "Interbank Amex Black";
+      else if (/6491|\bio\b/.test(lower)) document.getElementById("regMethod").value = "BCP iO";
+      else if (/2153|mastercard/.test(lower)) document.getElementById("regMethod").value = "BBVA Mastercard Black";
+      else if (/0416|bbva/.test(lower)) document.getElementById("regMethod").value = "BBVA Visa Signature";
+      else if (/yape/.test(lower)) document.getElementById("regMethod").value = "Yape";
+
+      // Detectar categoría
+      let cat = document.getElementById("regCategory").value;
+      if (/makro|mass|tottus|plaza vea|metro|leche|yogurt|arroz|azucar|hard discount/.test(lower)) cat = "Mercado y Alimentación";
+      else if (/pollo|pizza|torta|menu|almuerzo|rappi|pedidosya|kfc|chicharron|little caesars/.test(lower)) cat = "Comida y Delivery";
+      else if (/glp|gasolina|gnv|combustible|grifo|estacion|cayro|angelito|peaje|taxi/.test(lower)) cat = "Auto y Transporte";
+      else if (/entel|claro|bitel|fibra|agua|luz|sedapar/.test(lower)) cat = "Servicios y Hogar";
+      document.getElementById("regCategory").value = cat;
+
+      status.textContent = text.trim()
+        ? "✅ Boleta analizada. Verifica monto, comercio y tarjeta antes de guardar."
+        : "⚠️ No se detectó texto claro en la imagen; ingresa o corrige los datos manualmente.";
+    } catch (err) {
+      status.textContent = "⚠️ No se pudo leer la foto. Completa los campos manualmente.";
+    } finally {
+      e.target.value = "";
+    }
+  }
+
+  // =========================================================================
+  // 8. ASISTENTE DE VOZ CONVERSACIONAL IA (DETECTA DATOS FALTANTES)
+  // =========================================================================
+  function openVoiceModal() {
+    document.getElementById("voiceModal").classList.add("open");
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+  function testVoicePhrase(phrase) {
+    document.getElementById("voiceTextInput").value = phrase;
+    processVoiceCommand();
+  }
+
+  function startSpeechRecognition() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      document.getElementById("voiceAiFeedback").innerHTML = `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);"><p style="color:#92400e;">Tu navegador bloqueó el micrófono en esta vista previa. Escribe el dictado arriba o usa los botones de prueba.</p></div>`;
+      return;
+    }
+    const rec = new SpeechRec();
+    rec.lang = "es-PE";
+    rec.onresult = (ev) => {
+      document.getElementById("voiceTextInput").value = ev.results[0][0].transcript;
+      processVoiceCommand();
+    };
+    rec.start();
+  }
+
+  function processVoiceCommand() {
+    const raw = document.getElementById("voiceTextInput").value.trim();
+    if (!raw) return;
+    const lower = raw.toLowerCase();
+
+    // Extraer monto
+    const amountMatch = lower.match(/(\d+(?:[.,]\d{1,2})?)/);
+    const amount = amountMatch ? parseFloat(amountMatch[1].replace(",", ".")) : (pendingVoiceDraft?.amount || null);
+
+    // Extraer medio de pago
+    let detectedMethod = pendingVoiceDraft?.method || null;
+    if (lower.includes("amex") || lower.includes("interbank")) detectedMethod = "Interbank Amex Black";
+    else if (lower.includes("io") || lower.includes("bcp")) detectedMethod = "BCP iO";
+    else if (lower.includes("oh") || lower.includes("sip")) detectedMethod = "Financiera Oh! / SIP";
+    else if (lower.includes("cmr") || lower.includes("falabella") || lower.includes("saga")) detectedMethod = "CMR Visa Signature";
+    else if (lower.includes("mastercard")) detectedMethod = "BBVA Mastercard Black";
+    else if (lower.includes("bbva") || lower.includes("visa")) detectedMethod = "BBVA Visa Signature";
+    else if (lower.includes("cencosud") || lower.includes("metro")) detectedMethod = "Cencosud Scotiabank";
+    else if (lower.includes("yape")) detectedMethod = "Yape";
+    else if (lower.includes("efectivo") || lower.includes("cash")) detectedMethod = "Efectivo";
+    else {
+      const customMatch = getAllMethods().find(m => lower.includes(m.name.toLowerCase()));
+      if (customMatch) detectedMethod = customMatch.name;
+    }
+
+    // Extraer comercio
+    let merchant = pendingVoiceDraft?.merchant || null;
+    const enMatch = raw.match(/(?:en|de|para)\s+([a-zA-Z0-9áéíóúñÁÉÍÓÚÑ\s]+?)(?:\s+con|\s+por|\s+pagu[eé]|$)/i);
+    if (enMatch && enMatch[1].trim().length > 1) merchant = enMatch[1].trim();
+    else if (!merchant && amount) merchant = raw.replace(amountMatch[0], "").replace(/soles|gast[eé]|pagu[eé]|compr[eé]/gi, "").trim();
+
+    // Categoría automática
+    let category = "Hogar/Otros";
+    if (/makro|mass|tottus|plaza vea|metro|leche|yogurt/.test(lower)) category = "Supermercado";
+    else if (/pollo|pizza|torta|menu|almuerzo|rappi|pedidosya|kfc/.test(lower)) category = "Alimentación";
+    else if (/gas|gasolina|taxi|aparka|cochera/.test(lower)) category = "Transporte";
+    else if (/entel|claro|bitel|fibra|luz|agua/.test(lower)) category = "Servicios";
+
+    const owner = /dina|vender|reembols/.test(lower) ? "Reembolsable" : "Propio";
+
+    pendingVoiceDraft = { amount, merchant, method: detectedMethod, category, owner };
+
+    // Verificar si falta algún dato
+    const missing = [];
+    if (!amount) missing.push("el monto en soles");
+    if (!merchant) missing.push("el comercio");
+    if (!detectedMethod) missing.push("el medio de pago");
+
+    const fb = document.getElementById("voiceAiFeedback");
+    if (missing.length > 0) {
+      const quickCards = !detectedMethod ? `
+        <div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap;">
+          ${getAllMethods().map(m => `<button class="btn btn-outline btn-sm" onclick="completeVoiceMethod('${m.name}')">${m.name}</button>`).join("")}
+        </div>` : "";
+      fb.innerHTML = `
+        <div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
+          <h3 style="color:#92400e;">🤔 Falta información para guardar</h3>
+          <p style="color:#78350f;">Entendí: <strong>${merchant || "?"}</strong> · <strong>${amount ? "S/ " + amount.toFixed(2) : "Monto ?"}</strong> · <strong>${detectedMethod || "Medio ?"}</strong>.<br/>
+          Por favor dime o selecciona <strong>${missing.join(" y ")}</strong>:</p>
+          ${quickCards}
+        </div>
+      `;
+      return;
+    }
+
+    commitVoiceDraft();
+  }
+
+  function completeVoiceMethod(methodName) {
+    if (!pendingVoiceDraft) return;
+    pendingVoiceDraft.method = methodName;
+    if (pendingVoiceDraft.amount && pendingVoiceDraft.merchant) commitVoiceDraft();
+    else processVoiceCommand();
+  }
+
+  function commitVoiceDraft() {
+    const d = pendingVoiceDraft;
+    appState.transactions.push({
+      id: "v-" + Date.now(),
+      cycle: "nov-2026",
+      date: "2026-11-23",
+      method: d.method,
+      merchant: d.merchant,
+      category: d.category,
+      owner: d.owner,
+      amount: d.amount
+    });
+    saveState();
+    renderAll();
+    document.getElementById("voiceAiFeedback").innerHTML = `
+      <div class="rec-box">
+        <h3>✅ Gasto Registrado por Voz</h3>
+        <p><strong>${d.merchant}</strong> · <strong>S/ ${d.amount.toFixed(2)}</strong> · ${d.method} (${d.category})</p>
+      </div>
+    `;
+    pendingVoiceDraft = null;
+    document.getElementById("voiceTextInput").value = "";
+  }
+
+  // =========================================================================
+  // 9. BOTÓN DE CIERRE DE PERÍODO FLEXIBLE (25–35 DÍAS) CON CHEQUEO DE MORAS
+  // =========================================================================
+  function openClosePeriodModal() {
+    const cycleKey = document.getElementById("cycleFilter").value === "ALL" ? "nov-2026" : document.getElementById("cycleFilter").value;
+    const txs = appState.transactions.filter(t => t.cycle === cycleKey);
+
+    // Agrupar deuda pendiente por tarjeta de crédito
+    const byCard = {};
+    txs.forEach(t => {
+      byCard[t.method] = (byCard[t.method] || 0) + Number(t.amount);
+    });
+
+    const cardsSummary = Object.entries(byCard).map(([m, sum]) => {
+      const mObj = getMethodObj(m);
+      return `
+        <div class="tx-item">
+          <div class="tx-left">
+            <div class="tx-title"><span class="card-dot" style="background:${mObj.color}"></span> ${m}</div>
+            <div class="tx-meta">${mObj.type === "credit" ? "⚠️ Verificar pago antes de cerrar para evitar mora/desgravamen" : "Pago inmediato"}</div>
+          </div>
+          <div class="tx-right">
+            <strong>S/ ${sum.toFixed(2)}</strong>
+            ${mObj.type === "credit" ? `<div><label style="font-size:11px;color:var(--accent);"><input type="checkbox" class="pay-check" data-method="${m}" data-amount="${sum.toFixed(2)}" checked /> Pagada</label></div>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    document.getElementById("closePeriodContent").innerHTML = `
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+        Define las fechas reales de este período (25 a 35 días según cuándo cobraste tu sueldo) y confirma que todas tus tarjetas estén pagadas para sellar el <strong>Mes Pagado</strong>.
+      </p>
+      <div class="form-grid" style="margin-bottom:12px;">
+        <div><label>Fecha Inicio Período</label><input type="date" id="closeStart" value="2026-11-15" /></div>
+        <div><label>Fecha Cierre Período</label><input type="date" id="closeEnd" value="2026-11-25" /></div>
+        <div class="form-full">
+          <label>Cuenta con la que se pagaron las tarjetas</label>
+          <select id="closePaySource">
+            <option value="Sueldo Banco de la Nación">Sueldo Banco de la Nación</option>
+            <option value="Sueldo UNSA Banco BCP">Sueldo UNSA Banco BCP</option>
+            <option value="Mixto (Banco Nación + BCP UNSA)">Mixto (Banco Nación + BCP UNSA)</option>
+          </select>
+        </div>
+      </div>
+      <h4 style="font-size:13px;margin-bottom:6px;">Chequeo de Saldos Pendientes (Evitar Moras):</h4>
+      <div style="border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:12px;">
+        ${cardsSummary || "<p style='font-size:12px;color:var(--muted);'>Sin consumos registrados.</p>"}
+      </div>
+      <button class="btn btn-primary" onclick="confirmClosePeriod('${cycleKey}')">✅ Confirmar Pago y Cerrar Período</button>
+    `;
+    document.getElementById("closePeriodModal").classList.add("open");
+  }
+
+  function confirmClosePeriod(cycleKey) {
+    const checks = Array.from(document.querySelectorAll(".pay-check"));
+    const unpaid = checks.filter(c => !c.checked);
+    if (unpaid.length > 0) {
+      alert("⚠️ Alerta de mora: Tienes " + unpaid.length + " tarjeta(s) sin marcar como pagadas (" + unpaid.map(u => u.dataset.method).join(", ") + "). Págalas primero para evitar moras y desgravamen.");
+      return;
+    }
+    const start = document.getElementById("closeStart").value;
+    const end = document.getElementById("closeEnd").value;
+    const source = document.getElementById("closePaySource").value;
+    const days = Math.max(1, Math.round((new Date(end) - new Date(start)) / 86400000) + 1);
+
+    const txs = appState.transactions.filter(t => t.cycle === cycleKey);
+    const total = txs.reduce((s, t) => s + Number(t.amount), 0);
+    const byCard = {};
+    txs.forEach(t => { byCard[t.method] = (byCard[t.method] || 0) + Number(t.amount); });
+
+    const liqRows = Object.entries(byCard).map(([m, amt]) => ({ concept: m, amount: amt, type: "cargo" }));
+    liqRows.push({ concept: "Liquidado con " + source, amount: -total, type: "abono" });
+
+    appState.cyclesMeta[cycleKey] = {
+      ...appState.cyclesMeta[cycleKey],
+      periodText: `Del ${start.split("-").reverse().join("/")} al ${end.split("-").reverse().join("/")} (${days} días)`,
+      status: "Mes Pagado",
+      closed: true,
+      liquidations: liqRows
+    };
+    saveState();
+    closeModal("closePeriodModal");
+    renderAll();
+    alert("🎉 Período cerrado como MES PAGADO. Ya puedes descargar su Reporte PDF.");
+  }
+
+  // =========================================================================
+  // 10. REPORTE PDF LIMPIO Y AMABLE (COLORES INSTITUCIONALES + CADA CONSUMO EN SU FILA)
+  // =========================================================================
+  function openPdfModal() {
+    const cur = document.getElementById("cycleFilter").value;
+    if (cur !== "ALL") document.getElementById("pdfCycleSelect").value = cur;
+    renderPdfPreview();
+    document.getElementById("pdfModal").classList.add("open");
+  }
+
+  function renderPdfPreview() {
+    const cycleKey = document.getElementById("pdfCycleSelect").value;
+    const meta = appState.cyclesMeta[cycleKey] || { label: cycleKey.toUpperCase(), periodText: "Período registrado", status: "Mes Pagado", closed: true, liquidations: [] };
+    const txs = appState.transactions.filter(t => t.cycle === cycleKey).sort((a, b) => a.date.localeCompare(b.date));
+
+    // Ordenar tarjetas cronológicamente según cuál tuvo el PRIMER gasto en el período
+    const cardOrder = [];
+    const grouped = {};
+    txs.forEach(t => {
+      if (!grouped[t.method]) {
+        grouped[t.method] = [];
+        cardOrder.push(t.method);
+      }
+      grouped[t.method].push(t);
+    });
+
+    const grandTotal = txs.reduce((s, t) => s + Number(t.amount), 0);
+
+    // Tablas por tarjeta con color institucional y cada gasto individual en su propia fila
+    const cardsHtml = cardOrder.map(methodName => {
+      const mObj = getMethodObj(methodName);
+      const items = grouped[methodName];
+      const sub = items.reduce((s, x) => s + Number(x.amount), 0);
+
+      const rowsHtml = items.map(item => `
+        <tr>
+          <td style="width:78px;">${item.date.slice(5).split("-").reverse().join("/")}</td>
+          <td>${item.merchant}${item.owner === "Reembolsable" ? " <em>(Reembolsable)</em>" : ""}</td>
+          <td style="width:105px;">${item.category}</td>
+          <td class="num" style="width:82px;">S/ ${Number(item.amount).toFixed(2)}</td>
+        </tr>
+      `).join("");
+
+      return `
+        <div class="pdf-card-block">
+          <div class="pdf-card-banner" style="background:${mObj.color};color:${mObj.textColor};">
+            <span>${methodName}</span>
+            <span>${items.length} consumo(s)</span>
+          </div>
+          <table class="pdf-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Comercio / Descripción</th>
+                <th>Clasificación</th>
+                <th class="num">Monto</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+              <tr class="subtotal-row" style="background:${mObj.color}18;">
+                <td colspan="3">SUBTOTAL ${methodName.toUpperCase()}</td>
+                <td class="num">S/ ${sub.toFixed(2)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }).join("");
+
+    // Tabla de liquidación fila por fila
+    const liqRows = (meta.liquidations && meta.liquidations.length > 0)
+      ? meta.liquidations
+      : cardOrder.map(m => ({ concept: m, amount: grouped[m].reduce((s, x) => s + Number(x.amount), 0), type: "cargo" }));
+
+    const liqHtml = liqRows.map(r => `
+      <tr>
+        <td>${r.concept}</td>
+        <td class="num ${r.amount < 0 ? 'txt-blue' : ''}">${r.amount < 0 ? "- S/ " + Math.abs(r.amount).toFixed(2) : "S/ " + Number(r.amount).toFixed(2)}</td>
+      </tr>
+    `).join("");
+
+    // Extracto de cuentas (BN, BCP UNSA, Caja Cusco) con ingresos azul y egresos rojo
+    const accountsExtractHtml = Object.values(appState.bankAccounts).map(acc => `
+      <div style="margin-top:10px;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;">
+        <div style="background:#f1f5f9;padding:6px 10px;font-weight:800;display:flex;justify-content:space-between;">
+          <span>${acc.name} — <span style="font-weight:400;color:#475569;">${acc.subtitle}</span></span>
+          <span>Saldo: S/ ${acc.balance.toLocaleString("en-US", { minimumFractionDigits: 2 })}</span>
+        </div>
+        <table class="pdf-table">
+          <thead><tr><th style="width:82px;">Fecha</th><th>Detalle</th><th class="num" style="width:95px;">Monto</th></tr></thead>
+          <tbody>
+            ${acc.movs.slice(-4).map(m => `
+              <tr>
+                <td>${m.date.slice(5).split("-").reverse().join("/")}</td>
+                <td>${m.detail}</td>
+                <td class="num ${m.type === 'ingreso' ? 'txt-blue' : 'txt-red'}">
+                  ${m.type === 'ingreso' ? '+' : '-'} S/ ${Number(m.amount).toFixed(2)}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `).join("");
+
+    document.getElementById("pdfPreviewArea").innerHTML = `
+      <div class="pdf-header-bar">
+        <div>
+          <div class="pdf-month-title">${meta.label} — REPORTE DE GASTOS</div>
+          <div class="pdf-period-sub">Período de gastos: ${meta.periodText}</div>
+        </div>
+        <div class="pdf-status-pill ${meta.closed ? '' : 'open'}">Estado: ${meta.status}</div>
+      </div>
+
+      ${cardsHtml || "<p>Sin consumos en este período.</p>"}
+
+      <div class="pdf-card-block" style="border-color:#0f3d3e;">
+        <div class="pdf-card-banner" style="background:#0f3d3e;">
+          <span>LIQUIDACIÓN Y CONCILIACIÓN DEL PERÍODO</span>
+          <span>TOTAL GASTOS: S/ ${grandTotal.toFixed(2)}</span>
+        </div>
+        <table class="pdf-table">
+          <thead><tr><th>Detalle por Tarjeta / Fuente de Pago</th><th class="num">Importe (S/)</th></tr></thead>
+          <tbody>
+            ${liqHtml}
+            <tr class="subtotal-row" style="background:#ecfdf5;">
+              <td>SALDO PENDIENTE AL CIERRE</td>
+              <td class="num">${meta.closed ? "S/ 0.00 (LIQUIDADO)" : "S/ " + grandTotal.toFixed(2)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:14px;">
+        <strong style="font-size:12.5px;color:#0f3d3e;">EXTRACTO DE CUENTAS (INGRESOS EN AZUL · EGRESOS EN ROJO)</strong>
+        ${accountsExtractHtml}
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // 11. ANÁLISIS (TORTA SVG + FIN DE PERÍODO) Y CUENTAS BANCARIAS
+  // =========================================================================
+  function renderAnalysis() {
+    const cycle = document.getElementById("cycleFilter").value;
+    const txs = appState.transactions.filter(t => cycle === "ALL" || t.cycle === cycle);
+    const total = txs.reduce((s, t) => s + Number(t.amount), 0);
+    document.getElementById("chartCycleLabel").textContent = (appState.cyclesMeta[cycle]?.label) || "Total";
+
+    const byCat = {};
+    txs.forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + Number(t.amount); });
+    const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    const palette = ["#0f766e", "#0284c7", "#d97706", "#7c3aed", "#dc2626", "#059669", "#475569"];
+
+    let cumulative = 0;
+    const slices = entries.map(([cat, val], idx) => {
+      const pct = total > 0 ? (val / total) * 100 : 0;
+      const startAngle = (cumulative / 100) * 360;
+      cumulative += pct;
+      const endAngle = (cumulative / 100) * 360;
+      const largeArc = pct > 50 ? 1 : 0;
+      const r = 70, cx = 80, cy = 80;
+      const x1 = cx + r * Math.cos((Math.PI * (startAngle - 90)) / 180);
+      const y1 = cy + r * Math.sin((Math.PI * (startAngle - 90)) / 180);
+      const x2 = cx + r * Math.cos((Math.PI * (endAngle - 90)) / 180);
+      const y2 = cy + r * Math.sin((Math.PI * (endAngle - 90)) / 180);
+      const path = pct >= 99.9
+        ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${palette[idx % palette.length]}" />`
+        : `<path d="M${cx},${cy} L${x1},${y1} A${r},${r} 0 ${largeArc},1 ${x2},${y2} Z" fill="${palette[idx % palette.length]}" />`;
+      return { cat, val, pct, color: palette[idx % palette.length], path };
+    });
+
+    document.getElementById("pieChartContainer").innerHTML = `
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        ${slices.map(s => s.path).join("")}
+        <circle cx="80" cy="80" r="36" fill="#fff" />
+      </svg>
+      <div style="width:100%;">
+        ${slices.map(s => `
+          <div class="tx-item">
+            <span><span class="card-dot" style="background:${s.color}"></span> <strong>${s.cat}</strong></span>
+            <span>${s.pct.toFixed(1)}% · <strong>${fmt(s.val)}</strong></span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+    const topCat = entries[0] ? `${entries[0][0]} (${fmt(entries[0][1])})` : "Sin datos";
+    document.getElementById("analysisSummaryBox").innerHTML = `
+      <p>• <strong>Total acumulado del período:</strong> ${fmt(total)} en ${txs.length} consumos individuales.</p>
+      <p>• <strong>Mayor concentración de gasto:</strong> ${topCat}.</p>
+      <p>• <strong>Ahorro por pago anticipado:</strong> Manteniendo tus pagos antes del cierre con el sueldo del 20–25 evitas el seguro de desgravamen mensual en tus 7 tarjetas.</p>
+    `;
+  }
+
+  function ensureBankMovIds(accKey) {
+    const acc = appState.bankAccounts && appState.bankAccounts[accKey];
+    if (!acc) return;
+    acc.movs = (acc.movs || []).map((m, idx) => ({
+      ...m,
+      id: m.id || `${accKey}-mov-${idx}-${Math.random().toString(36).slice(2, 7)}`
+    }));
+  }
+
+  function ensureCardPaymentsArray() {
+    if (!Array.isArray(appState.cardPayments)) {
+      appState.cardPayments = [];
+    }
+  }
+
+  function getCreditCardPendingStats(cycleFilterVal = "nov-2026") {
+    ensureCardPaymentsArray();
+    const creditCards = getAllMethods().filter(m => m.type === "credit");
+    return creditCards.map(c => {
+      const spent = appState.transactions
+        .filter(t => t.method === c.name && (cycleFilterVal === "ALL" || t.cycle === cycleFilterVal))
+        .reduce((s, t) => s + Number(t.amount || 0), 0);
+      const paid = appState.cardPayments
+        .filter(p => p.cardName === c.name && (cycleFilterVal === "ALL" || p.cycle === cycleFilterVal))
+        .reduce((s, p) => s + Number(p.amount || 0), 0);
+      const pending = Math.max(0, Number((spent - paid).toFixed(2)));
+      return {
+        ...c,
+        spent: Number(spent.toFixed(2)),
+        paid: Number(paid.toFixed(2)),
+        pending
+      };
+    });
+  }
+
+  function renderPayCardSection() {
+    const targetSel = document.getElementById("payCardTarget");
+    const summaryBox = document.getElementById("creditCardsBalanceSummary");
+    const historyBox = document.getElementById("cardPaymentsHistoryBox");
+    const totalBadge = document.getElementById("payCardsPendingTotalBadge");
+    if (!targetSel || !summaryBox) return;
+
+    const cycleVal = document.getElementById("payCardCycle")?.value || "nov-2026";
+    const stats = getCreditCardPendingStats(cycleVal);
+    const totalPending = stats.reduce((s, c) => s + c.pending, 0);
+    if (totalBadge) totalBadge.textContent = `Pendiente: ${fmt(totalPending)}`;
+
+    const prevSelected = targetSel.value;
+    targetSel.innerHTML = stats.map(c =>
+      `<option value="${c.name}">${c.name} (Pendiente: S/ ${c.pending.toFixed(2)})</option>`
+    ).join("");
+    if (prevSelected && stats.some(s => s.name === prevSelected)) {
+      targetSel.value = prevSelected;
+    }
+
+    // Mostrar resumen compacto de saldos de tarjetas
+    const activeStats = stats.filter(c => c.spent > 0 || c.paid > 0);
+    summaryBox.innerHTML = activeStats.length
+      ? activeStats.map(c => `
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:4px 0;border-bottom:1px dashed #e2e8f0;">
+            <span><span class="card-dot" style="background:${c.color}"></span> <strong>${c.name}</strong></span>
+            <span>
+              Consumo: S/ ${c.spent.toFixed(2)} · Pagado: <span class="txt-blue">S/ ${c.paid.toFixed(2)}</span> ·
+              <strong style="color:${c.pending > 0 ? 'var(--danger)' : 'var(--accent)'};">Debe: ${fmt(c.pending)}</strong>
+            </span>
+          </div>
+        `).join("")
+      : `<div style="font-size:12px;color:var(--muted);">No hay consumos registrados en tarjetas para este ciclo.</div>`;
+
+    updatePayCardSuggestedAmount();
+
+    // Historial reciente de pagos a tarjetas
+    ensureCardPaymentsArray();
+    const recentPayments = [...appState.cardPayments].sort((a, b) => b.date.localeCompare(a.date));
+    if (historyBox) {
+      historyBox.innerHTML = recentPayments.length
+        ? `<div style="border-top:1px solid var(--border);padding-top:10px;">
+            <strong style="font-size:12.5px;color:var(--primary);display:block;margin-bottom:6px;">🧾 Pagos de Tarjetas Registrados (${recentPayments.length})</strong>
+            ${recentPayments.map(p => `
+              <div class="tx-item" style="padding:6px 0;">
+                <div class="tx-left">
+                  <div style="font-size:12.5px;font-weight:700;">Pago ${p.cardName}</div>
+                  <div class="tx-meta">
+                    <span>📅 ${p.date}</span> ·
+                    <span>Origen: <strong>${p.sourceLabel}</strong></span>
+                    ${p.note ? ` · <span>${p.note}</span>` : ""}
+                  </div>
+                </div>
+                <div class="tx-right">
+                  <div class="txt-blue" style="font-size:13px;">${fmt(p.amount)}</div>
+                  <button class="tx-del" onclick="deleteCardPayment('${p.id}')">Eliminar</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>`
+        : "";
+    }
+  }
+
+  function updatePayCardSuggestedAmount() {
+    const targetSel = document.getElementById("payCardTarget");
+    const amtInput = document.getElementById("payCardAmount");
+    const cycleVal = document.getElementById("payCardCycle")?.value || "nov-2026";
+    if (!targetSel || !amtInput) return;
+    const stats = getCreditCardPendingStats(cycleVal);
+    const chosen = stats.find(c => c.name === targetSel.value);
+    if (chosen) {
+      amtInput.value = chosen.pending > 0 ? chosen.pending.toFixed(2) : "";
+    }
+  }
+
+  function handlePayCardSubmit(e) {
+    e.preventDefault();
+    ensureCardPaymentsArray();
+
+    const cardName = document.getElementById("payCardTarget").value;
+    const sourceKey = document.getElementById("payCardSource").value;
+    const date = document.getElementById("payCardDate").value;
+    const amount = parseFloat(document.getElementById("payCardAmount").value);
+    const cycle = document.getElementById("payCardCycle").value;
+    const note = document.getElementById("payCardNote").value.trim();
+
+    if (!cardName || isNaN(amount) || amount <= 0) {
+      alert("Ingresa un monto válido mayor a S/ 0.00.");
+      return;
+    }
+
+    const paymentId = "cpay-" + Date.now();
+    let sourceLabel = "Apoyo de esposa";
+    let linkedMovId = null;
+
+    if (sourceKey !== "esposa" && appState.bankAccounts[sourceKey]) {
+      ensureBankMovIds(sourceKey);
+      const acc = appState.bankAccounts[sourceKey];
+      sourceLabel = acc.name;
+      linkedMovId = `${sourceKey}-mov-${Date.now()}`;
+      const movDetail = `Pago tarjeta ${cardName}${note ? " (" + note + ")" : ""}`;
+
+      acc.movs.push({
+        id: linkedMovId,
+        date,
+        detail: movDetail,
+        type: "egreso",
+        amount: Number(amount.toFixed(2)),
+        linkedCardPaymentId: paymentId
+      });
+      acc.balance = Number((Number(acc.balance) - amount).toFixed(2));
+    }
+
+    appState.cardPayments.push({
+      id: paymentId,
+      cardName,
+      sourceKey,
+      sourceLabel,
+      date,
+      amount: Number(amount.toFixed(2)),
+      cycle,
+      note,
+      linkedMovId
+    });
+
+    saveState();
+    renderPayCardSection();
+    renderPayCardSection();
+    renderBankAccounts();
+    renderAll();
+    document.getElementById("payCardNote").value = "";
+    alert(
+      sourceKey === "esposa"
+        ? `✅ Pago de S/ ${amount.toFixed(2)} a ${cardName} registrado con Apoyo de esposa.`
+        : `✅ Pago de S/ ${amount.toFixed(2)} a ${cardName} registrado y descontado automáticamente de ${sourceLabel}.`
+    );
+  }
+
+  function deleteCardPayment(paymentId) {
+    if (!confirm("¿Eliminar este pago de tarjeta? Si fue descontado de una cuenta bancaria, también se revertirá el egreso.")) return;
+    ensureCardPaymentsArray();
+    const pay = appState.cardPayments.find(p => p.id === paymentId);
+    if (!pay) return;
+
+    if (pay.sourceKey && pay.sourceKey !== "esposa" && appState.bankAccounts[pay.sourceKey]) {
+      ensureBankMovIds(pay.sourceKey);
+      const acc = appState.bankAccounts[pay.sourceKey];
+      const movIdx = acc.movs.findIndex(m => m.id === pay.linkedMovId || m.linkedCardPaymentId === paymentId);
+      if (movIdx !== -1) {
+        const mov = acc.movs[movIdx];
+        acc.balance = Number((Number(acc.balance) + Number(mov.amount)).toFixed(2));
+        acc.movs.splice(movIdx, 1);
+      }
+    }
+
+    appState.cardPayments = appState.cardPayments.filter(p => p.id !== paymentId);
+    saveState();
+    renderPayCardSection();
+    renderPayCardSection();
+    renderBankAccounts();
+    renderAll();
+  }
+
+  function renderBankAccounts() {
+    const container = document.getElementById("bankAccountsContainer");
+    if (!container) return;
+
+    container.innerHTML = Object.entries(appState.bankAccounts).map(([key, acc]) => {
+      ensureBankMovIds(key);
+      const movsSorted = [...acc.movs].sort((a, b) => a.date.localeCompare(b.date));
+
+      return `
+        <div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;gap:8px;">
+            <div>
+              <strong style="font-size:14px;">${acc.name}</strong>
+              <div style="font-size:11.5px;color:var(--muted);">${acc.subtitle}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:16px;font-weight:800;color:var(--primary);">${fmt(acc.balance)}</div>
+              <button class="tx-del" style="color:var(--blue);font-weight:600;" onclick="editBankAccountInfo('${key}')">✏️ Editar cuenta</button>
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:6px;">
+            ${movsSorted.length ? movsSorted.map(m => `
+              <div class="tx-item" style="padding:7px 0;">
+                <div class="tx-left">
+                  <div style="font-size:12.5px;font-weight:600;">${m.detail}</div>
+                  <div class="tx-meta"><span>📅 ${m.date}</span> · <span>${m.type === "ingreso" ? "Ingreso" : "Egreso"}</span></div>
+                </div>
+                <div class="tx-right">
+                  <div class="${m.type === 'ingreso' ? 'txt-blue' : 'txt-red'}" style="font-size:13px;">
+                    ${m.type === 'ingreso' ? '+' : '-'} ${fmt(m.amount)}
+                  </div>
+                  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:2px;">
+                    <button class="tx-del" style="color:var(--blue);font-weight:600;" onclick="editBankTx('${key}', '${m.id}')">Editar</button>
+                    <button class="tx-del" onclick="deleteBankTx('${key}', '${m.id}')">Eliminar</button>
+                  </div>
+                </div>
+              </div>
+            `).join("") : `<div style="font-size:12px;color:var(--muted);padding:6px 0;">Sin movimientos registrados.</div>`}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function editBankAccountInfo(accKey) {
+    const acc = appState.bankAccounts[accKey];
+    if (!acc) return;
+    const newName = prompt("Nombre de la cuenta:", acc.name);
+    if (newName === null || !newName.trim()) return;
+    const newSub = prompt("Descripción / Subtítulo:", acc.subtitle || "");
+    if (newSub === null) return;
+    const newBalStr = prompt("Saldo actual exacto (S/):", Number(acc.balance).toFixed(2));
+    if (newBalStr === null) return;
+    const newBal = parseFloat(newBalStr);
+    if (isNaN(newBal)) {
+      alert("Ingresa un monto numérico válido.");
+      return;
+    }
+    acc.name = newName.trim();
+    acc.subtitle = newSub.trim();
+    acc.balance = Number(newBal.toFixed(2));
+    saveState();
+    renderPayCardSection();
+    renderBankAccounts();
+    renderPayCardSection();
+    if (document.getElementById("pdfModal")?.classList.contains("open")) renderPdfPreview();
+  }
+
+  function editBankTx(accKey, movId) {
+    ensureBankMovIds(accKey);
+    const acc = appState.bankAccounts[accKey];
+    const mov = acc.movs.find(m => m.id === movId);
+    if (!mov) return;
+
+    const newDetail = prompt("Detalle del movimiento:", mov.detail);
+    if (newDetail === null || !newDetail.trim()) return;
+
+    const newAmountStr = prompt("Monto (S/):", Number(mov.amount).toFixed(2));
+    if (newAmountStr === null) return;
+    const newAmount = parseFloat(newAmountStr);
+    if (isNaN(newAmount) || newAmount <= 0) {
+      alert("Monto inválido.");
+      return;
+    }
+
+    const newTypeRaw = prompt("Tipo ('ingreso' o 'egreso'):", mov.type);
+    if (newTypeRaw === null) return;
+    const newType = newTypeRaw.trim().toLowerCase() === "egreso" ? "egreso" : "ingreso";
+
+    const newDate = prompt("Fecha (YYYY-MM-DD):", mov.date);
+    if (newDate === null || !/^\d{4}-\d{2}-\d{2}$/.test(newDate.trim())) {
+      alert("Usa el formato de fecha YYYY-MM-DD.");
+      return;
+    }
+
+    const oldSigned = mov.type === "ingreso" ? Number(mov.amount) : -Number(mov.amount);
+    const newSigned = newType === "ingreso" ? newAmount : -newAmount;
+    acc.balance = Number((Number(acc.balance) - oldSigned + newSigned).toFixed(2));
+
+    mov.detail = newDetail.trim();
+    mov.amount = Number(newAmount.toFixed(2));
+    mov.type = newType;
+    mov.date = newDate.trim();
+
+    saveState();
+    renderPayCardSection();
+    renderBankAccounts();
+    if (document.getElementById("pdfModal")?.classList.contains("open")) renderPdfPreview();
+  }
+
+  function deleteBankTx(accKey, movId) {
+    if (!confirm("¿Eliminar este movimiento de la cuenta?")) return;
+    ensureBankMovIds(accKey);
+    const acc = appState.bankAccounts[accKey];
+    const mov = acc.movs.find(m => m.id === movId);
+    if (!mov) return;
+
+    const signed = mov.type === "ingreso" ? Number(mov.amount) : -Number(mov.amount);
+    acc.balance = Number((Number(acc.balance) - signed).toFixed(2));
+    acc.movs = acc.movs.filter(m => m.id !== movId);
+
+    saveState();
+    renderPayCardSection();
+    renderBankAccounts();
+    if (document.getElementById("pdfModal")?.classList.contains("open")) renderPdfPreview();
+  }
+
+  function handleBankTxSubmit(e) {
+    e.preventDefault();
+    const key = document.getElementById("bankAccSelect").value;
+    const type = document.getElementById("bankTxType").value;
+    const date = document.getElementById("bankTxDate").value;
+    const amount = parseFloat(document.getElementById("bankTxAmount").value);
+    const detail = document.getElementById("bankTxDetail").value.trim();
+
+    ensureBankMovIds(key);
+    const acc = appState.bankAccounts[key];
+    acc.movs.push({
+      id: `${key}-mov-${Date.now()}`,
+      date,
+      detail,
+      type,
+      amount: Number(amount.toFixed(2))
+    });
+    acc.balance = type === "ingreso"
+      ? Number((Number(acc.balance) + amount).toFixed(2))
+      : Number((Number(acc.balance) - amount).toFixed(2));
+    saveState();
+    renderPayCardSection();
+    renderBankAccounts();
+    e.target.reset();
+    document.getElementById("bankTxDate").value = "2026-11-29";
+    alert("✅ Movimiento registrado en " + acc.name);
+  }
+
+  function renderMemberships() {
+    const credits = getAllMethods().filter(m => m.type === "credit");
+    document.getElementById("membershipList").innerHTML = credits.map(c => `
+      <div class="tx-item">
+        <div class="tx-left">
+          <div class="tx-title"><span class="card-dot" style="background:${c.color}"></span> ${c.name}</div>
+          <div class="tx-meta">${c.feeNote}</div>
+        </div>
+        <span class="badge">Activa</span>
+      </div>
+    `).join("");
+  }
+
+  function refreshMethodSelects() {
+    const methods = getAllMethods();
+    const methodFilter = document.getElementById("methodFilter");
+    const regMethod = document.getElementById("regMethod");
+    if (methodFilter) {
+      methodFilter.innerHTML = `<option value="ALL">Todas las tarjetas</option>` +
+        methods.map(m => `<option value="${m.name}">${m.name}</option>`).join("");
+    }
+    if (regMethod) {
+      regMethod.innerHTML = methods.map(m => `<option value="${m.name}">${m.name}</option>`).join("");
+    }
+  }
+
+  function toggleNewCardCreditFields() {
+    const isCredit = document.getElementById("newCardType").value === "credit";
+    document.getElementById("newCardCloseWrap").style.display = isCredit ? "block" : "none";
+    document.getElementById("newCardPayWrap").style.display = isCredit ? "block" : "none";
+  }
+
+  function renderManagedCards() {
+    const list = getAllMethods();
+    const badge = document.getElementById("cardsCountBadge");
+    if (badge) badge.textContent = `${list.length} activos`;
+    const container = document.getElementById("managedCardsList");
+    if (!container) return;
+
+    container.innerHTML = list.map((c, idx) => `
+      <div class="tx-item">
+        <div class="tx-left">
+          <div class="tx-title">
+            <span class="card-dot" style="background:${c.color}"></span> ${c.name}
+          </div>
+          <div class="tx-meta">
+            ${c.type === "credit"
+              ? `Cierre: día <strong>${c.closeDay || "-"}</strong> · Pago: día <strong>${c.payDay || "-"}</strong>`
+              : "Sin ciclo de facturación"}
+            ${c.desgravamen ? ` · Desgravamen: <strong>${c.desgravamen}</strong>` : ""}
+          </div>
+          <div class="tx-meta">${c.feeNote || ""}</div>
+        </div>
+        ${idx >= 9
+          ? `<button class="tx-del" onclick="deleteCustomCard('${c.id.replace(/'/g, "\'")}')">Quitar</button>`
+          : `<span class="badge">Base</span>`}
+      </div>
+    `).join("");
+  }
+
+  function handleAddCardSubmit(e) {
+    e.preventDefault();
+    const name = document.getElementById("newCardName").value.trim();
+    const type = document.getElementById("newCardType").value;
+    const closeDay = type === "credit" ? (parseInt(document.getElementById("newCardCloseDay").value, 10) || 15) : null;
+    const payDay = type === "credit" ? (parseInt(document.getElementById("newCardPayDay").value, 10) || 5) : null;
+    const desgravamen = document.getElementById("newCardDesgravamen").value.trim();
+    const color = document.getElementById("newCardColor").value || "#0f766e";
+    const feeNote = document.getElementById("newCardFeeNote").value.trim() || "Tarjeta agregada por el usuario";
+
+    if (getAllMethods().some(m => m.name.toLowerCase() === name.toLowerCase())) {
+      alert("⚠️ Ya existe una tarjeta o medio con ese nombre.");
+      return;
+    }
+
+    if (!Array.isArray(appState.paymentMethods)) {
+      appState.paymentMethods = PAYMENT_METHODS.map(m => ({ ...m }));
+    }
+
+    appState.paymentMethods.push({
+      id: name,
+      name,
+      type,
+      closeDay,
+      payDay,
+      desgravamen,
+      color,
+      textColor: "#ffffff",
+      feeNote: desgravamen ? `${feeNote} · Desgravamen: ${desgravamen}` : feeNote
+    });
+
+    saveState();
+    refreshMethodSelects();
+    renderManagedCards();
+    renderMotor();
+    renderMemberships();
+    e.target.reset();
+    document.getElementById("newCardColor").value = "#0f766e";
+    toggleNewCardCreditFields();
+    const st = document.getElementById("cardExtractStatus");
+    if (st) st.textContent = "";
+    alert(`✅ Tarjeta "${name}" agregada y sincronizada en toda la app.`);
+  }
+
+  function deleteCustomCard(id) {
+    if (!confirm("¿Eliminar esta tarjeta personalizada?")) return;
+    appState.paymentMethods = getAllMethods().filter(m => m.id !== id);
+    saveState();
+    refreshMethodSelects();
+    renderManagedCards();
+    renderMotor();
+    renderMemberships();
+  }
+
+  async function extractCardFromStatement(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const status = document.getElementById("cardExtractStatus");
+    status.textContent = "⏳ Analizando estado de cuenta (extrayendo fechas, desgravamen y banco)...";
+
+    try {
+      let text = "";
+      if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+        if (window.pdfjsLib) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc =
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+          const buf = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          const maxPages = Math.min(pdf.numPages, 3);
+          for (let p = 1; p <= maxPages; p++) {
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            text += " " + content.items.map(i => i.str).join(" ");
+          }
+        }
+      } else {
+        if (window.Tesseract) {
+          const res = await Tesseract.recognize(file, "spa");
+          text = res.data.text || "";
+        }
+      }
+
+      const clean = text.replace(/\s+/g, " ");
+      const lower = clean.toLowerCase();
+
+      let detectedName = "";
+      if (/interbank|amex|american express/.test(lower)) detectedName = "Interbank ";
+      else if (/bcp|banco de cr[eé]dito|\bio\b/.test(lower)) detectedName = "BCP ";
+      else if (/bbva/.test(lower)) detectedName = "BBVA ";
+      else if (/scotiabank|cencosud/.test(lower)) detectedName = "Scotiabank ";
+      else if (/falabella|cmr/.test(lower)) detectedName = "CMR Falabella ";
+      else if (/financiera oh|tarjeta oh/.test(lower)) detectedName = "Financiera Oh! ";
+      else if (/banbif/.test(lower)) detectedName = "BanBif ";
+      else if (/pichincha/.test(lower)) detectedName = "Banco Pichincha ";
+      else if (/ripley/.test(lower)) detectedName = "Banco Ripley ";
+
+      if (/infinite/.test(lower)) detectedName += "Visa Infinite";
+      else if (/signature/.test(lower)) detectedName += "Visa Signature";
+      else if (/black/.test(lower)) detectedName += "Mastercard Black";
+      else if (/platinum/.test(lower)) detectedName += "Platinum";
+      else if (/oro|gold/.test(lower)) detectedName += "Oro";
+      else if (detectedName) detectedName += "Crédito";
+
+      const closeMatch = clean.match(/(?:cierre|facturaci[oó]n|corte)[^0-9]{0,30}(\d{1,2})[\/\-](\d{1,2})/i);
+      const closeDay = closeMatch ? parseInt(closeMatch[1], 10) : "";
+
+      const payMatch = clean.match(/(?:[uú]ltimo d[ií]a de pago|fecha l[ií]mite de pago|vencimiento|pagar hasta)[^0-9]{0,30}(\d{1,2})[\/\-](\d{1,2})/i);
+      const payDay = payMatch ? parseInt(payMatch[1], 10) : "";
+
+      const desgMatch = clean.match(/desgravamen[^0-9S\/]{0,30}(?:S\/?\.?\s*)?(\d+(?:[.,]\d{1,2})?)/i);
+      const desgVal = desgMatch ? `S/ ${desgMatch[1].replace(",", ".")}` : "";
+
+      const membMatch = clean.match(/membres[ií]a[^0-9S\/]{0,30}(?:S\/?\.?\s*)?(\d+(?:[.,]\d{1,2})?)/i);
+      const membNote = membMatch
+        ? `Membresía detectada: S/ ${membMatch[1].replace(",", ".")} (verificar exoneración)`
+        : "Datos extraídos de estado de cuenta";
+
+      if (detectedName) document.getElementById("newCardName").value = detectedName.trim();
+      document.getElementById("newCardType").value = "credit";
+      toggleNewCardCreditFields();
+      if (closeDay >= 1 && closeDay <= 31) document.getElementById("newCardCloseDay").value = closeDay;
+      if (payDay >= 1 && payDay <= 31) document.getElementById("newCardPayDay").value = payDay;
+      if (desgVal) document.getElementById("newCardDesgravamen").value = desgVal;
+      document.getElementById("newCardFeeNote").value = membNote;
+
+      status.textContent = "✅ Datos extraídos al formulario. Revisa los campos y presiona 'Agregar Tarjeta a Cuenta Casa'.";
+    } catch (err) {
+      status.textContent = "⚠️ No se pudo leer el archivo automáticamente. Puedes completar los campos manualmente.";
+    }
+  }
+
+  // =========================================================================
+  // 12. EXPORTAR EXCEL (.CSV), RESPALDO JSON Y PIN
+  // =========================================================================
+  function exportExcelCSV() {
+    const headers = ["Periodo", "Fecha", "Tarjeta_Medio", "Comercio", "Categoria", "Tipo_Gasto", "Monto_PEN"];
+    const rows = appState.transactions.map(t => [
+      t.cycle, t.date, `"${t.method}"`, `"${t.merchant}"`, `"${t.category}"`, t.owner, Number(t.amount).toFixed(2)
+    ].join(","));
+    const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Cuenta_Casa_2026.csv";
+    a.click();
+  }
+
+  function downloadJsonBackup() {
+    const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "cuenta_casa_respaldo.json";
+    a.click();
+  }
+
+  function restoreJsonBackup(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (parsed.transactions) {
+          appState = parsed;
+          if (!Array.isArray(appState.cardPayments)) appState.cardPayments = [];
+          Object.keys(appState.bankAccounts || {}).forEach(ensureBankMovIds);
+          saveState();
+          refreshMethodSelects();
+          renderAll();
+          renderPayCardSection();
+    renderBankAccounts();
+          renderManagedCards();
+          renderMotor();
+          renderMemberships();
+          alert("✅ Respaldo restaurado correctamente.");
+        }
+      } catch (err) { alert("Archivo JSON inválido."); }
+    };
+    reader.readAsText(file);
+  }
+
+  function openPinModal() { document.getElementById("pinModal").classList.add("open"); }
+  function savePin() {
+    const p = document.getElementById("pinInput").value;
+    if (p.length !== 4) { alert("Ingresa 4 dígitos."); return; }
+    appState.pinHash = btoa(p);
+    saveState();
+    closeModal("pinModal");
+    alert("🔒 PIN de seguridad guardado localmente.");
+  }
+
+
+  // =========================================================================
+  // 13. SEGURIDAD BIOMÉTRICA (WEBAUTHN HUELLA DIGITAL DEL TELÉFONO) + PIN
+  // =========================================================================
+  function checkInitialLock() {
+    if (appState.bioEnabled || appState.pinHash) {
+      document.getElementById("appLockOverlay").classList.add("active");
+      if (appState.bioEnabled) {
+        setTimeout(() => { unlockWithBiometrics(true); }, 350);
+      }
+    }
+  }
+
+  async function registerBiometricLock() {
+    const statusEl = document.getElementById("bioSetupStatus");
+    if (!window.PublicKeyCredential) {
+      statusEl.style.color = "var(--warn)";
+      statusEl.textContent = "⚠️ Este navegador no soporta WebAuthn. Usa el PIN de respaldo abajo.";
+      return;
+    }
+    try {
+      const challenge = new Uint8Array(32);
+      window.crypto.getRandomValues(challenge);
+      const userId = new Uint8Array(16);
+      window.crypto.getRandomValues(userId);
+
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge,
+          rp: { name: "Cuenta Casa", id: window.location.hostname || "localhost" },
+          user: { id: userId, name: "jesus@cuentacasa", displayName: "Jesus Castro" },
+          pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+          authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+          timeout: 60000
+        }
+      });
+
+      if (cred) {
+        const rawIdB64 = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+        appState.bioEnabled = true;
+        appState.bioCredId = rawIdB64;
+        if (!appState.pinHash) appState.pinHash = btoa("0000");
+        saveState();
+        statusEl.style.color = "var(--accent)";
+        statusEl.textContent = "✅ ¡Huella digital vinculada correctamente! (PIN respaldo por defecto: 0000 si no creaste otro).";
+      }
+    } catch (err) {
+      statusEl.style.color = "var(--warn)";
+      statusEl.textContent = "⚠️ Para activar la huella digital ábrelo desde tu enlace HTTPS de Netlify en Google Chrome (" + (err.name || "permiso") + ").";
+    }
+  }
+
+  async function unlockWithBiometrics(silent = false) {
+    const fb = document.getElementById("lockFeedback");
+    if (!appState.bioEnabled || !appState.bioCredId || !window.PublicKeyCredential) {
+      if (!silent) fb.textContent = "Huella no vinculada aún. Ingresa tu PIN de respaldo.";
+      return;
+    }
+    try {
+      const challenge = new Uint8Array(32);
+      window.crypto.getRandomValues(challenge);
+      const rawIdBytes = Uint8Array.from(atob(appState.bioCredId), c => c.charCodeAt(0));
+
+      const assertion = await navigator.credentials.get({
+        publicKey: {
+          challenge,
+          allowCredentials: [{ type: "public-key", id: rawIdBytes }],
+          userVerification: "required",
+          timeout: 60000
+        }
+      });
+      if (assertion) {
+        document.getElementById("appLockOverlay").classList.remove("active");
+        fb.textContent = "";
+      }
+    } catch (err) {
+      if (!silent) fb.textContent = "Verificación biométrica cancelada o no disponible aquí. Usa tu PIN.";
+    }
+  }
+
+  function unlockWithBackupPin() {
+    const val = document.getElementById("unlockPinInput").value.trim();
+    const fb = document.getElementById("lockFeedback");
+    if (appState.pinHash && btoa(val) === appState.pinHash) {
+      document.getElementById("appLockOverlay").classList.remove("active");
+      document.getElementById("unlockPinInput").value = "";
+      fb.textContent = "";
+    } else {
+      fb.textContent = "❌ PIN incorrecto.";
+    }
+  }
+
+  function lockAppNow() {
+    if (!appState.bioEnabled && !appState.pinHash) {
+      alert("Primero vincula tu huella digital o guarda un PIN de 4 dígitos.");
+      return;
+    }
+    closeModal("pinModal");
+    document.getElementById("appLockOverlay").classList.add("active");
+  }
+
+  function disableSecurityLock() {
+    appState.bioEnabled = false;
+    appState.bioCredId = null;
+    appState.pinHash = null;
+    saveState();
+    document.getElementById("bioSetupStatus").textContent = "🔓 Bloqueo de seguridad desactivado.";
+  }
+
+  // =========================================================================
+  // 14. CONSULTOR FINANCIERO IA EN PESTAÑA DE ANÁLISIS
+  // =========================================================================
+  function askFinanceAI(presetQuestion) {
+    const input = document.getElementById("aiChatInput");
+    const q = (presetQuestion || input.value).trim();
+    if (!q) return;
+    if (!presetQuestion) input.value = "";
+
+    const box = document.getElementById("aiChatHistory");
+    box.innerHTML += `<div class="ai-msg user">${q}</div>`;
+
+    const cycle = document.getElementById("cycleFilter").value;
+    const list = appState.transactions.filter(t => cycle === "ALL" || t.cycle === cycle);
+    const total = list.reduce((s, t) => s + Number(t.amount), 0);
+    const creditTxs = list.filter(t => getMethodObj(t.method).type === "credit");
+    const creditSum = creditTxs.reduce((s, t) => s + Number(t.amount), 0);
+
+    // Agrupar por tarjeta
+    const byCard = {};
+    creditTxs.forEach(t => { byCard[t.method] = (byCard[t.method] || 0) + Number(t.amount); });
+    const cardBreakdown = Object.entries(byCard)
+      .sort((a, b) => b[1] - a[1])
+      .map(([m, v]) => `• <strong>${m}</strong>: S/ ${v.toFixed(2)} (cierra día ${getMethodObj(m).closeDay})`)
+      .join("<br/>");
+
+    // Agrupar por categoría
+    const byCat = {};
+    list.forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + Number(t.amount); });
+    const catBreakdown = Object.entries(byCat)
+      .sort((a, b) => b[1] - a[1])
+      .map(([c, v]) => `• <strong>${c}</strong>: S/ ${v.toFixed(2)} (${total > 0 ? ((v/total)*100).toFixed(1) : 0}%)`)
+      .join("<br/>");
+
+    const lower = q.toLowerCase();
+    let answer = "";
+
+    if (lower.includes("transferir") || lower.includes("tarjeta") || lower.includes("pagar") || lower.includes("debo")) {
+      answer = `💳 En el período seleccionado acumulas <strong>S/ ${creditSum.toFixed(2)}</strong> en tarjetas de crédito (de un gasto total de S/ ${total.toFixed(2)}):<br/><br/>${cardBreakdown || "No tienes saldos pendientes en tarjetas."}<br/><br/>✅ <strong>Recomendación:</strong> Transfiere esos <strong>S/ ${creditSum.toFixed(2)}</strong> con tu sueldo antes de cada cierre para mantener el desgravamen en <strong>S/ 0.00</strong>.`;
+    } else if (lower.includes("categor") || lower.includes("resumen") || lower.includes("como van") || lower.includes("cómo van") || lower.includes("gasto")) {
+      answer = `📊 Así van tus <strong>${list.length} movimientos</strong> por un total de <strong>S/ ${total.toFixed(2)}</strong>:<br/><br/>${catBreakdown || "Sin movimientos registrados."}`;
+    } else if (lower.includes("mejor") || lower.includes("conviene") || lower.includes("desgravamen") || lower.includes("hoy")) {
+      const today = new Date();
+      const day = today.getDate();
+      const cards = getAllMethods().filter(m => m.type === "credit").map(c => {
+        const d = c.closeDay >= day ? (c.closeDay - day) : (30 - day + c.closeDay);
+        return { ...c, days: d };
+      }).sort((a, b) => b.days - a.days);
+      const best = cards[0];
+      answer = `🛡️ Para compras hoy (día ${day}), tu mejor opción es <strong>${best.name}</strong> (cierra el día <strong>${best.closeDay}</strong>, te da <strong>${best.days} días</strong> de margen). Liquidándola antes de su cierre con tu sueldo del 20–25 pagas <strong>S/ 0.00</strong> de seguro de desgravamen.`;
+    } else if (lower.includes("cuenta") || lower.includes("ahorro") || lower.includes("saldo") || lower.includes("banco")) {
+      const bn = appState.bankAccounts.bn.balance;
+      const bcp = appState.bankAccounts.bcp.balance;
+      const cusco = appState.bankAccounts.cusco.balance;
+      answer = `🏦 <strong>Resumen de Liquidez y Ahorros:</strong><br/>• <strong>Banco de la Nación (Sueldo):</strong> S/ ${bn.toLocaleString("en-US", {minimumFractionDigits:2})}<br/>• <strong>Banco BCP (Sueldo UNSA/RxH):</strong> S/ ${bcp.toLocaleString("en-US", {minimumFractionDigits:2})}<br/>• <strong>Caja Cusco (Fondo Exclusivo Ahorros):</strong> S/ ${cusco.toLocaleString("en-US", {minimumFractionDigits:2})}<br/><br/>Tienes liquidez corriente de <strong>S/ ${(bn + bcp).toLocaleString("en-US", {minimumFractionDigits:2})}</strong> sin tocar tus ahorros de Caja Cusco.`;
+    } else {
+      answer = `📈 En este período llevas <strong>${list.length} consumos</strong> por <strong>S/ ${total.toFixed(2)}</strong> (<strong>S/ ${creditSum.toFixed(2)}</strong> en tarjetas de crédito y <strong>S/ ${(total - creditSum).toFixed(2)}</strong> pagado al contado con Yape/Efectivo). Puedes preguntarme por tus <em>transferencias a tarjetas</em>, <em>categorías</em>, <em>mejor tarjeta hoy</em> o <em>saldos bancarios</em>.`;
+    }
+
+    setTimeout(() => {
+      box.innerHTML += `<div class="ai-msg bot">${answer}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }, 180);
+  }
+
+  
+  window.addEventListener("error", function(e) {
+    const banner = document.createElement("div");
+    banner.style.cssText = "position:fixed;bottom:70px;left:12px;right:12px;background:#fef2f2;color:#991b1b;border:1px solid #fca5a5;padding:10px 12px;border-radius:10px;font-size:12px;z-index:99999;box-shadow:0 4px 12px rgba(0,0,0,0.15);";
+    banner.innerHTML = "<strong>Aviso JS:</strong> " + (e.message || "Error de script") + " (Línea " + (e.lineno || "?") + ") <button onclick='this.parentElement.remove()' style='float:right;border:none;background:none;font-weight:bold;'>✕</button>";
+    document.body.appendChild(banner);
+  });
+
+  window.addEventListener("DOMContentLoaded", () => { init(); checkInitialLock(); });
+</script>
+
+  <script id="speech-mic-fix">
+    (function() {
+      let activeRec = null;
+      let toastTimer = null;
+
+      function isInstalledPwa() {
+        return (
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.matchMedia("(display-mode: minimal-ui)").matches ||
+          window.navigator.standalone === true
+        );
+      }
+
+      function isAndroid() {
+        return /Android/i.test(navigator.userAgent || "");
+      }
+
+      function showToast(htmlContent, variant = "", autoHideMs = 0) {
+        const toast = document.getElementById("voiceLiveToast");
+        if (!toast) return;
+        if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+        toast.className = "voice-live-toast show" + (variant ? " " + variant : "");
+        toast.innerHTML = htmlContent;
+        if (autoHideMs > 0) {
+          toastTimer = setTimeout(() => {
+            toast.classList.remove("show");
+          }, autoHideMs);
+        }
+      }
+
+      function hideToast() {
+        const toast = document.getElementById("voiceLiveToast");
+        if (toast) toast.classList.remove("show");
+      }
+
+      function setFabListening(isListening) {
+        const btn = document.getElementById("fabMicBtn");
+        if (!btn) return;
+        if (isListening) {
+          btn.classList.add("listening");
+          btn.innerHTML = "⏹️ Escuchando... (Toca para parar)";
+        } else {
+          btn.classList.remove("listening");
+          btn.innerHTML = "🎙️ Dictar Compra";
+        }
+      }
+
+      function stopActiveMic() {
+        if (activeRec) {
+          try { activeRec.abort(); } catch (e) {}
+          activeRec = null;
+        }
+        setFabListening(false);
+      }
+
+      function handleDirectTranscript(rawText) {
+        const raw = (rawText || "").trim();
+        if (!raw) return;
+        const lower = raw.toLowerCase();
+
+        const amountMatch = lower.match(/(\d+(?:[.,]\d{1,2})?)/);
+        const amount = amountMatch ? parseFloat(amountMatch[1].replace(",", ".")) : null;
+
+        let detectedMethod = null;
+        if (lower.includes("amex") || lower.includes("interbank")) detectedMethod = "Interbank Amex Black";
+        else if (lower.includes("io") || lower.includes("bcp")) detectedMethod = "BCP iO";
+        else if (lower.includes("oh") || lower.includes("sip")) detectedMethod = "Financiera Oh! / SIP";
+        else if (lower.includes("cmr") || lower.includes("falabella") || lower.includes("saga")) detectedMethod = "CMR Visa Signature";
+        else if (lower.includes("mastercard")) detectedMethod = "BBVA Mastercard Black";
+        else if (lower.includes("bbva") || lower.includes("visa")) detectedMethod = "BBVA Visa Signature";
+        else if (lower.includes("cencosud") || lower.includes("metro")) detectedMethod = "Cencosud Scotiabank";
+        else if (lower.includes("yape")) detectedMethod = "Yape";
+        else if (lower.includes("efectivo") || lower.includes("cash")) detectedMethod = "Efectivo";
+        else if (typeof getAllMethods === "function") {
+          const customMatch = getAllMethods().find(m => lower.includes(m.name.toLowerCase()));
+          if (customMatch) detectedMethod = customMatch.name;
+        }
+
+        let merchant = null;
+        const enMatch = raw.match(/(?:en|de|para)\s+([a-zA-Z0-9áéíóúñÁÉÍÓÚÑ\s]+?)(?:\s+con|\s+por|\s+pagu[eé]|$)/i);
+        if (enMatch && enMatch[1].trim().length > 1) {
+          merchant = enMatch[1].trim();
+        } else if (amount) {
+          const cleaned = raw.replace(amountMatch[0], "").replace(/soles|gast[eé]|pagu[eé]|compr[eé]|con|en/gi, "").trim();
+          if (cleaned.length > 1) merchant = cleaned;
+        }
+
+        let category = "Hogar/Otros";
+        if (/makro|mass|tottus|plaza vea|metro|leche|yogurt/.test(lower)) category = "Supermercado";
+        else if (/pollo|pizza|torta|menu|almuerzo|rappi|pedidosya|kfc/.test(lower)) category = "Alimentación";
+        else if (/gas|gasolina|taxi|aparka|cochera/.test(lower)) category = "Transporte";
+        else if (/entel|claro|bitel|fibra|luz|agua/.test(lower)) category = "Servicios";
+
+        const owner = /dina|vender|reembols/.test(lower) ? "Reembolsable" : "Propio";
+
+        if (amount && merchant && detectedMethod) {
+          const todayStr = new Date().toISOString().slice(0, 10);
+          appState.transactions.push({
+            id: "v-" + Date.now(),
+            cycle: "nov-2026",
+            date: todayStr,
+            method: detectedMethod,
+            merchant: merchant.charAt(0).toUpperCase() + merchant.slice(1),
+            category: category,
+            owner: owner,
+            amount: amount
+          });
+          if (typeof expandedCardGroups === "object") {
+            expandedCardGroups[detectedMethod] = true;
+          }
+          saveState();
+          renderAll();
+          showToast(
+            `<div style="display:flex;justify-content:space-between;align-items:start;gap:8px;">
+              <div>
+                <div style="font-weight:800;font-size:13.5px;margin-bottom:2px;">✅ ¡Guardado directo!</div>
+                <div style="font-size:12.5px;opacity:0.95;"><strong>${merchant}</strong> · <strong>S/ ${amount.toFixed(2)}</strong> · ${detectedMethod}</div>
+              </div>
+              <button onclick="document.getElementById('voiceLiveToast').classList.remove('show')" style="background:none;border:none;color:#fff;font-weight:800;font-size:15px;cursor:pointer;">✕</button>
+            </div>`,
+            "success",
+            4500
+          );
+          return;
+        }
+
+        hideToast();
+        openVoiceInputFallback(raw);
+      }
+
+      function openVoiceInputFallback(prefillText = "", noticeHtml = "") {
+        if (typeof openVoiceModal === "function") {
+          openVoiceModal();
+        } else {
+          const m = document.getElementById("voiceModal");
+          if (m) m.classList.add("open");
+        }
+        const fb = document.getElementById("voiceAiFeedback");
+        if (fb && noticeHtml) {
+          fb.innerHTML = noticeHtml;
+        }
+        const inputEl = document.getElementById("voiceTextInput");
+        if (inputEl) {
+          if (prefillText) inputEl.value = prefillText;
+          setTimeout(() => {
+            try { inputEl.focus(); } catch (e) {}
+            if (prefillText && typeof window.processVoiceCommand === "function") {
+              window.processVoiceCommand();
+            }
+          }, 100);
+        }
+      }
+
+      // Respuesta 100% SÍNCRONA al toque del usuario para conservar el gesto de usuario (user gesture)
+      // y evitar que un "await" previo bloquee SpeechRecognition en Android/Chrome.
+      window.triggerDirectMic = function() {
+        if (activeRec) {
+          stopActiveMic();
+          hideToast();
+          return;
+        }
+
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          openVoiceInputFallback(
+            "",
+            `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
+              <h3 style="color:#92400e;">🎙️ Dictado por teclado</h3>
+              <p style="color:#78350f;">Toca el cuadro de abajo y presiona el <strong>micrófono de tu teclado</strong> (Gboard) para dictar tu compra:</p>
+            </div>`
+          );
+          return;
+        }
+
+        try {
+          const rec = new SpeechRec();
+          activeRec = rec;
+          rec.lang = "es-PE";
+          rec.continuous = false;
+          rec.interimResults = true;
+          rec.maxAlternatives = 1;
+
+          let finalTranscript = "";
+          let gotAudio = false;
+
+          // Feedback inmediato mientras arranca el motor de voz
+          showToast(
+            `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div style="font-weight:800;font-size:13px;">🎙️ Activando micrófono...</div>
+                <div id="directLiveText" style="font-size:12px;opacity:0.85;margin-top:2px;">Habla cuando veas &quot;Escuchando&quot;</div>
+              </div>
+              <button onclick="triggerDirectMic()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:5px 9px;border-radius:8px;font-size:11px;font-weight:700;">Cancelar</button>
+            </div>`
+          );
+
+          const startWatchdog = setTimeout(() => {
+            if (!gotAudio && !finalTranscript) {
+              stopActiveMic();
+              hideToast();
+              const msg = isInstalledPwa()
+                ? `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
+                    <h3 style="color:#92400e;">🎙️ Usa el micrófono del teclado o abre en Chrome</h3>
+                    <p style="color:#78350f;margin-bottom:8px;">La app instalada en Android tiene el micrófono web restringido. Toca el cuadro de abajo y presiona el <strong>micrófono de tu teclado</strong>, o abre en Chrome:</p>
+                    <button class="btn btn-dark btn-sm" onclick="openInExternalChrome()">🌐 Abrir en Google Chrome</button>
+                  </div>`
+                : `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
+                    <p style="color:#92400e;">No se detectó audio. Toca el cuadro de abajo y usa el <strong>micrófono de tu teclado</strong>.</p>
+                  </div>`;
+              openVoiceInputFallback("", msg);
+            }
+          }, 3000);
+
+          rec.onstart = () => {
+            setFabListening(true);
+            showToast(
+              `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div>
+                  <div style="font-weight:800;font-size:13px;">🎤 Escuchando... habla ahora</div>
+                  <div id="directLiveText" style="font-size:12px;opacity:0.85;margin-top:2px;">Ej: &quot;Gasté 45 soles en Makro con Cencosud&quot;</div>
+                </div>
+                <button onclick="triggerDirectMic()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:5px 9px;border-radius:8px;font-size:11px;font-weight:700;">Parar</button>
+              </div>`
+            );
+          };
+
+          rec.onaudiostart = () => {
+            gotAudio = true;
+            clearTimeout(startWatchdog);
+          };
+
+          rec.onspeechstart = () => {
+            gotAudio = true;
+            clearTimeout(startWatchdog);
+            const liveEl = document.getElementById("directLiveText");
+            if (liveEl) liveEl.innerHTML = "🎧 Captando tu voz...";
+          };
+
+          rec.onresult = (ev) => {
+            gotAudio = true;
+            clearTimeout(startWatchdog);
+            let txt = "";
+            for (let i = 0; i < ev.results.length; i++) {
+              txt += ev.results[i][0].transcript;
+            }
+            finalTranscript = txt.trim();
+            const liveEl = document.getElementById("directLiveText");
+            if (liveEl && finalTranscript) {
+              liveEl.innerHTML = `🗣️ <strong>&quot;${finalTranscript}&quot;</strong>`;
+            }
+          };
+
+          rec.onerror = (ev) => {
+            clearTimeout(startWatchdog);
+            stopActiveMic();
+            hideToast();
+            const code = ev && ev.error ? ev.error : "error";
+            if (code === "aborted") return;
+            const msg = isInstalledPwa()
+              ? `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
+                  <h3 style="color:#92400e;">🎙️ Usa el micrófono del teclado o abre en Chrome</h3>
+                  <p style="color:#78350f;margin-bottom:8px;">Android bloqueó el micrófono web (${code}) en el acceso directo. Presiona el <strong>micrófono de tu teclado</strong> aquí abajo o ábrelo en Chrome:</p>
+                  <button class="btn btn-dark btn-sm" onclick="openInExternalChrome()">🌐 Abrir en Google Chrome</button>
+                </div>`
+              : `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
+                  <p style="color:#92400e;">Aviso de micrófono (${code}). Usa el micrófono de tu teclado aquí abajo.</p>
+                </div>`;
+            openVoiceInputFallback("", msg);
+          };
+
+          rec.onend = () => {
+            clearTimeout(startWatchdog);
+            stopActiveMic();
+            if (finalTranscript) {
+              handleDirectTranscript(finalTranscript);
+            } else {
+              hideToast();
+            }
+          };
+
+          rec.start();
+        } catch (err) {
+          stopActiveMic();
+          hideToast();
+          openVoiceInputFallback(
+            "",
+            `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
+              <p style="color:#92400e;">Toca el cuadro de texto y usa el <strong>micrófono de tu teclado</strong> para dictar tu compra:</p>
+            </div>`
+          );
+        }
+      };
+
+      window.openInExternalChrome = function() {
+        const cleanUrl = window.location.href.split("?")[0].split("#")[0];
+        if (isAndroid() && cleanUrl.startsWith("https://")) {
+          const noProto = cleanUrl.replace(/^https:\/\//i, "");
+          window.location.href = "intent://" + noProto + "#Intent;scheme=https;package=com.android.chrome;end";
+          return;
+        }
+        window.open(cleanUrl, "_blank");
+      };
+
+      window.startSpeechRecognition = function() {
+        if (typeof closeModal === "function") closeModal("voiceModal");
+        window.triggerDirectMic();
+      };
+    })();
+  </script>
+</body>
+</html>
