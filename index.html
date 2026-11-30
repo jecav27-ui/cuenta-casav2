@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -325,13 +325,74 @@
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    /* Print Media Query for Clean PDF Export */
+    /* Print Media Query for Clean Multi-Page PDF Export */
     @media print {
-      body * { visibility: hidden; }
-      #pdfModal, #pdfModal * { visibility: visible; }
-      #pdfModal { position: absolute; left: 0; top: 0; width: 100%; background: #fff; padding: 0; }
-      .no-print { display: none !important; }
-      .modal-sheet { box-shadow: none; max-height: none; padding: 0; }
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      html, body {
+        background: #ffffff !important;
+        height: auto !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body > *:not(#pdfModal) {
+        display: none !important;
+      }
+      #pdfModal {
+        display: block !important;
+        position: static !important;
+        inset: auto !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #pdfModal .modal-sheet {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .pdf-paper {
+        border: none !important;
+        padding: 0 !important;
+        width: 100% !important;
+        overflow: visible !important;
+      }
+      .pdf-card-block, .pdf-account-block {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        margin-bottom: 12px !important;
+      }
+      .pdf-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+      .pdf-table tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .pdf-card-banner {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
     }
   </style>
 
@@ -392,7 +453,7 @@
         </div>
         <div class="hero-sub">
           <div class="hero-pill">🏠 Propio: <strong class="sensitive" id="kpiPropio">S/ 955.49</strong></div>
-          <div class="hero-pill">💳 A transferir TC: <strong class="sensitive" id="kpiCreditTransfer">S/ 365.05</strong></div>
+          <div class="hero-pill">💳 A transferir TC/Yape: <strong class="sensitive" id="kpiCreditTransfer">S/ 365.05</strong></div>
           <div class="hero-pill">🔄 Reembolsable: <strong class="sensitive" id="kpiReemb">S/ 0.00</strong></div>
           <div class="hero-pill">🛡️ Desgravamen est.: <strong>S/ 0.00</strong></div>
         </div>
@@ -585,18 +646,18 @@
       <!-- NUEVA SECCIÓN: PAGAR TARJETAS DE CRÉDITO -->
       <div class="card" style="border-left:4px solid var(--accent);">
         <div class="card-header">
-          <span class="card-title">💳 Pagar Tarjetas de Crédito</span>
+          <span class="card-title">💳 Pagar Tarjetas de Crédito y Yape</span>
           <span class="badge" id="payCardsPendingTotalBadge">Pendiente: S/ 0.00</span>
         </div>
         <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
-          Selecciona la tarjeta a pagar y el origen del dinero (una de tus cuentas o <strong>Apoyo de esposa</strong>). Si eliges una cuenta bancaria, se descontará y registrará el egreso automáticamente.
+          Selecciona la tarjeta o <strong>Yape</strong> a pagar/reponer y el origen del dinero (una de tus cuentas o <strong>Apoyo de esposa</strong>). Si eliges una cuenta bancaria, se descontará y registrará el egreso automáticamente.
         </p>
 
         <div id="creditCardsBalanceSummary" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;"></div>
 
         <form onsubmit="handlePayCardSubmit(event)" class="form-grid">
           <div>
-            <label>Tarjeta a Pagar</label>
+            <label>Tarjeta o Yape a Pagar</label>
             <select id="payCardTarget" onchange="updatePayCardSuggestedAmount()" required></select>
           </div>
           <div>
@@ -1300,7 +1361,7 @@
       .filter(p => cycle === "ALL" || p.cycle === cycle)
       .filter(p => method === "ALL" || p.cardName === method)
       .reduce((s, p) => s + Number(p.amount || 0), 0);
-    const rawCreditSpent = list.filter(t => getMethodObj(t.method).type === "credit").reduce((s, t) => s + Number(t.amount), 0);
+    const rawCreditSpent = list.filter(t => { const mo = getMethodObj(t.method); return mo.type === "credit" || mo.name === "Yape"; }).reduce((s, t) => s + Number(t.amount), 0);
     const creditTransfer = Math.max(0, Number((rawCreditSpent - paidInCycle).toFixed(2)));
 
     const meta = appState.cyclesMeta[cycle] || { label: "HISTORIAL COMPLETO", closed: false, status: "Acumulado" };
@@ -1967,16 +2028,18 @@
     `).join("");
 
     // Extracto de cuentas (BN, BCP UNSA, Caja Cusco) con ingresos azul y egresos rojo
-    const accountsExtractHtml = Object.values(appState.bankAccounts).map(acc => `
-      <div style="margin-top:10px;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;">
+    const accountsExtractHtml = Object.values(appState.bankAccounts).map(acc => {
+      const sortedMovs = [...(acc.movs || [])].sort((a, b) => a.date.localeCompare(b.date));
+      return `
+      <div class="pdf-account-block" style="margin-top:10px;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;">
         <div style="background:#f1f5f9;padding:6px 10px;font-weight:800;display:flex;justify-content:space-between;">
           <span>${acc.name} — <span style="font-weight:400;color:#475569;">${acc.subtitle}</span></span>
-          <span>Saldo: S/ ${acc.balance.toLocaleString("en-US", { minimumFractionDigits: 2 })}</span>
+          <span>Saldo Actual: S/ ${Number(acc.balance).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         </div>
         <table class="pdf-table">
-          <thead><tr><th style="width:82px;">Fecha</th><th>Detalle</th><th class="num" style="width:95px;">Monto</th></tr></thead>
+          <thead><tr><th style="width:82px;">Fecha</th><th>Detalle del Movimiento</th><th class="num" style="width:105px;">Monto</th></tr></thead>
           <tbody>
-            ${acc.movs.slice(-4).map(m => `
+            ${sortedMovs.length ? sortedMovs.map(m => `
               <tr>
                 <td>${m.date.slice(5).split("-").reverse().join("/")}</td>
                 <td>${m.detail}</td>
@@ -1984,11 +2047,12 @@
                   ${m.type === 'ingreso' ? '+' : '-'} S/ ${Number(m.amount).toFixed(2)}
                 </td>
               </tr>
-            `).join("")}
+            `).join("") : `<tr><td colspan="3" style="color:#64748b;">Sin movimientos registrados.</td></tr>`}
           </tbody>
         </table>
       </div>
-    `).join("");
+    `;
+    }).join("");
 
     document.getElementById("pdfPreviewArea").innerHTML = `
       <div class="pdf-header-bar">
@@ -2097,7 +2161,7 @@
 
   function getCreditCardPendingStats(cycleFilterVal = "nov-2026") {
     ensureCardPaymentsArray();
-    const creditCards = getAllMethods().filter(m => m.type === "credit");
+    const creditCards = getAllMethods().filter(m => m.type === "credit" || m.name === "Yape");
     return creditCards.map(c => {
       const spent = appState.transactions
         .filter(t => t.method === c.name && (cycleFilterVal === "ALL" || t.cycle === cycleFilterVal))
