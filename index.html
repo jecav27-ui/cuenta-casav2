@@ -426,6 +426,8 @@
       <button class="chip-btn gold" onclick="openClosePeriodModal()">🔒 Cerrar Período</button>
       <button class="chip-btn emerald" onclick="openPdfModal()">📄 Reporte PDF</button>
       <button class="chip-btn" onclick="exportExcelCSV()">📊 Excel</button>
+      <button class="chip-btn" id="btnSheetsSync" onclick="openSheetsModal()">☁️ Sheets: Config</button>
+      <button class="chip-btn" id="btnPullSheets" onclick="pullFromGoogleSheets(false)" title="Traer datos desde Google Sheets">🔄 Sync</button>
     </div>
   </header>
 
@@ -3329,5 +3331,230 @@
     };
   })();
 </script>
+
+  <!-- MODAL: SINCRONIZACIÓN GOOGLE SHEETS -->
+  <div id="sheetSyncModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong>☁️ Sincronización en la Nube con Google Sheets</strong>
+        <button class="close-x" onclick="closeModal('sheetSyncModal')">✕</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+        Conecta tu <strong>Web App de Google Apps Script</strong> para que los gastos agregados desde tu celular en Chrome aparezcan automáticamente en tu PC (y viceversa).
+      </p>
+      <div style="margin-bottom:10px;">
+        <label>URL de Web App de Google Apps Script (termina en /exec)</label>
+        <input type="url" id="gsheetWebAppUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button class="btn btn-primary btn-sm" onclick="saveGoogleSheetsConfig()">💾 Guardar y Sincronizar</button>
+        <button class="btn btn-outline btn-sm" onclick="pullFromGoogleSheets(true)">⬇️ Descargar desde Sheets</button>
+        <button class="btn btn-outline btn-sm" onclick="pushToGoogleSheets(true)">⬆️ Subir estado actual a Sheets</button>
+      </div>
+      <div id="gsheetSyncStatusDetail" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12px;color:var(--text);">
+        Estado: Sin configurar
+      </div>
+    </div>
+  </div>
+
+
+<script id="google-sheets-sync-engine">
+  (function() {
+    const DEFAULT_GSHEET_URL = "";
+    const GSHEET_URL_STORAGE_KEY = "cuenta_casa_gsheet_webapp_url_v1";
+
+    function getSheetUrl() {
+      try {
+        const saved = (localStorage.getItem(GSHEET_URL_STORAGE_KEY) || "").trim();
+        return saved || DEFAULT_GSHEET_URL.trim();
+      } catch (e) {
+        return DEFAULT_GSHEET_URL.trim();
+      }
+    }
+
+    function setSyncBadge(text, highlight = false) {
+      const btn = document.getElementById("btnSheetsSync");
+      if (btn) {
+        btn.textContent = text;
+        btn.style.borderColor = highlight ? "#34d399" : "rgba(255,255,255,0.25)";
+      }
+      const detail = document.getElementById("gsheetSyncStatusDetail");
+      if (detail) {
+        const url = getSheetUrl();
+        detail.innerHTML = `<strong>${text}</strong><br/><span style="color:var(--muted);word-break:break-all;">URL: ${url || "No configurada"}</span><br/><span style="color:var(--muted);">Última actualización local: ${appState.updatedAt || "N/A"}</span>`;
+      }
+    }
+
+    function normalizeRemoteState(remote) {
+      if (!remote || typeof remote !== "object") return null;
+      if (!Array.isArray(remote.transactions)) return null;
+      const merged = {
+        transactions: normalizeTransactionsList(remote.transactions),
+        cyclesMeta: remote.cyclesMeta && typeof remote.cyclesMeta === "object" ? remote.cyclesMeta : (appState.cyclesMeta || INITIAL_CYCLES_META),
+        bankAccounts: remote.bankAccounts && typeof remote.bankAccounts === "object" ? remote.bankAccounts : (appState.bankAccounts || INITIAL_BANK_ACCOUNTS),
+        paymentMethods: Array.isArray(remote.paymentMethods) && remote.paymentMethods.length ? remote.paymentMethods : (appState.paymentMethods || PAYMENT_METHODS.map(m => ({ ...m }))),
+        cardPayments: Array.isArray(remote.cardPayments) ? remote.cardPayments : [],
+        pinHash: appState.pinHash || remote.pinHash || null,
+        bioEnabled: !!appState.bioEnabled,
+        bioCredId: appState.bioCredId || null,
+        updatedAt: remote.updatedAt || new Date().toISOString()
+      };
+      Object.keys(merged.bankAccounts || {}).forEach(k => {
+        if (merged.bankAccounts[k] && !Array.isArray(merged.bankAccounts[k].movs)) {
+          merged.bankAccounts[k].movs = [];
+        }
+      });
+      return merged;
+    }
+
+    function rerenderEverything() {
+      if (typeof refreshMethodSelects === "function") refreshMethodSelects();
+      if (typeof renderAll === "function") renderAll();
+      if (typeof renderMotor === "function") renderMotor();
+      if (typeof renderPayCardSection === "function") renderPayCardSection();
+      if (typeof renderBankAccounts === "function") renderBankAccounts();
+      if (typeof renderManagedCards === "function") renderManagedCards();
+      if (typeof renderMemberships === "function") renderMemberships();
+      if (document.getElementById("tab-analisis")?.classList.contains("active") && typeof renderAnalysis === "function") {
+        renderAnalysis();
+      }
+    }
+
+    let isApplyingRemote = false;
+
+    const originalSaveState = window.saveState;
+    window.saveState = function() {
+      if (!appState.updatedAt || !isApplyingRemote) {
+        appState.updatedAt = new Date().toISOString();
+      }
+      if (typeof originalSaveState === "function") {
+        originalSaveState();
+      }
+      if (!isApplyingRemote && getSheetUrl()) {
+        pushToGoogleSheets(false);
+      } else if (!getSheetUrl()) {
+        setSyncBadge("☁️ Sheets: Config", false);
+      }
+    };
+
+    window.openSheetsModal = function() {
+      const inp = document.getElementById("gsheetWebAppUrlInput");
+      if (inp) inp.value = getSheetUrl();
+      setSyncBadge(getSheetUrl() ? "☁️ Sheets: Listo" : "☁️ Sheets: Config", !!getSheetUrl());
+      document.getElementById("sheetSyncModal").classList.add("open");
+    };
+
+    window.saveGoogleSheetsConfig = function() {
+      const inp = document.getElementById("gsheetWebAppUrlInput");
+      const url = (inp ? inp.value : "").trim();
+      if (url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(url)) {
+        alert("⚠️ Asegúrate de pegar la URL completa de Web App de Google Apps Script (termina en /exec).");
+        return;
+      }
+      try {
+        if (url) localStorage.setItem(GSHEET_URL_STORAGE_KEY, url);
+        else localStorage.removeItem(GSHEET_URL_STORAGE_KEY);
+      } catch (e) {}
+
+      if (url) {
+        pullFromGoogleSheets(true);
+      } else {
+        setSyncBadge("☁️ Sheets: Config", false);
+        alert("URL de Google Sheets eliminada.");
+      }
+    };
+
+    window.pushToGoogleSheets = async function(showAlert = false) {
+      const url = getSheetUrl();
+      if (!url) {
+        if (showAlert) alert("Primero configura la URL de tu Web App de Google Apps Script.");
+        return;
+      }
+      setSyncBadge("⏳ Subiendo...", true);
+      const payload = {
+        action: "saveState",
+        updatedAt: appState.updatedAt || new Date().toISOString(),
+        state: {
+          transactions: appState.transactions || [],
+          cyclesMeta: appState.cyclesMeta || {},
+          bankAccounts: appState.bankAccounts || {},
+          paymentMethods: appState.paymentMethods || [],
+          cardPayments: appState.cardPayments || [],
+          updatedAt: appState.updatedAt || new Date().toISOString()
+        }
+      };
+
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        setSyncBadge("☁️ Sheets: OK", true);
+        if (showAlert) alert("✅ Estado actual subido a Google Sheets.");
+      } catch (err) {
+        setSyncBadge("⚠️ Error Sync", false);
+        if (showAlert) alert("⚠️ No se pudo enviar a Google Sheets. Verifica la URL y permisos de la Web App.");
+      }
+    };
+
+    window.pullFromGoogleSheets = async function(showAlert = false) {
+      const url = getSheetUrl();
+      if (!url) {
+        if (showAlert) openSheetsModal();
+        return;
+      }
+      setSyncBadge("⏳ Sincronizando...", true);
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const resp = await fetch(`${url}${sep}action=getState&_t=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const data = await resp.json();
+        const remoteStateObj = data && data.state ? data.state : data;
+        const normalized = normalizeRemoteState(remoteStateObj);
+
+        if (normalized) {
+          const localTime = Date.parse(appState.updatedAt || "1970-01-01T00:00:00Z") || 0;
+          const remoteTime = Date.parse(normalized.updatedAt || "1970-01-01T00:00:00Z") || 0;
+
+          if (remoteTime >= localTime || showAlert || normalized.transactions.length !== (appState.transactions || []).length) {
+            isApplyingRemote = true;
+            appState = normalized;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+            rerenderEverything();
+            isApplyingRemote = false;
+          }
+          setSyncBadge("☁️ Sheets: OK", true);
+          if (showAlert) alert("✅ Datos sincronizados desde Google Sheets.");
+        } else {
+          setSyncBadge("☁️ Sheets: Vacío", true);
+          if (showAlert) alert("La hoja está conectada pero aún no tiene datos guardados. Presiona 'Subir estado actual a Sheets'.");
+        }
+      } catch (err) {
+        setSyncBadge("⚠️ Sin red/CORS", false);
+        if (showAlert) alert("⚠️ No se pudo leer desde Google Sheets. Revisa que la Web App esté desplegada como 'Cualquier persona' (Anyone).");
+      }
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (!appState.updatedAt) {
+        appState.updatedAt = new Date().toISOString();
+      }
+      const url = getSheetUrl();
+      setSyncBadge(url ? "☁️ Sheets: Listo" : "☁️ Sheets: Config", !!url);
+      if (url) {
+        setTimeout(() => { pullFromGoogleSheets(false); }, 400);
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && getSheetUrl()) {
+        pullFromGoogleSheets(false);
+      }
+    });
+  })();
+</script>
+
 </body>
 </html>
