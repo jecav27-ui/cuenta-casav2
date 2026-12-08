@@ -678,7 +678,7 @@
             <input type="text" id="payCardNote" placeholder="Ej. Pago total antes de cierre" />
           </div>
           <div class="form-full">
-            <button type="submit" class="btn btn-primary">✅ Registrar Pago de Tarjeta</button>
+            <button type="submit" class="btn btn-primary">✅ Registrar Pago de Tarjeta / Yape</button>
           </div>
         </form>
 
@@ -918,7 +918,7 @@
     { id: "BBVA Mastercard Black", name: "BBVA Mastercard Black", type: "credit", closeDay: 10, payDay: 4, color: "#072146", textColor: "#ffffff", feeNote: "Exonerada hasta Diciembre 2027" },
     { id: "BBVA Visa Signature", name: "BBVA Visa Signature", type: "credit", closeDay: 10, payDay: 4, color: "#14549C", textColor: "#ffffff", feeNote: "Verificar consumo mensual / aniversario" },
     { id: "Cencosud Scotiabank", name: "Cencosud Scotiabank", type: "credit", closeDay: 10, payDay: 4, color: "#F36F21", textColor: "#ffffff", feeNote: "Llamar antes del aniversario para anulación" },
-    { id: "Yape", name: "Yape", type: "debit", closeDay: null, payDay: null, color: "#742284", textColor: "#ffffff", feeNote: "Débito inmediato · Sin desgravamen" },
+    { id: "Yape", name: "Yape", type: "debit", closeDay: null, payDay: null, color: "#742284", textColor: "#ffffff", feeNote: "Fondo de reserva / préstamo · Requiere reposición o pago al cierre" },
     { id: "Efectivo", name: "Efectivo", type: "cash", closeDay: null, payDay: null, color: "#334155", textColor: "#ffffff", feeNote: "Cash · Sin desgravamen" }
   ];
 
@@ -1264,6 +1264,7 @@
     const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
     document.getElementById("pwa-manifest").setAttribute("href", URL.createObjectURL(blob));
 
+    refreshCycleSelects();
     refreshMethodSelects();
     renderAll();
     renderMotor();
@@ -1344,6 +1345,14 @@
     if (document.getElementById("kpiDesgravamen")) document.getElementById("kpiDesgravamen").textContent = fmt(desgravamen);
     document.getElementById("kpiStatusBadge").textContent = meta.status;
 
+    const curSel = document.getElementById("cycleFilter");
+    if (curSel && cycle !== "ALL" && appState.cyclesMeta[cycle] && !appState.cyclesMeta[cycle].closed) {
+      const opt = curSel.querySelector(`option[value="${cycle}"]`);
+      if (opt) {
+        const title = appState.cyclesMeta[cycle].label.toLowerCase().replace(/(^|\s)\S/g, l => l.toUpperCase());
+        opt.textContent = `${title} (Actual - S/ ${total.toFixed(2)})`;
+      }
+    }
     const container = document.getElementById("txListContainer");
     if (!list.length) {
       document.getElementById("listCountTitle").textContent = "Sin consumos (0)";
@@ -1597,7 +1606,8 @@
     appState.transactions.push(tx);
     saveState();
     e.target.reset();
-    document.getElementById("regDate").value = "2026-11-29";
+    document.getElementById("regDate").value = new Date().toISOString().slice(0, 10);
+    if (typeof refreshCycleSelects === "function") refreshCycleSelects();
     alert("✅ Consumo individual guardado en Cuenta Casa.");
     switchTab("bitacora", document.querySelector(".nav-btn"));
     renderAll();
@@ -1953,8 +1963,8 @@
     const d = pendingVoiceDraft;
     appState.transactions.push({
       id: "v-" + Date.now(),
-      cycle: "nov-2026",
-      date: "2026-11-23",
+      cycle: typeof getActiveCycleKey === "function" ? getActiveCycleKey() : "nov-2026",
+      date: new Date().toISOString().slice(0, 10),
       method: d.method,
       merchant: d.merchant,
       category: d.category,
@@ -1973,38 +1983,156 @@
     document.getElementById("voiceTextInput").value = "";
   }
 
+  const MONTH_KEYS_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  const MONTH_NAMES_ES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+  function getActiveCycleKey() {
+    const entries = Object.entries(appState.cyclesMeta || {});
+    const openEntry = entries.find(([, m]) => m && !m.closed);
+    if (openEntry) return openEntry[0];
+    return entries.length ? entries[0][0] : "nov-2026";
+  }
+
+  function computeNextCycleInfo(currentKey, endDateStr) {
+    let baseYear = 2026;
+    let baseMonthIdx = 10; // nov = 10
+    const mKeyMatch = String(currentKey || "").match(/([a-z]{3})-(20\d{2})/i);
+    if (mKeyMatch) {
+      const idx = MONTH_KEYS_ES.indexOf(mKeyMatch[1].toLowerCase());
+      if (idx !== -1) baseMonthIdx = idx;
+      baseYear = parseInt(mKeyMatch[2], 10);
+    } else if (endDateStr && /^\d{4}-\d{2}-\d{2}$/.test(endDateStr)) {
+      baseYear = parseInt(endDateStr.slice(0, 4), 10);
+      baseMonthIdx = parseInt(endDateStr.slice(5, 7), 10) - 1;
+    }
+
+    const nextMonthIdx = (baseMonthIdx + 1) % 12;
+    const nextYear = baseMonthIdx === 11 ? baseYear + 1 : baseYear;
+    let nextKey = `${MONTH_KEYS_ES[nextMonthIdx]}-${nextYear}`;
+    if (appState.cyclesMeta && appState.cyclesMeta[nextKey] && appState.cyclesMeta[nextKey].closed) {
+      nextKey = `${MONTH_KEYS_ES[nextMonthIdx]}-${nextYear}-${Date.now().toString().slice(-3)}`;
+    }
+    const nextLabel = `${MONTH_NAMES_ES[nextMonthIdx].toUpperCase()} ${nextYear}`;
+    const nextTitle = `${MONTH_NAMES_ES[nextMonthIdx]} ${nextYear}`;
+
+    let nextStartStr = "";
+    if (endDateStr && /^\d{4}-\d{2}-\d{2}$/.test(endDateStr)) {
+      const d = new Date(endDateStr + "T12:00:00");
+      d.setDate(d.getDate() + 1);
+      nextStartStr = d.toISOString().slice(0, 10);
+    } else {
+      nextStartStr = `${nextYear}-${String(nextMonthIdx + 1).padStart(2, "0")}-01`;
+    }
+
+    return { nextKey, nextLabel, nextTitle, nextStartStr };
+  }
+
+  function refreshCycleSelects(preferredCycleKey) {
+    const meta = appState.cyclesMeta || {};
+    const keys = Object.keys(meta);
+    if (!keys.length) return;
+
+    const activeKey = getActiveCycleKey();
+    const headerSub = document.getElementById("headerCycleSub");
+    if (headerSub && meta[activeKey]) {
+      const cleanName = meta[activeKey].label
+        .toLowerCase()
+        .replace(/(^|\s)\S/g, l => l.toUpperCase());
+      headerSub.textContent = `Período Activo · ${cleanName}`;
+    }
+
+    const cycleFilter = document.getElementById("cycleFilter");
+    if (cycleFilter) {
+      const prev = preferredCycleKey || cycleFilter.value;
+      cycleFilter.innerHTML = keys.map(k => {
+        const m = meta[k];
+        const sum = (appState.transactions || [])
+          .filter(t => t.cycle === k)
+          .reduce((s, t) => s + Number(t.amount || 0), 0);
+        const tag = m.closed ? "Cerrado" : `Actual - S/ ${sum.toFixed(2)}`;
+        const title = m.label.toLowerCase().replace(/(^|\s)\S/g, l => l.toUpperCase());
+        return `<option value="${k}">${title} (${tag})</option>`;
+      }).join("") + `<option value="ALL">Todos los períodos</option>`;
+
+      if (prev && (prev === "ALL" || meta[prev])) {
+        cycleFilter.value = prev;
+      } else {
+        cycleFilter.value = activeKey;
+      }
+    }
+
+    ["regCycle", "payCardCycle", "pdfCycleSelect"].forEach(selId => {
+      const sel = document.getElementById(selId);
+      if (!sel) return;
+      const prev = preferredCycleKey || sel.value;
+      sel.innerHTML = keys.map(k => {
+        const m = meta[k];
+        const title = m.label.toLowerCase().replace(/(^|\s)\S/g, l => l.toUpperCase());
+        return `<option value="${k}">${title}${!m.closed ? " (Actual)" : ""}</option>`;
+      }).join("");
+      if (prev && meta[prev]) {
+        sel.value = prev;
+      } else {
+        sel.value = activeKey;
+      }
+    });
+  }
+
+  function requiresLiquidation(mObj) {
+    return mObj && (mObj.type === "credit" || mObj.name === "Yape");
+  }
+
   function openClosePeriodModal() {
-    const cycleKey = document.getElementById("cycleFilter").value === "ALL" ? "nov-2026" : document.getElementById("cycleFilter").value;
+    const cycleKey = document.getElementById("cycleFilter").value === "ALL" ? getActiveCycleKey() : document.getElementById("cycleFilter").value;
     const txs = appState.transactions.filter(t => t.cycle === cycleKey);
+    const sortedDates = txs.map(t => t.date).filter(Boolean).sort();
+    const defaultStart = sortedDates[0] || new Date().toISOString().slice(0, 10);
+    const defaultEnd = new Date().toISOString().slice(0, 10);
 
     const byCard = {};
     txs.forEach(t => { byCard[t.method] = (byCard[t.method] || 0) + Number(t.amount); });
 
+    ensureCardPaymentsArray();
     const cardsSummary = Object.entries(byCard).map(([m, sum]) => {
       const mObj = getMethodObj(m);
+      const needsPay = requiresLiquidation(mObj);
+      const paidAmt = appState.cardPayments
+        .filter(p => p.cardName === m && p.cycle === cycleKey)
+        .reduce((s, p) => s + Number(p.amount || 0), 0);
+      const pendingAmt = Math.max(0, Number((sum - paidAmt).toFixed(2)));
+      const labelText = mObj.name === "Yape"
+        ? "⚠️ Reserva usada (Verificar reposición/pago antes de cerrar)"
+        : (mObj.type === "credit" ? "⚠️ Verificar pago antes de cerrar para evitar mora/desgravamen" : "Pago directo al contado");
+
       return `
         <div class="tx-item">
           <div class="tx-left">
             <div class="tx-title"><span class="card-dot" style="background:${mObj.color}"></span> ${m}</div>
-            <div class="tx-meta">${mObj.type === "credit" ? "⚠️ Verificar pago antes de cerrar para evitar mora/desgravamen" : "Pago inmediato"}</div>
+            <div class="tx-meta">${labelText}${needsPay ? ` · Pagado: S/ ${paidAmt.toFixed(2)} · Pendiente: S/ ${pendingAmt.toFixed(2)}` : ""}</div>
           </div>
           <div class="tx-right">
             <strong>S/ ${sum.toFixed(2)}</strong>
-            ${mObj.type === "credit" ? `<div><label style="font-size:11px;color:var(--accent);"><input type="checkbox" class="pay-check" data-method="${m}" data-amount="${sum.toFixed(2)}" checked /> Pagada</label></div>` : ""}
+            ${needsPay ? `<div><label style="font-size:11px;color:var(--accent);"><input type="checkbox" class="pay-check" data-method="${m}" data-amount="${sum.toFixed(2)}" checked /> ${mObj.name === "Yape" ? "Repuesta" : "Pagada"}</label></div>` : ""}
           </div>
         </div>
       `;
     }).join("");
 
+    const nextPreview = computeNextCycleInfo(cycleKey, defaultEnd);
+
     document.getElementById("closePeriodContent").innerHTML = `
       <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
-        Define las fechas reales de este período (25 a 35 días según cuándo cobraste tu sueldo) y confirma que todas tus tarjetas estén pagadas para sellar el <strong>Mes Pagado</strong>.
+        Define las fechas reales de este período y confirma que todas tus tarjetas y tu reserva de <strong>Yape</strong> estén pagadas/repuestas para sellar el <strong>Mes Pagado</strong> y abrir automáticamente <strong>${nextPreview.nextTitle}</strong>.
       </p>
       <div class="form-grid" style="margin-bottom:12px;">
-        <div><label>Fecha Inicio Período</label><input type="date" id="closeStart" value="2026-11-15" /></div>
-        <div><label>Fecha Cierre Período</label><input type="date" id="closeEnd" value="2026-11-25" /></div>
+        <div><label>Fecha Inicio Período</label><input type="date" id="closeStart" value="${defaultStart}" /></div>
+        <div><label>Fecha Cierre Período</label><input type="date" id="closeEnd" value="${defaultEnd}" onchange="updateNextCycleLabelPreview('${cycleKey}')" /></div>
         <div class="form-full">
-          <label>Cuenta con la que se pagaron las tarjetas</label>
+          <label>Nombre del Nuevo Período a Abrir Automáticamente</label>
+          <input type="text" id="nextCycleCustomTitle" value="${nextPreview.nextTitle}" />
+        </div>
+        <div class="form-full">
+          <label>Cuenta con la que se pagaron las tarjetas / Yape</label>
           <select id="closePaySource">
             <option value="Sueldo Banco de la Nación">Sueldo Banco de la Nación</option>
             <option value="Sueldo UNSA Banco BCP">Sueldo UNSA Banco BCP</option>
@@ -2012,20 +2140,29 @@
           </select>
         </div>
       </div>
-      <h4 style="font-size:13px;margin-bottom:6px;">Chequeo de Saldos Pendientes (Evitar Moras):</h4>
+      <h4 style="font-size:13px;margin-bottom:6px;">Chequeo de Saldos Pendientes (Tarjetas + Yape Reserva):</h4>
       <div style="border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:12px;">
         ${cardsSummary || "<p style='font-size:12px;color:var(--muted);'>Sin consumos registrados.</p>"}
       </div>
-      <button class="btn btn-primary" onclick="confirmClosePeriod('${cycleKey}')">✅ Confirmar Pago y Cerrar Período</button>
+      <button class="btn btn-primary" onclick="confirmClosePeriod('${cycleKey}')">✅ Confirmar Pago, Cerrar Período e Iniciar Nuevo</button>
     `;
     document.getElementById("closePeriodModal").classList.add("open");
+  }
+
+  function updateNextCycleLabelPreview(cycleKey) {
+    const endVal = document.getElementById("closeEnd")?.value;
+    const inp = document.getElementById("nextCycleCustomTitle");
+    if (inp && endVal) {
+      const info = computeNextCycleInfo(cycleKey, endVal);
+      inp.value = info.nextTitle;
+    }
   }
 
   function confirmClosePeriod(cycleKey) {
     const checks = Array.from(document.querySelectorAll(".pay-check"));
     const unpaid = checks.filter(c => !c.checked);
     if (unpaid.length > 0) {
-      alert("⚠️ Alerta de mora: Tienes " + unpaid.length + " tarjeta(s) sin marcar como pagadas (" + unpaid.map(u => u.dataset.method).join(", ") + "). Págalas primero para evitar moras y desgravamen.");
+      alert("⚠️ Alerta: Tienes " + unpaid.length + " cuenta(s) sin marcar como pagadas/repuestas (" + unpaid.map(u => u.dataset.method).join(", ") + "). Confirma su pago primero.");
       return;
     }
     const start = document.getElementById("closeStart").value;
@@ -2048,10 +2185,31 @@
       closed: true,
       liquidations: liqRows
     };
+
+    // Crear y activar automáticamente el nuevo período
+    const nextInfo = computeNextCycleInfo(cycleKey, end);
+    const customTitle = (document.getElementById("nextCycleCustomTitle")?.value || "").trim() || nextInfo.nextTitle;
+    const startFormatted = nextInfo.nextStartStr.split("-").reverse().join("/");
+
+    // Reordenar colocando el nuevo período activo primero para que sea el predeterminado
+    const updatedMeta = {
+      [nextInfo.nextKey]: {
+        label: customTitle.toUpperCase(),
+        periodText: `Desde ${startFormatted} (Período en curso)`,
+        status: "Período Activo",
+        closed: false,
+        liquidations: []
+      },
+      ...appState.cyclesMeta
+    };
+    appState.cyclesMeta = updatedMeta;
+
     saveState();
+    refreshCycleSelects(nextInfo.nextKey);
     closeModal("closePeriodModal");
     renderAll();
-    alert("🎉 Período cerrado como MES PAGADO. Ya puedes descargar su Reporte PDF.");
+    renderPayCardSection();
+    alert(`🎉 Período cerrado como MES PAGADO. Ahora estás en el nuevo período activo: ${customTitle}.`);
   }
 
   function openPdfModal() {
@@ -2317,7 +2475,7 @@
     const totalBadge = document.getElementById("payCardsPendingTotalBadge");
     if (!targetSel || !summaryBox) return;
 
-    const cycleVal = document.getElementById("payCardCycle")?.value || "nov-2026";
+    const cycleVal = document.getElementById("payCardCycle")?.value || (typeof getActiveCycleKey === "function" ? getActiveCycleKey() : "nov-2026");
     const stats = getCreditCardPendingStats(cycleVal);
     const totalPending = stats.reduce((s, c) => s + c.pending, 0);
     if (totalBadge) totalBadge.textContent = `Pendiente: ${fmt(totalPending)}`;
@@ -2375,7 +2533,7 @@
   function updatePayCardSuggestedAmount() {
     const targetSel = document.getElementById("payCardTarget");
     const amtInput = document.getElementById("payCardAmount");
-    const cycleVal = document.getElementById("payCardCycle")?.value || "nov-2026";
+    const cycleVal = document.getElementById("payCardCycle")?.value || (typeof getActiveCycleKey === "function" ? getActiveCycleKey() : "nov-2026");
     if (!targetSel || !amtInput) return;
     const stats = getCreditCardPendingStats(cycleVal);
     const chosen = stats.find(c => c.name === targetSel.value);
@@ -2409,7 +2567,7 @@
       const acc = appState.bankAccounts[sourceKey];
       sourceLabel = acc.name;
       linkedMovId = `${sourceKey}-mov-${Date.now()}`;
-      const movDetail = `Pago tarjeta ${cardName}${note ? " (" + note + ")" : ""}`;
+      const movDetail = `${cardName === "Yape" ? "Reposición reserva" : "Pago tarjeta"} ${cardName}${note ? " (" + note + ")" : ""}`;
 
       acc.movs.push({
         id: linkedMovId,
@@ -2827,6 +2985,7 @@
           if (!Array.isArray(appState.cardPayments)) appState.cardPayments = [];
           Object.keys(appState.bankAccounts || {}).forEach(ensureBankMovIds);
           saveState();
+          refreshCycleSelects();
           refreshMethodSelects();
           renderAll();
           renderPayCardSection();
@@ -2968,14 +3127,14 @@
     const cycle = document.getElementById("cycleFilter").value;
     const list = appState.transactions.filter(t => cycle === "ALL" || t.cycle === cycle);
     const total = list.reduce((s, t) => s + Number(t.amount), 0);
-    const creditTxs = list.filter(t => getMethodObj(t.method).type === "credit");
+    const creditTxs = list.filter(t => requiresLiquidation(getMethodObj(t.method)));
     const creditSum = creditTxs.reduce((s, t) => s + Number(t.amount), 0);
 
     const byCard = {};
     creditTxs.forEach(t => { byCard[t.method] = (byCard[t.method] || 0) + Number(t.amount); });
     const cardBreakdown = Object.entries(byCard)
       .sort((a, b) => b[1] - a[1])
-      .map(([m, v]) => `• <strong>${m}</strong>: S/ ${v.toFixed(2)} (cierra día ${getMethodObj(m).closeDay})`)
+      .map(([m, v]) => { const mo = getMethodObj(m); return `• <strong>${m}</strong>: S/ ${v.toFixed(2)} (${mo.closeDay ? "cierra día " + mo.closeDay : "reponer reserva"})`; })
       .join("<br/>");
 
     const byCat = {};
@@ -3023,7 +3182,15 @@
     document.body.appendChild(banner);
   });
 
-  window.addEventListener("DOMContentLoaded", () => { init(); checkInitialLock(); });
+  window.addEventListener("DOMContentLoaded", () => {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    ["regDate", "payCardDate", "bankTxDate", "simDateInput"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = todayIso;
+    });
+    init();
+    checkInitialLock();
+  });
 </script>
 
 <script id="speech-mic-fix">
@@ -3124,7 +3291,7 @@
         const todayStr = new Date().toISOString().slice(0, 10);
         appState.transactions.push({
           id: "v-" + Date.now(),
-          cycle: "nov-2026",
+          cycle: typeof getActiveCycleKey === "function" ? getActiveCycleKey() : "nov-2026",
           date: todayStr,
           method: detectedMethod,
           merchant: merchant.charAt(0).toUpperCase() + merchant.slice(1),
@@ -3408,6 +3575,7 @@
     }
 
     function rerenderEverything() {
+      if (typeof refreshCycleSelects === "function") refreshCycleSelects();
       if (typeof refreshMethodSelects === "function") refreshMethodSelects();
       if (typeof renderAll === "function") renderAll();
       if (typeof renderMotor === "function") renderMotor();
