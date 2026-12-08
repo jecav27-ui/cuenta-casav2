@@ -387,6 +387,38 @@
       .pdf-col-cat { width: 185px !important; white-space: nowrap !important; font-size: 11.5px !important; }
       .pdf-table tr { break-inside: avoid !important; page-break-inside: avoid !important; }
     }
+
+    /* === MODO INVITADA (SOLO LECTURA) === */
+    body.guest-mode .admin-only,
+    body.guest-mode .tx-del,
+    body.guest-mode #fabMicBtn,
+    body.guest-mode #tab-registrar,
+    body.guest-mode #navRegistrarBtn,
+    body.guest-mode #btnClosePeriodTop,
+    body.guest-mode #btnBioTop,
+    body.guest-mode #payCardFormWrap,
+    body.guest-mode #bankTxFormCard,
+    body.guest-mode #addCardFormWrap,
+    body.guest-mode #cardStatementScanWrap,
+    body.guest-mode #restoreBackupLabel,
+    body.guest-mode #btnPushSheetsModal {
+      display: none !important;
+    }
+    .guest-banner-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    body.guest-mode .guest-banner-pill {
+      display: inline-flex;
+    }
   </style>
 </head>
 <body>
@@ -394,16 +426,19 @@
   <div id="appLockOverlay" class="lock-overlay">
     <div class="lock-circle">👆</div>
     <h2 style="font-size:22px;font-weight:800;margin-bottom:6px;">Cuenta Casa Protegida</h2>
-    <p style="font-size:13px;opacity:0.85;max-width:300px;margin-bottom:20px;">
-      Verifica tu identidad con la huella digital de tu teléfono o tu PIN de respaldo.
+    <p style="font-size:13px;opacity:0.85;max-width:310px;margin-bottom:20px;">
+      Ingresa con tu huella / PIN de administrador, o accede en <strong>Modo Invitada (Solo Lectura)</strong>.
     </p>
     <button class="btn btn-primary" style="max-width:280px;margin-bottom:12px;" onclick="unlockWithBiometrics()">
-      👆 Desbloquear con Huella / Rostro
+      👆 Desbloquear Admin (Huella / Rostro)
     </button>
-    <div style="display:flex;gap:8px;max-width:280px;width:100%;">
-      <input type="password" inputmode="numeric" maxlength="4" id="unlockPinInput" placeholder="PIN respaldo (4 dígitos)" style="text-align:center;font-weight:700;" />
+    <div style="display:flex;gap:8px;max-width:280px;width:100%;margin-bottom:12px;">
+      <input type="password" inputmode="numeric" maxlength="4" id="unlockPinInput" placeholder="PIN Admin o Invitada (4 dígitos)" style="text-align:center;font-weight:700;" onkeydown="if(event.key==='Enter') unlockWithBackupPin()" />
       <button class="btn btn-dark btn-sm" onclick="unlockWithBackupPin()">Entrar</button>
     </div>
+    <button id="btnDirectGuestUnlock" class="btn btn-outline btn-sm" style="max-width:280px;width:100%;background:rgba(255,255,255,0.12);color:#fef3c7;border-color:rgba(252,211,77,0.5);" onclick="enterGuestModeDirect()">
+      👀 Entrar como Invitada (Solo Lectura)
+    </button>
     <div id="lockFeedback" style="margin-top:10px;font-size:12px;color:#fca5a5;"></div>
   </div>
 
@@ -417,13 +452,14 @@
           <p id="headerCycleSub">Período Activo · Noviembre 2026</p>
         </div>
       </div>
-      <div style="display:flex;gap:6px;">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+        <span class="guest-banner-pill" onclick="requestAdminUnlock()" style="cursor:pointer;" title="Toca para desbloquear modo administrador">👀 Solo Lectura · Admin 🔒</span>
         <button class="chip-btn" onclick="togglePrivacy()" id="btnPrivacy">👁️ Ocultar</button>
         <button class="chip-btn" onclick="openPinModal()" id="btnBioTop">👆 Huella</button>
       </div>
     </div>
     <div class="top-actions">
-      <button class="chip-btn gold" onclick="openClosePeriodModal()">🔒 Cerrar Período</button>
+      <button class="chip-btn gold" id="btnClosePeriodTop" onclick="openClosePeriodModal()">🔒 Cerrar Período</button>
       <button class="chip-btn emerald" onclick="openPdfModal()">📄 Reporte PDF</button>
       <button class="chip-btn" onclick="exportExcelCSV()">📊 Excel</button>
       <button class="chip-btn" id="btnSheetsSync" onclick="openSheetsModal()">☁️ Sheets: Config</button>
@@ -479,7 +515,7 @@
           <span class="card-title" id="listCountTitle">Consumos por Tarjeta (4)</span>
           <div style="display:flex;gap:6px;">
             <button class="btn btn-outline btn-sm" onclick="downloadJsonBackup()">💾 Respaldo</button>
-            <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
+            <label id="restoreBackupLabel" class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
               📂 Restaurar
               <input type="file" accept=".json" style="display:none;" onchange="restoreJsonBackup(event)" />
             </label>
@@ -643,7 +679,7 @@
 
         <div id="creditCardsBalanceSummary" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;"></div>
 
-        <form onsubmit="handlePayCardSubmit(event)" class="form-grid">
+        <div id="payCardFormWrap"><form onsubmit="handlePayCardSubmit(event)" class="form-grid">
           <div>
             <label>Tarjeta o Yape a Pagar</label>
             <select id="payCardTarget" onchange="updatePayCardSuggestedAmount()" required></select>
@@ -680,7 +716,7 @@
           <div class="form-full">
             <button type="submit" class="btn btn-primary">✅ Registrar Pago de Tarjeta / Yape</button>
           </div>
-        </form>
+        </form></div>
 
         <div id="cardPaymentsHistoryBox" style="margin-top:12px;"></div>
       </div>
@@ -696,7 +732,7 @@
         <div id="bankAccountsContainer"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="bankTxFormCard">
         <div class="card-header">
           <span class="card-title">➕ Registrar Movimiento Bancario / Ahorro</span>
         </div>
@@ -743,7 +779,7 @@
           Agrega nuevas tarjetas manualmente o sube un <strong>PDF o imagen de tu estado de cuenta</strong> para extraer automáticamente fechas de cierre, pago, desgravamen y membresía.
         </p>
 
-        <div style="background:var(--blue-soft);border:1px dashed #93c5fd;border-radius:12px;padding:12px;margin-bottom:14px;">
+        <div id="cardStatementScanWrap" style="background:var(--blue-soft);border:1px dashed #93c5fd;border-radius:12px;padding:12px;margin-bottom:14px;">
           <strong style="font-size:13px;color:var(--blue);display:block;margin-bottom:4px;">
             📄 Extraer datos desde Estado de Cuenta (PDF o Imagen)
           </strong>
@@ -754,7 +790,7 @@
           <div id="cardExtractStatus" style="font-size:12px;font-weight:600;color:var(--primary);margin-top:6px;"></div>
         </div>
 
-        <form onsubmit="handleAddCardSubmit(event)" class="form-grid" style="margin-bottom:14px;">
+        <div id="addCardFormWrap"><form onsubmit="handleAddCardSubmit(event)" class="form-grid" style="margin-bottom:14px;">
           <div>
             <label>Nombre de Tarjeta / Medio</label>
             <input type="text" id="newCardName" placeholder="Ej. Scotiabank Visa Infinite" required />
@@ -790,7 +826,7 @@
           <div class="form-full">
             <button type="submit" class="btn btn-primary">➕ Agregar Tarjeta a Cuenta Casa</button>
           </div>
-        </form>
+        </form></div>
 
         <div id="managedCardsList"></div>
       </div>
@@ -814,7 +850,7 @@
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="switchTab('bitacora', this)"><span class="ico">📒</span>Bitácora</button>
     <button class="nav-btn" onclick="switchTab('motor', this)"><span class="ico">💳</span>Tarjetas</button>
-    <button class="nav-btn" onclick="switchTab('registrar', this)"><span class="ico">➕</span>Registrar</button>
+    <button id="navRegistrarBtn" class="nav-btn" onclick="switchTab('registrar', this)"><span class="ico">➕</span>Registrar</button>
     <button class="nav-btn" onclick="switchTab('analisis', this)"><span class="ico">📊</span>Análisis</button>
     <button class="nav-btn" onclick="switchTab('cuentas', this)"><span class="ico">🏦</span>Cuentas</button>
     <button class="nav-btn" onclick="switchTab('alertas', this)"><span class="ico">🔔</span>Alertas</button>
@@ -896,16 +932,34 @@
       </button>
       <div id="bioSetupStatus" style="font-size:12px;color:var(--accent);font-weight:700;margin-bottom:12px;"></div>
 
-      <div style="border-top:1px solid var(--border);padding-top:12px;">
-        <label>PIN de respaldo de 4 dígitos (obligatorio por si falla el sensor)</label>
+      <div style="border-top:1px solid var(--border);padding-top:12px;margin-bottom:12px;">
+        <label>PIN de Administrador (4 dígitos — acceso total para editar)</label>
         <div style="display:flex;gap:8px;margin-bottom:10px;">
           <input type="password" inputmode="numeric" maxlength="4" id="pinInput" placeholder="Ej. 1234" />
-          <button class="btn btn-dark btn-sm" onclick="savePin()">Guardar PIN</button>
+          <button class="btn btn-dark btn-sm" onclick="savePin()">Guardar PIN Admin</button>
         </div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-outline btn-sm" onclick="lockAppNow()">🔒 Bloquear App Ahora (Probar)</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="lockAppNow()">🔒 Bloquear App Ahora</button>
           <button class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="disableSecurityLock()">Desactivar Bloqueo</button>
         </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:12px;background:#fffbeb;padding:12px;border-radius:12px;border:1px solid #fde68a;">
+        <strong style="font-size:13px;color:#92400e;display:block;margin-bottom:4px;">👀 Acceso Invitada / Solo Lectura (Para tu esposa)</strong>
+        <p style="font-size:11.5px;color:#78350f;margin-bottom:8px;">
+          Permite ver bitácora, tarjetas, análisis, cuentas y reportes PDF sin poder agregar, editar ni eliminar nada.
+        </p>
+        <label style="color:#78350f;">PIN opcional de Invitada (4 dígitos — dejar vacío para acceso libre de lectura)</label>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <input type="password" inputmode="numeric" maxlength="4" id="guestPinInput" placeholder="Opcional (ej. 2222)" />
+          <button class="btn btn-dark btn-sm" onclick="saveGuestPin()">Guardar PIN Invitada</button>
+          <button class="btn btn-outline btn-sm" onclick="clearGuestPin()" title="Quitar PIN de invitada">Quitar</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="copyGuestLink()">🔗 Copiar Enlace Invitada</button>
+          <button class="btn btn-outline btn-sm" onclick="activateGuestModeFromModal()">👀 Probar Vista Invitada</button>
+        </div>
+        <div id="guestSetupStatus" style="font-size:11.5px;color:#92400e;font-weight:700;margin-top:6px;"></div>
       </div>
     </div>
   </div>
@@ -1488,7 +1542,7 @@
             </div>
             <div class="card-group-body">
               ${itemsHtml}
-              <div style="padding-top:8px;text-align:right;">
+              <div class="admin-only" style="padding-top:8px;text-align:right;">
                 <button class="btn btn-outline btn-sm" onclick="quickAddForCard('${encodeURIComponent(mName)}')">+ Agregar consumo a ${mName}</button>
               </div>
             </div>
@@ -1542,6 +1596,7 @@
 
   let splittingTxId = null;
   function openSplitTxModal(txId) {
+    if (!guardAdminAction("desglosar consumos")) return;
     const tx = appState.transactions.find(t => t.id === txId);
     if (!tx) return;
     splittingTxId = txId;
@@ -1589,6 +1644,7 @@
   }
 
   function saveSplitTx() {
+    if (!guardAdminAction("desglosar consumos")) return;
     const orig = appState.transactions.find(t => t.id === splittingTxId);
     if (!orig) return;
     const descs = Array.from(document.querySelectorAll(".sp-desc"));
@@ -1619,6 +1675,7 @@
   }
 
   function deleteTx(id) {
+    if (!guardAdminAction("eliminar consumos")) return;
     if (!confirm("¿Eliminar este consumo individual?")) return;
     appState.transactions = appState.transactions.filter(t => t.id !== id);
     saveState();
@@ -1659,6 +1716,7 @@
 
   function handleManualSubmit(e) {
     e.preventDefault();
+    if (!guardAdminAction("registrar gastos")) return;
     const merchantVal = document.getElementById("regMerchant").value.trim();
     const isDesg = /desgravamen/i.test(merchantVal) || document.getElementById("regOwner").value === "Desgravamen";
     const tx = {
@@ -2028,6 +2086,7 @@
   }
 
   function commitVoiceDraft() {
+    if (!guardAdminAction("registrar gastos por voz")) return;
     const d = pendingVoiceDraft;
     appState.transactions.push({
       id: "v-" + Date.now(),
@@ -2151,6 +2210,7 @@
   }
 
   function openClosePeriodModal() {
+    if (!guardAdminAction("cerrar períodos")) return;
     const cycleKey = document.getElementById("cycleFilter").value === "ALL" ? getActiveCycleKey() : document.getElementById("cycleFilter").value;
     const txs = appState.transactions.filter(t => t.cycle === cycleKey);
     const sortedDates = txs.map(t => t.date).filter(Boolean).sort();
@@ -2253,6 +2313,7 @@
   }
 
   function confirmClosePeriod(cycleKey) {
+    if (!guardAdminAction("cerrar períodos")) return;
     const checks = Array.from(document.querySelectorAll(".pay-check"));
     const unpaid = checks.filter(c => !c.checked);
     if (unpaid.length > 0) {
@@ -2334,6 +2395,7 @@
   }
 
     function reconcileClosedPeriodWithRealPayments() {
+    if (!guardAdminAction("modificar liquidaciones")) return;
     const cycleKey = document.getElementById("pdfCycleSelect").value;
     const meta = appState.cyclesMeta[cycleKey];
     if (!meta) return;
@@ -2722,6 +2784,7 @@
 
   function handlePayCardSubmit(e) {
     e.preventDefault();
+    if (!guardAdminAction("registrar pagos de tarjetas")) return;
     ensureCardPaymentsArray();
 
     const cardName = document.getElementById("payCardTarget").value;
@@ -2783,6 +2846,7 @@
   }
 
   function deleteCardPayment(paymentId) {
+    if (!guardAdminAction("eliminar pagos de tarjetas")) return;
     if (!confirm("¿Eliminar este pago de tarjeta? Si fue descontado de una cuenta bancaria, también se revertirá el egreso.")) return;
     ensureCardPaymentsArray();
     const pay = appState.cardPayments.find(p => p.id === paymentId);
@@ -2851,6 +2915,7 @@
   }
 
   function editBankAccountInfo(accKey) {
+    if (!guardAdminAction("editar cuentas bancarias")) return;
     const acc = appState.bankAccounts[accKey];
     if (!acc) return;
     const newName = prompt("Nombre de la cuenta:", acc.name);
@@ -2871,6 +2936,7 @@
   }
 
   function editBankTx(accKey, movId) {
+    if (!guardAdminAction("editar movimientos bancarios")) return;
     ensureBankMovIds(accKey);
     const acc = appState.bankAccounts[accKey];
     const mov = acc.movs.find(m => m.id === movId);
@@ -2907,6 +2973,7 @@
   }
 
   function deleteBankTx(accKey, movId) {
+    if (!guardAdminAction("eliminar movimientos bancarios")) return;
     if (!confirm("¿Eliminar este movimiento de la cuenta?")) return;
     ensureBankMovIds(accKey);
     const acc = appState.bankAccounts[accKey];
@@ -2925,6 +2992,7 @@
 
   function handleBankTxSubmit(e) {
     e.preventDefault();
+    if (!guardAdminAction("registrar movimientos bancarios")) return;
     const key = document.getElementById("bankAccSelect").value;
     const type = document.getElementById("bankTxType").value;
     const date = document.getElementById("bankTxDate").value;
@@ -3005,6 +3073,7 @@
 
   function handleAddCardSubmit(e) {
     e.preventDefault();
+    if (!guardAdminAction("agregar tarjetas")) return;
     const name = document.getElementById("newCardName").value.trim();
     const type = document.getElementById("newCardType").value;
     const closeDay = type === "credit" ? (parseInt(document.getElementById("newCardCloseDay").value, 10) || 15) : null;
@@ -3041,6 +3110,7 @@
   }
 
   function deleteCustomCard(id) {
+    if (!guardAdminAction("eliminar tarjetas")) return;
     if (!confirm("¿Eliminar esta tarjeta personalizada?")) return;
     appState.paymentMethods = getAllMethods().filter(m => m.id !== id);
     saveState();
@@ -3149,6 +3219,7 @@
   }
 
   function restoreJsonBackup(e) {
+    if (!guardAdminAction("restaurar respaldos")) return;
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -3178,17 +3249,151 @@
     reader.readAsText(file);
   }
 
-  function openPinModal() { document.getElementById("pinModal").classList.add("open"); }
+  // === CONTROL DE ROL: ADMINISTRADOR vs INVITADA (SOLO LECTURA) ===
+  let isGuestMode = false;
+
+  function isGuestLinkRequested() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const modo = (params.get("modo") || params.get("role") || params.get("guest") || "").toLowerCase();
+      return modo === "invitado" || modo === "invitada" || modo === "guest" || modo === "1" || modo === "true" || window.location.hash.toLowerCase().includes("invitad");
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function applyRoleMode(guest) {
+    isGuestMode = !!guest;
+    document.body.classList.toggle("guest-mode", isGuestMode);
+    if (isGuestMode && document.getElementById("tab-registrar")?.classList.contains("active")) {
+      switchTab("bitacora", document.querySelector(".nav-btn"));
+    }
+  }
+
+  function guardAdminAction(actionLabel = "realizar cambios") {
+    if (isGuestMode) {
+      alert("👀 Modo Invitada (Solo Lectura): no tienes permiso para " + actionLabel + ".");
+      return false;
+    }
+    return true;
+  }
+
+  function openPinModal() {
+    if (!guardAdminAction("configurar seguridad")) return;
+    const gStatus = document.getElementById("guestSetupStatus");
+    if (gStatus) {
+      gStatus.textContent = appState.guestPinHash
+        ? "🔐 PIN de Invitada activo (se pedirá al abrir el enlace de invitada)."
+        : "🔓 Sin PIN de Invitada: al abrir el enlace entrará directo en modo lectura.";
+    }
+    document.getElementById("pinModal").classList.add("open");
+  }
+
   function savePin() {
-    const p = document.getElementById("pinInput").value;
-    if (p.length !== 4) { alert("Ingresa 4 dígitos."); return; }
+    if (!guardAdminAction("cambiar el PIN")) return;
+    const p = document.getElementById("pinInput").value.trim();
+    if (!/^\d{4}$/.test(p)) { alert("Ingresa 4 dígitos numéricos."); return; }
     appState.pinHash = btoa(p);
     saveState();
+    document.getElementById("pinInput").value = "";
+    alert("🔒 PIN de Administrador guardado.");
+  }
+
+  function saveGuestPin() {
+    if (!guardAdminAction("configurar PIN de invitada")) return;
+    const p = document.getElementById("guestPinInput").value.trim();
+    if (!/^\d{4}$/.test(p)) { alert("Ingresa 4 dígitos numéricos para el PIN de Invitada."); return; }
+    if (appState.pinHash && btoa(p) === appState.pinHash) {
+      alert("⚠️ El PIN de Invitada debe ser diferente al PIN de Administrador.");
+      return;
+    }
+    appState.guestPinHash = btoa(p);
+    saveState();
+    document.getElementById("guestPinInput").value = "";
+    const gStatus = document.getElementById("guestSetupStatus");
+    if (gStatus) gStatus.textContent = "🔐 PIN de Invitada guardado y sincronizado.";
+    alert("✅ PIN de Invitada guardado correctamente.");
+  }
+
+  function clearGuestPin() {
+    if (!guardAdminAction("quitar PIN de invitada")) return;
+    appState.guestPinHash = null;
+    saveState();
+    const gStatus = document.getElementById("guestSetupStatus");
+    if (gStatus) gStatus.textContent = "🔓 PIN de Invitada eliminado (acceso directo en solo lectura).";
+    alert("PIN de Invitada eliminado.");
+  }
+
+  function getGuestShareUrl() {
+    const cleanUrl = window.location.href.split("?")[0].split("#")[0];
+    return cleanUrl + "?modo=invitada";
+  }
+
+  function copyGuestLink() {
+    const link = getGuestShareUrl();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(() => {
+        alert("🔗 Enlace de Invitada copiado:\n" + link + "\n\nCompártelo con tu esposa. Solo podrá ver, filtrar y descargar reportes, sin editar ni borrar.");
+      }).catch(() => {
+        prompt("Copia este enlace de Invitada para tu esposa:", link);
+      });
+    } else {
+      prompt("Copia este enlace de Invitada para tu esposa:", link);
+    }
+  }
+
+  function activateGuestModeFromModal() {
     closeModal("pinModal");
-    alert("🔒 PIN de seguridad guardado localmente.");
+    applyRoleMode(true);
+    alert("👀 Vista Invitada activada. Para volver a modo Administrador toca la etiqueta 'Solo Lectura · Admin 🔒' arriba a la derecha.");
+  }
+
+  function enterGuestModeDirect() {
+    const fb = document.getElementById("lockFeedback");
+    if (appState.guestPinHash) {
+      const val = document.getElementById("unlockPinInput").value.trim();
+      if (btoa(val) !== appState.guestPinHash) {
+        fb.textContent = "🔐 Ingresa el PIN de Invitada de 4 dígitos arriba y vuelve a presionar.";
+        document.getElementById("unlockPinInput").focus();
+        return;
+      }
+    }
+    applyRoleMode(true);
+    document.getElementById("appLockOverlay").classList.remove("active");
+    document.getElementById("unlockPinInput").value = "";
+    fb.textContent = "";
+  }
+
+  function requestAdminUnlock() {
+    if (!appState.bioEnabled && !appState.pinHash) {
+      if (confirm("¿Salir de Modo Invitada y volver a Modo Administrador?")) {
+        applyRoleMode(false);
+      }
+      return;
+    }
+    const overlay = document.getElementById("appLockOverlay");
+    const guestBtn = document.getElementById("btnDirectGuestUnlock");
+    if (guestBtn) guestBtn.style.display = "block";
+    overlay.classList.add("active");
+    if (appState.bioEnabled) {
+      setTimeout(() => { unlockWithBiometrics(true); }, 300);
+    }
   }
 
   function checkInitialLock() {
+    const guestRequested = isGuestLinkRequested();
+    if (guestRequested) {
+      applyRoleMode(true);
+      if (appState.guestPinHash) {
+        document.getElementById("appLockOverlay").classList.add("active");
+        const fb = document.getElementById("lockFeedback");
+        if (fb) fb.textContent = "👀 Modo Invitada: ingresa el PIN de Invitada para continuar.";
+      } else {
+        document.getElementById("appLockOverlay").classList.remove("active");
+      }
+      return;
+    }
+
     if (appState.bioEnabled || appState.pinHash) {
       document.getElementById("appLockOverlay").classList.add("active");
       if (appState.bioEnabled) {
@@ -3256,6 +3461,7 @@
         }
       });
       if (assertion) {
+        applyRoleMode(false);
         document.getElementById("appLockOverlay").classList.remove("active");
         fb.textContent = "";
       }
@@ -3268,6 +3474,12 @@
     const val = document.getElementById("unlockPinInput").value.trim();
     const fb = document.getElementById("lockFeedback");
     if (appState.pinHash && btoa(val) === appState.pinHash) {
+      applyRoleMode(false);
+      document.getElementById("appLockOverlay").classList.remove("active");
+      document.getElementById("unlockPinInput").value = "";
+      fb.textContent = "";
+    } else if (appState.guestPinHash && btoa(val) === appState.guestPinHash) {
+      applyRoleMode(true);
       document.getElementById("appLockOverlay").classList.remove("active");
       document.getElementById("unlockPinInput").value = "";
       fb.textContent = "";
@@ -3694,7 +3906,7 @@
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
         <button class="btn btn-primary btn-sm" onclick="saveGoogleSheetsConfig()">💾 Guardar y Sincronizar</button>
         <button class="btn btn-outline btn-sm" onclick="pullFromGoogleSheets(true)">⬇️ Descargar desde Sheets</button>
-        <button class="btn btn-outline btn-sm" onclick="pushToGoogleSheets(true)">⬆️ Subir estado actual a Sheets</button>
+        <button id="btnPushSheetsModal" class="btn btn-outline btn-sm" onclick="pushToGoogleSheets(true)">⬆️ Subir estado actual a Sheets</button>
       </div>
       <div id="gsheetSyncStatusDetail" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12px;color:var(--text);">
         Estado: Sin configurar
@@ -3740,6 +3952,7 @@
         paymentMethods: Array.isArray(remote.paymentMethods) && remote.paymentMethods.length ? remote.paymentMethods : (appState.paymentMethods || PAYMENT_METHODS.map(m => ({ ...m }))),
         cardPayments: Array.isArray(remote.cardPayments) ? remote.cardPayments : [],
         pinHash: appState.pinHash || remote.pinHash || null,
+        guestPinHash: appState.guestPinHash || remote.guestPinHash || null,
         bioEnabled: !!appState.bioEnabled,
         bioCredId: appState.bioCredId || null,
         updatedAt: remote.updatedAt || new Date().toISOString()
@@ -3776,7 +3989,7 @@
       if (typeof originalSaveState === "function") {
         originalSaveState();
       }
-      if (!isApplyingRemote && getSheetUrl()) {
+      if (!isApplyingRemote && !isGuestMode && getSheetUrl()) {
         pushToGoogleSheets(false);
       } else if (!getSheetUrl()) {
         setSyncBadge("☁️ Sheets: Config", false);
@@ -3811,6 +4024,10 @@
     };
 
     window.pushToGoogleSheets = async function(showAlert = false) {
+      if (typeof isGuestMode !== "undefined" && isGuestMode) {
+        if (showAlert) alert("👀 Modo Invitada (Solo Lectura): no se permite subir cambios a Google Sheets.");
+        return;
+      }
       const url = getSheetUrl();
       if (!url) {
         if (showAlert) alert("Primero configura la URL de tu Web App de Google Apps Script.");
@@ -3826,6 +4043,8 @@
           bankAccounts: appState.bankAccounts || {},
           paymentMethods: appState.paymentMethods || [],
           cardPayments: appState.cardPayments || [],
+          pinHash: appState.pinHash || null,
+          guestPinHash: appState.guestPinHash || null,
           updatedAt: appState.updatedAt || new Date().toISOString()
         }
       };
