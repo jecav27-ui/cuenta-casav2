@@ -220,16 +220,16 @@
       position: fixed; bottom: 0; left: 0; right: 0;
       background: #ffffff; border-top: 1px solid var(--border);
       display: flex; justify-content: space-around; align-items: center;
-      padding: 6px 4px 10px; z-index: 45;
+      padding: 6px 2px 10px; z-index: 45;
       box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
     }
     .nav-btn {
       background: none; border: none; color: var(--muted);
-      font-size: 11px; font-weight: 600;
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      padding: 4px 8px; cursor: pointer;
+      font-size: 10px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 4px 3px; cursor: pointer; flex: 1; min-width: 0;
     }
-    .nav-btn span.ico { font-size: 19px; }
+    .nav-btn span.ico { font-size: 17px; }
     .nav-btn.active { color: var(--primary); font-weight: 800; }
 
     /* Floating Voice Toast */
@@ -286,7 +286,7 @@
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
     .close-x { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; font-weight: 700; cursor: pointer; }
 
-    /* PDF Report Sheet Preview - Optimizado: letra más legible y filas compactas en 1 línea */
+    /* PDF Report Sheet Preview */
     .pdf-paper {
       background: #fff;
       border: 1px solid #cbd5e1;
@@ -627,54 +627,15 @@
       </div>
     </section>
 
-    <!-- ==================== PESTAÑA 4: ANÁLISIS + CONSULTOR IA ==================== -->
-    <section id="tab-analisis" class="tab-pane">
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">🤖 Consultor Financiero IA</span>
-          <span class="badge blue">En vivo</span>
-        </div>
-        <div class="ai-chips">
-          <button class="ai-chip" onclick="askFinanceAI('¿Cuánto debo transferir a mis tarjetas este mes?')">💳 ¿Cuánto transfiero a tarjetas?</button>
-          <button class="ai-chip" onclick="askFinanceAI('¿Cómo van mis gastos por categoría?')">📊 Resumen por categoría</button>
-          <button class="ai-chip" onclick="askFinanceAI('¿Qué tarjeta me conviene usar hoy para desgravamen S/ 0?')">🛡️ Mejor tarjeta hoy</button>
-          <button class="ai-chip" onclick="askFinanceAI('¿Cómo están mis cuentas bancarias y ahorros?')">🏦 Saldos y ahorros</button>
-        </div>
-        <div id="aiChatHistory" class="ai-chat-box">
-          <div class="ai-msg bot">
-            👋 Hola, soy tu <strong>Consultor IA de Cuenta Casa</strong>. Analizo tus consumos reales, cierres de tarjetas y cuentas en tiempo real. ¿Qué deseas revisar hoy?
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <input type="text" id="aiChatInput" placeholder="Pregunta sobre tus gastos, tarjetas o ahorros..." onkeydown="if(event.key==='Enter') askFinanceAI()" />
-          <button class="btn btn-primary btn-sm" onclick="askFinanceAI()">Enviar</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">📊 Distribución de Gastos por Categoría</span>
-          <span class="badge" id="chartCycleLabel">Nov 2026</span>
-        </div>
-        <div id="pieChartContainer" style="display:flex;flex-direction:column;align-items:center;gap:12px;"></div>
-      </div>
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">📈 Diagnóstico de Fin de Período</span>
-        </div>
-        <div id="analysisSummaryBox" style="font-size:13px;line-height:1.6;"></div>
-      </div>
-    </section>
-
-    <!-- ==================== PESTAÑA 5: CUENTAS BANCARIAS Y AHORROS ==================== -->
-    <section id="tab-cuentas" class="tab-pane">
+    <!-- ==================== PESTAÑA 4: PAGOS DE TARJETAS Y YAPE ==================== -->
+    <section id="tab-pagos" class="tab-pane">
       <div class="card" style="border-left:4px solid var(--accent);">
         <div class="card-header">
-          <span class="card-title">💳 Pagar Tarjetas de Crédito y Yape</span>
+          <span class="card-title">💸 Pagar Tarjetas de Crédito y Yape</span>
           <span class="badge" id="payCardsPendingTotalBadge">Pendiente: S/ 0.00</span>
         </div>
         <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
-          Selecciona la tarjeta o <strong>Yape</strong> a pagar/reponer y el origen del dinero (una de tus cuentas o <strong>Apoyo de esposa</strong>). Si eliges una cuenta bancaria, se descontará y registrará el egreso automáticamente.
+          Selecciona el <strong>Período / Ciclo</strong> para ver únicamente las deudas y pagos de ese mes. Si eliges una cuenta bancaria como origen, se descontará y registrará el egreso automáticamente en <strong>Cuentas</strong>.
         </p>
 
         <div id="creditCardsBalanceSummary" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;"></div>
@@ -703,7 +664,7 @@
           </div>
           <div>
             <label>Período / Ciclo</label>
-            <select id="payCardCycle" onchange="renderPayCardSection()">
+            <select id="payCardCycle" onchange="syncPayHistoryFilterWithCycle(); renderPayCardSection()">
               <option value="nov-2026">Noviembre 2026 (Actual)</option>
               <option value="dic-2026">Diciembre 2026</option>
               <option value="oct-nov-2026">Oct – Nov 2026</option>
@@ -717,13 +678,26 @@
             <button type="submit" class="btn btn-primary">✅ Registrar Pago de Tarjeta / Yape</button>
           </div>
         </form></div>
-
-        <div id="cardPaymentsHistoryBox" style="margin-top:12px;"></div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <span class="card-title">🏦 Mis Cuentas Reales y Ahorros</span>
+          <span class="card-title" id="cardPaymentsHistoryTitle">🧾 Pagos Registrados del Período</span>
+          <span class="badge blue" id="cardPaymentsPeriodTotalBadge">S/ 0.00</span>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>Ver pagos del período (desplegable)</label>
+          <select id="payHistoryCycleFilter" onchange="renderPayCardSection()"></select>
+        </div>
+        <div id="cardPaymentsHistoryBox"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 5: CUENTAS BANCARIAS Y AHORROS ==================== -->
+    <section id="tab-cuentas" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🏦 Mis Cuentas Reales y Movimientos</span>
           <span class="badge blue">Extracto Actualizado</span>
         </div>
         <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">
@@ -832,7 +806,46 @@
       </div>
     </section>
 
-    <!-- ==================== PESTAÑA 6: ALERTAS MEMBRESÍA ==================== -->
+    <!-- ==================== PESTAÑA 6: ANÁLISIS + CONSULTOR IA ==================== -->
+    <section id="tab-analisis" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🤖 Consultor Financiero IA</span>
+          <span class="badge blue">En vivo</span>
+        </div>
+        <div class="ai-chips">
+          <button class="ai-chip" onclick="askFinanceAI('¿Cuánto debo transferir a mis tarjetas este mes?')">💳 ¿Cuánto transfiero a tarjetas?</button>
+          <button class="ai-chip" onclick="askFinanceAI('¿Cómo van mis gastos por categoría?')">📊 Resumen por categoría</button>
+          <button class="ai-chip" onclick="askFinanceAI('¿Qué tarjeta me conviene usar hoy para desgravamen S/ 0?')">🛡️ Mejor tarjeta hoy</button>
+          <button class="ai-chip" onclick="askFinanceAI('¿Cómo están mis cuentas bancarias y ahorros?')">🏦 Saldos y ahorros</button>
+        </div>
+        <div id="aiChatHistory" class="ai-chat-box">
+          <div class="ai-msg bot">
+            👋 Hola, soy tu <strong>Consultor IA de Cuenta Casa</strong>. Analizo tus consumos reales, cierres de tarjetas y cuentas en tiempo real. ¿Qué deseas revisar hoy?
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="aiChatInput" placeholder="Pregunta sobre tus gastos, tarjetas o ahorros..." onkeydown="if(event.key==='Enter') askFinanceAI()" />
+          <button class="btn btn-primary btn-sm" onclick="askFinanceAI()">Enviar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📊 Distribución de Gastos por Categoría</span>
+          <span class="badge" id="chartCycleLabel">Nov 2026</span>
+        </div>
+        <div id="pieChartContainer" style="display:flex;flex-direction:column;align-items:center;gap:12px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📈 Diagnóstico de Fin de Período</span>
+        </div>
+        <div id="analysisSummaryBox" style="font-size:13px;line-height:1.6;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 7: ALERTAS MEMBRESÍA ==================== -->
     <section id="tab-alertas" class="tab-pane">
       <div class="card">
         <div class="card-header">
@@ -851,8 +864,9 @@
     <button class="nav-btn active" onclick="switchTab('bitacora', this)"><span class="ico">📒</span>Bitácora</button>
     <button class="nav-btn" onclick="switchTab('motor', this)"><span class="ico">💳</span>Tarjetas</button>
     <button id="navRegistrarBtn" class="nav-btn" onclick="switchTab('registrar', this)"><span class="ico">➕</span>Registrar</button>
-    <button class="nav-btn" onclick="switchTab('analisis', this)"><span class="ico">📊</span>Análisis</button>
+    <button class="nav-btn" onclick="switchTab('pagos', this)"><span class="ico">💸</span>Pagos</button>
     <button class="nav-btn" onclick="switchTab('cuentas', this)"><span class="ico">🏦</span>Cuentas</button>
+    <button class="nav-btn" onclick="switchTab('analisis', this)"><span class="ico">📊</span>Análisis</button>
     <button class="nav-btn" onclick="switchTab('alertas', this)"><span class="ico">🔔</span>Alertas</button>
   </nav>
 
@@ -947,7 +961,7 @@
       <div style="border-top:1px solid var(--border);padding-top:12px;background:#fffbeb;padding:12px;border-radius:12px;border:1px solid #fde68a;">
         <strong style="font-size:13px;color:#92400e;display:block;margin-bottom:4px;">👀 Acceso Invitada / Solo Lectura (Para tu esposa)</strong>
         <p style="font-size:11.5px;color:#78350f;margin-bottom:8px;">
-          Permite ver bitácora, tarjetas, análisis, cuentas y reportes PDF sin poder agregar, editar ni eliminar nada.
+          Permite ver bitácora, tarjetas, pagos, cuentas, análisis y reportes PDF sin poder agregar, editar ni eliminar nada.
         </p>
         <label style="color:#78350f;">PIN opcional de Invitada (4 dígitos — dejar vacío para acceso libre de lectura)</label>
         <div style="display:flex;gap:8px;margin-bottom:8px;">
@@ -1296,28 +1310,23 @@
         if (!Array.isArray(parsed.cardPayments)) {
           parsed.cardPayments = [];
         }
-        // Auto-reparación si nov-2026 tiene el cierre erróneo con "Sueldo Banco de la Nación" o le faltan los pagos UNSA BCP
         const novMeta = parsed.cyclesMeta && parsed.cyclesMeta["nov-2026"];
         const novPays = parsed.cardPayments.filter(p => p.cycle === "nov-2026");
         const hasWrongBnLiq = novMeta && Array.isArray(novMeta.liquidations) && novMeta.liquidations.some(l => /banco de la naci[oó]n/i.test(l.concept || ""));
         const novTxs = parsed.transactions.filter(t => t.cycle === "nov-2026");
 
         if (hasWrongBnLiq || (novPays.length === 0 && novTxs.length <= 30)) {
-          // Asegurar los 30 consumos completos de Noviembre 2026 (S/ 1,479.60)
           const nonNovTxs = parsed.transactions.filter(t => t.cycle !== "nov-2026");
           const fullNovTxs = normalizeTransactionsList(INITIAL_TRANSACTIONS.filter(t => t.cycle === "nov-2026"));
           parsed.transactions = [...fullNovTxs, ...nonNovTxs];
 
-          // Restaurar los 7 pagos realizados con Banco BCP (Cuenta Sueldo UNSA) el 05/12/2026
           const nonNovPays = parsed.cardPayments.filter(p => p.cycle !== "nov-2026");
           parsed.cardPayments = [...INITIAL_CARD_PAYMENTS.map(p => ({ ...p })), ...nonNovPays];
 
-          // Actualizar extracto BCP con los 7 egresos y saldo S/ 523.02
           if (parsed.bankAccounts && parsed.bankAccounts.bcp) {
             parsed.bankAccounts.bcp = JSON.parse(JSON.stringify(INITIAL_BANK_ACCOUNTS.bcp));
           }
 
-          // Si nov-2026 estaba cerrado, corregir su liquidación a Banco BCP (UNSA)
           if (novMeta && novMeta.closed) {
             novMeta.periodText = "Del 16/11/2026 al 05/12/2026 (20 días)";
             novMeta.liquidations = [
@@ -1406,6 +1415,7 @@
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
     if (btnEl) btnEl.classList.add("active");
     if (tabId === "analisis") renderAnalysis();
+    if (tabId === "pagos") renderPayCardSection();
   }
 
   function togglePrivacy() {
@@ -1739,9 +1749,6 @@
     renderAll();
   }
 
-  // =========================================================================
-  // EVALUACIÓN MEJORADA DE CAPTURAS DE GASTOS / BOLETAS / VOUCHERS
-  // =========================================================================
   function buildProcessedCanvas(img, maxW, mode) {
     const scale = img.width > maxW ? (maxW / img.width) : 1;
     const w = Math.max(1, Math.round(img.width * scale));
@@ -1811,7 +1818,7 @@
     }
 
     if (!amount || isNaN(amount)) {
-      const decAny = fullClean.match(/(\d{1,3}(?:,\d{3})*\.\d{2}|\d+[.,]\d{2})/);
+      const decAny = fullClean.match(/ (\d{1,3}(?:,\d{3})*\.\d{2}|\d+[.,]\d{2}) /);
       if (decAny) {
         const v = parseMoneyToken(decAny[1]);
         if (!isNaN(v) && v > 0) amount = v;
@@ -1833,7 +1840,7 @@
         { re: /sedapar/i, label: "SEDAPAR" },
         { re: /seal/i, label: "SEAL" },
         { re: /makro/i, label: "Makro" },
-        { re: /tiendas\s*mass|mass/i, label: "Mass" },
+        { re: /tiendas\s*mass| mass /i, label: "Mass" },
         { re: /tottus/i, label: "Tottus" },
         { re: /plaza\s*vea/i, label: "Plaza Vea" },
         { re: /metro/i, label: "Metro" },
@@ -1849,7 +1856,7 @@
     }
 
     if (!merchant) {
-      const ignoredLine = /^(ruc|boleta|factura|venta|electronica|electrónica|cajero|fecha|hora|igv|op\.|subtotal|total|vuelto|serie|ticket|sunat|pagar\s*servicio|operaci[oó]n\s*exitosa|importe\s*pagado|informaci[oó]n\s*del\s*pago|referencia|nombre\s*del\s*titular|documento|fecha\s*de\s*vencimiento|forma\s*de\s*pago|comisi[oó]n|tipo\s*de\s*operaci[oó]n|n[uú]mero\s*de\s*operaci[oó]n|cal\.|av\.|jr\.)/i;
+      const ignoredLine = /^(ruc|boleta|factura|venta|electronica|electrónica|cajero|fecha|hora|igv|op\.|subtotal|total|vuelto|serie|ticket|sunat|pagar\s*servicio|operaci[oó]n\s*exitosa|importe\s*pagado|informaci[oó]n\s*del\s*pago|referencia|nombre\s*del\s*titular|titular|documento|fecha\s*de\s*vencimiento|forma\s*de\s*pago|comisi[oó]n|tipo\s*de\s*operaci[oó]n|n[uú]mero\s*de\s*operaci[oó]n|cal\.|av\.|jr\.)/i;
       const candidateLine = lines.find(l =>
         l.length >= 3 &&
         !/^s\/?\.?\s*\d/i.test(l) &&
@@ -1860,8 +1867,8 @@
     }
 
     let isoDate = "";
-    const slashDate4 = fullClean.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})/);
-    const slashDate2 = fullClean.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})/);
+    const slashDate4 = fullClean.match(/ (\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2}) /);
+    const slashDate2 = fullClean.match(/ (\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2}) /);
     if (slashDate4) {
       isoDate = `${slashDate4[3]}-${slashDate4[2].padStart(2, "0")}-${slashDate4[1].padStart(2, "0")}`;
     } else if (slashDate2) {
@@ -1881,7 +1888,7 @@
         nov: "11", noviembre: "11",
         dic: "12", diciembre: "12"
       };
-      const textDate = lower.match(/(\d{1,2})\s+(?:de\s+)?(ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-z]*(?:\s+(?:del?\s+)?(20\d{2}))?/i);
+      const textDate = lower.match(/ (\d{1,2})\s+(?:de\s+)?(ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-z]*(?:\s+(?:del?\s+)?(20\d{2}))? /i);
       if (textDate && monthsEs[textDate[2].toLowerCase()]) {
         const yr = textDate[3] || "2026";
         isoDate = `${yr}-${monthsEs[textDate[2].toLowerCase()]}-${textDate[1].padStart(2, "0")}`;
@@ -1893,7 +1900,7 @@
     else if (/cencosud|0783/.test(lower)) method = "Cencosud Scotiabank";
     else if (/cmr|falabella|2450/.test(lower)) method = "CMR Visa Signature";
     else if (/amex|american\s*express|2198/.test(lower)) method = "Interbank Amex Black";
-    else if (/6491|io/.test(lower)) method = "BCP iO";
+    else if (/6491| io /.test(lower)) method = "BCP iO";
     else if (/2153|mastercard/.test(lower)) method = "BBVA Mastercard Black";
     else if (/0416|visa\s*signature|bbva/.test(lower)) method = "BBVA Visa Signature";
     else if (/yape|yapeaste|plin/.test(lower)) method = "Yape";
@@ -2122,7 +2129,7 @@
 
   function computeNextCycleInfo(currentKey, endDateStr) {
     let baseYear = 2026;
-    let baseMonthIdx = 10; // nov = 10
+    let baseMonthIdx = 10;
     const mKeyMatch = String(currentKey || "").match(/([a-z]{3})-(20\d{2})/i);
     if (mKeyMatch) {
       const idx = MONTH_KEYS_ES.indexOf(mKeyMatch[1].toLowerCase());
@@ -2188,16 +2195,17 @@
       }
     }
 
-    ["regCycle", "payCardCycle", "pdfCycleSelect"].forEach(selId => {
+    ["regCycle", "payCardCycle", "pdfCycleSelect", "payHistoryCycleFilter"].forEach(selId => {
       const sel = document.getElementById(selId);
       if (!sel) return;
       const prev = preferredCycleKey || sel.value;
+      const extraAll = selId === "payHistoryCycleFilter" ? `<option value="ALL">Todos los períodos (Historial completo)</option>` : "";
       sel.innerHTML = keys.map(k => {
         const m = meta[k];
         const title = m.label.toLowerCase().replace(/(^|\s)\S/g, l => l.toUpperCase());
         return `<option value="${k}">${title}${!m.closed ? " (Actual)" : ""}</option>`;
-      }).join("");
-      if (prev && meta[prev]) {
+      }).join("") + extraAll;
+      if (prev && (meta[prev] || (selId === "payHistoryCycleFilter" && prev === "ALL"))) {
         sel.value = prev;
       } else {
         sel.value = activeKey;
@@ -2332,7 +2340,6 @@
     ensureCardPaymentsArray();
     const liqRows = Object.entries(byCard).map(([m, amt]) => ({ concept: m, amount: Number(amt.toFixed(2)), type: "cargo" }));
 
-    // Agrupar abonos reales por fuente de pago desde cardPayments (ej. Banco BCP UNSA)
     const abonosPorFuente = {};
     let totalPendienteSinRegistrar = 0;
 
@@ -2369,7 +2376,6 @@
       liquidations: liqRows
     };
 
-    // Crear y activar automáticamente el nuevo período solo si no existe ya uno abierto distinto
     const nextInfo = computeNextCycleInfo(cycleKey, end);
     const customTitle = (document.getElementById("nextCycleCustomTitle")?.value || "").trim() || nextInfo.nextTitle;
     const startFormatted = nextInfo.nextStartStr.split("-").reverse().join("/");
@@ -2394,7 +2400,7 @@
     alert(`🎉 Período cerrado como MES PAGADO con tus pagos reales (${Object.keys(abonosPorFuente).join(", ") || fallbackSource}). Ahora estás en: ${customTitle}.`);
   }
 
-    function reconcileClosedPeriodWithRealPayments() {
+  function reconcileClosedPeriodWithRealPayments() {
     if (!guardAdminAction("modificar liquidaciones")) return;
     const cycleKey = document.getElementById("pdfCycleSelect").value;
     const meta = appState.cyclesMeta[cycleKey];
@@ -2402,7 +2408,7 @@
     ensureCardPaymentsArray();
     const cyclePays = appState.cardPayments.filter(p => p.cycle === cycleKey);
     if (!cyclePays.length) {
-      alert("No hay pagos individuales registrados en 'Pagar Tarjetas' para este período.");
+      alert("No hay pagos individuales registrados en 'Pagos' para este período.");
       return;
     }
     const txs = appState.transactions.filter(t => t.cycle === cycleKey);
@@ -2708,6 +2714,14 @@
     });
   }
 
+  function syncPayHistoryFilterWithCycle() {
+    const payCycle = document.getElementById("payCardCycle");
+    const histFilter = document.getElementById("payHistoryCycleFilter");
+    if (payCycle && histFilter) {
+      histFilter.value = payCycle.value;
+    }
+  }
+
   function renderPayCardSection() {
     const targetSel = document.getElementById("payCardTarget");
     const summaryBox = document.getElementById("creditCardsBalanceSummary");
@@ -2722,7 +2736,7 @@
 
     const prevSelected = targetSel.value;
     targetSel.innerHTML = stats.map(c =>
-      `<option value="${c.name}">${c.name} (Pendiente: S/ ${c.pending.toFixed(2)})</option>`
+      `<option value="${c.name}">${c.name} (Debe: S/ ${c.pending.toFixed(2)})</option>`
     ).join("");
     if (prevSelected && stats.some(s => s.name === prevSelected)) {
       targetSel.value = prevSelected;
@@ -2730,43 +2744,68 @@
 
     const activeStats = stats.filter(c => c.spent > 0 || c.paid > 0);
     summaryBox.innerHTML = activeStats.length
-      ? activeStats.map(c => `
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:4px 0;border-bottom:1px dashed #e2e8f0;">
+      ? activeStats.map(c => {
+          const paidPart = c.paid > 0
+            ? ` · Pagado: <span class="txt-blue">S/ ${c.paid.toFixed(2)}</span>`
+            : "";
+          const debeText = c.pending > 0
+            ? `<strong style="color:var(--danger);">Debe: ${fmt(c.pending)}</strong>`
+            : `<strong style="color:var(--accent);">✅ Saldado (Debe S/ 0.00)</strong>`;
+          return `
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:5px 0;border-bottom:1px dashed #e2e8f0;gap:6px;">
             <span><span class="card-dot" style="background:${c.color}"></span> <strong>${c.name}</strong></span>
-            <span>
-              Consumo: S/ ${c.spent.toFixed(2)} · Pagado: <span class="txt-blue">S/ ${c.paid.toFixed(2)}</span> ·
-              <strong style="color:${c.pending > 0 ? 'var(--danger)' : 'var(--accent)'};">Debe: ${fmt(c.pending)}</strong>
+            <span style="text-align:right;">
+              Consumo: S/ ${c.spent.toFixed(2)}${paidPart} · ${debeText}
             </span>
           </div>
-        `).join("")
-      : `<div style="font-size:12px;color:var(--muted);">No hay consumos registrados en tarjetas para este ciclo.</div>`;
+        `;
+        }).join("")
+      : `<div style="font-size:12px;color:var(--muted);">No hay consumos registrados en tarjetas para este período.</div>`;
 
     updatePayCardSuggestedAmount();
 
     ensureCardPaymentsArray();
-    const recentPayments = [...appState.cardPayments].sort((a, b) => b.date.localeCompare(a.date));
+    const histFilterEl = document.getElementById("payHistoryCycleFilter");
+    const histCycle = histFilterEl ? histFilterEl.value : cycleVal;
+    const filteredPayments = [...appState.cardPayments]
+      .filter(p => histCycle === "ALL" || p.cycle === histCycle)
+      .sort((a, b) => b.date.localeCompare(a.date));
+
+    const periodPaidSum = filteredPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
+    const periodBadge = document.getElementById("cardPaymentsPeriodTotalBadge");
+    if (periodBadge) periodBadge.textContent = fmt(periodPaidSum);
+
+    const histTitle = document.getElementById("cardPaymentsHistoryTitle");
+    if (histTitle) {
+      const cycleName = histCycle === "ALL"
+        ? "Todos los Períodos"
+        : (appState.cyclesMeta?.[histCycle]?.label || histCycle);
+      histTitle.textContent = `🧾 Pagos Registrados · ${cycleName}`;
+    }
+
     if (historyBox) {
-      historyBox.innerHTML = recentPayments.length
-        ? `<div style="border-top:1px solid var(--border);padding-top:10px;">
-            <strong style="font-size:12.5px;color:var(--primary);display:block;margin-bottom:6px;">🧾 Pagos de Tarjetas Registrados (${recentPayments.length})</strong>
-            ${recentPayments.map(p => `
-              <div class="tx-item" style="padding:6px 0;">
+      historyBox.innerHTML = filteredPayments.length
+        ? filteredPayments.map(p => {
+            const pCycleLabel = appState.cyclesMeta?.[p.cycle]?.label || p.cycle || "";
+            return `
+              <div class="tx-item" style="padding:7px 0;">
                 <div class="tx-left">
-                  <div style="font-size:12.5px;font-weight:700;">Pago ${p.cardName}</div>
+                  <div style="font-size:13px;font-weight:700;">Pago ${p.cardName}</div>
                   <div class="tx-meta">
                     <span>📅 ${p.date}</span> ·
                     <span>Origen: <strong>${p.sourceLabel}</strong></span>
+                    ${histCycle === "ALL" && pCycleLabel ? ` · <span class="badge blue">${pCycleLabel}</span>` : ""}
                     ${p.note ? ` · <span>${p.note}</span>` : ""}
                   </div>
                 </div>
                 <div class="tx-right">
-                  <div class="txt-blue" style="font-size:13px;">${fmt(p.amount)}</div>
+                  <div class="txt-blue" style="font-size:13.5px;">${fmt(p.amount)}</div>
                   <button class="tx-del" onclick="deleteCardPayment('${p.id}')">Eliminar</button>
                 </div>
               </div>
-            `).join("")}
-          </div>`
-        : "";
+            `;
+          }).join("")
+        : `<div style="text-align:center;color:var(--muted);font-size:12.5px;padding:16px 8px;">No hay pagos de tarjetas registrados en este período.</div>`;
     }
   }
 
@@ -2834,6 +2873,8 @@
     });
 
     saveState();
+    const histFilterEl = document.getElementById("payHistoryCycleFilter");
+    if (histFilterEl) histFilterEl.value = cycle;
     renderPayCardSection();
     renderBankAccounts();
     renderAll();
@@ -3007,7 +3048,7 @@
     renderPayCardSection();
     renderBankAccounts();
     e.target.reset();
-    document.getElementById("bankTxDate").value = "2026-11-29";
+    document.getElementById("bankTxDate").value = new Date().toISOString().slice(0, 10);
     alert("✅ Movimiento registrado en " + acc.name);
   }
 
@@ -3065,7 +3106,7 @@
           <div class="tx-meta">${c.feeNote || ""}</div>
         </div>
         ${idx >= 9
-          ? `<button class="tx-del" onclick="deleteCustomCard('${c.id.replace(/'/g, "\'")}')">Quitar</button>`
+          ? `<button class="tx-del" onclick="deleteCustomCard('${c.id.replace(/'/g, "\\'")}')">Quitar</button>`
           : `<span class="badge">Base</span>`}
       </div>
     `).join("");
@@ -3101,6 +3142,7 @@
     renderManagedCards();
     renderMotor();
     renderMemberships();
+    renderPayCardSection();
     e.target.reset();
     document.getElementById("newCardColor").value = "#0f766e";
     toggleNewCardCreditFields();
@@ -3118,6 +3160,7 @@
     renderManagedCards();
     renderMotor();
     renderMemberships();
+    renderPayCardSection();
   }
 
   async function extractCardFromStatement(e) {
@@ -3153,7 +3196,7 @@
 
       let detectedName = "";
       if (/interbank|amex|american express/.test(lower)) detectedName = "Interbank ";
-      else if (/bcp|banco de cr[eé]dito|io/.test(lower)) detectedName = "BCP ";
+      else if (/bcp|banco de cr[eé]dito| io /.test(lower)) detectedName = "BCP ";
       else if (/bbva/.test(lower)) detectedName = "BBVA ";
       else if (/scotiabank|cencosud/.test(lower)) detectedName = "Scotiabank ";
       else if (/falabella|cmr/.test(lower)) detectedName = "CMR Falabella ";
@@ -3202,7 +3245,7 @@
     const rows = appState.transactions.map(t => [
       t.cycle, t.date, `"${t.method}"`, `"${t.merchant}"`, `"${t.category}"`, t.owner, Number(t.amount).toFixed(2)
     ].join(","));
-    const csv = "﻿" + [headers.join(","), ...rows].join("\n");
+    const csv = "\ufeff" + [headers.join(","), ...rows].join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -3539,587 +3582,416 @@
 
     if (lower.includes("transferir") || lower.includes("tarjeta") || lower.includes("pagar") || lower.includes("debo")) {
       answer = `💳 En el período seleccionado acumulas <strong>S/ ${creditSum.toFixed(2)}</strong> en tarjetas de crédito (de un gasto total de S/ ${total.toFixed(2)}):<br/><br/>${cardBreakdown || "No tienes saldos pendientes en tarjetas."}<br/><br/>✅ <strong>Recomendación:</strong> Transfiere esos <strong>S/ ${creditSum.toFixed(2)}</strong> con tu sueldo antes de cada cierre para mantener el desgravamen en <strong>S/ 0.00</strong>.`;
-    } else if (lower.includes("categor") || lower.includes("resumen") || lower.includes("como van") || lower.includes("cómo van") || lower.includes("gasto")) {
-      answer = `📊 Así van tus <strong>${list.length} movimientos</strong> por un total de <strong>S/ ${total.toFixed(2)}</strong>:<br/><br/>${catBreakdown || "Sin movimientos registrados."}`;
-    } else if (lower.includes("mejor") || lower.includes("conviene") || lower.includes("desgravamen") || lower.includes("hoy")) {
-      const today = new Date();
-      const day = today.getDate();
-      const cards = getAllMethods().filter(m => m.type === "credit").map(c => {
-        const d = c.closeDay >= day ? (c.closeDay - day) : (30 - day + c.closeDay);
-        return { ...c, days: d };
-      }).sort((a, b) => b.days - a.days);
-      const best = cards[0];
-      answer = `🛡️ Para compras hoy (día ${day}), tu mejor opción es <strong>${best.name}</strong> (cierra el día <strong>${best.closeDay}</strong>, te da <strong>${best.days} días</strong> de margen). Liquidándola antes de su cierre con tu sueldo del 20–25 pagas <strong>S/ 0.00</strong> de seguro de desgravamen.`;
-    } else if (lower.includes("cuenta") || lower.includes("ahorro") || lower.includes("saldo") || lower.includes("banco")) {
+    } else if (lower.includes("categor") || lower.includes("rubro") || lower.includes("en que") || lower.includes("en qué")) {
+      answer = `📊 Distribución de tus <strong>S/ ${total.toFixed(2)}</strong> en ${list.length} consumos:<br/><br/>${catBreakdown || "Sin consumos en este filtro."}`;
+    } else if (lower.includes("conviene") || lower.includes("hoy") || lower.includes("desgravamen") || lower.includes("mejor")) {
+      const todayDay = new Date().getDate();
+      const sorted = getAllMethods().filter(m => m.type === "credit").map(c => ({
+        ...c,
+        days: c.closeDay >= todayDay ? (c.closeDay - todayDay) : (30 - todayDay + c.closeDay)
+      })).sort((a, b) => b.days - a.days);
+      const top = sorted[0];
+      answer = `🛡️ Hoy (día <strong>${todayDay}</strong>) tu mejor opción es <strong>${top.name}</strong> porque cierra el <strong>día ${top.closeDay}</strong> (te da <strong>${top.days} días</strong> de plazo). Recuerda pagar antes del cierre con tu sueldo del 20–25 para que el desgravamen sea <strong>S/ 0.00</strong>.`;
+    } else if (lower.includes("cuenta") || lower.includes("ahorro") || lower.includes("banco") || lower.includes("saldo") || lower.includes("cusco")) {
       const bn = appState.bankAccounts.bn.balance;
       const bcp = appState.bankAccounts.bcp.balance;
       const cusco = appState.bankAccounts.cusco.balance;
-      answer = `🏦 <strong>Resumen de Liquidez y Ahorros:</strong><br/>• <strong>Banco de la Nación (Sueldo):</strong> S/ ${bn.toLocaleString("en-US", {minimumFractionDigits:2})}<br/>• <strong>Banco BCP (Sueldo UNSA/RxH):</strong> S/ ${bcp.toLocaleString("en-US", {minimumFractionDigits:2})}<br/>• <strong>Caja Cusco (Fondo Exclusivo Ahorros):</strong> S/ ${cusco.toLocaleString("en-US", {minimumFractionDigits:2})}<br/><br/>Tienes liquidez corriente de <strong>S/ ${(bn + bcp).toLocaleString("en-US", {minimumFractionDigits:2})}</strong> sin tocar tus ahorros de Caja Cusco.`;
+      answer = `🏦 <strong>Resumen de tus cuentas reales:</strong><br/>• <strong>Banco de la Nación (Sueldo):</strong> S/ ${bn.toLocaleString("en-US", {minimumFractionDigits:2})}<br/>• <strong>Banco BCP (Sueldo UNSA / RxH):</strong> S/ ${bcp.toLocaleString("en-US", {minimumFractionDigits:2})}<br/>• <strong>Caja Cusco (Exclusivo Ahorros):</strong> S/ ${cusco.toLocaleString("en-US", {minimumFractionDigits:2})}<br/><br/>💡 Liquidez operativa (BN + BCP): <strong>S/ ${(bn + bcp).toFixed(2)}</strong>, suficiente para cubrir tus <strong>S/ ${creditSum.toFixed(2)}</strong> de tarjetas sin tocar tus ahorros de Caja Cusco.`;
     } else {
-      answer = `📈 En este período llevas <strong>${list.length} consumos</strong> por <strong>S/ ${total.toFixed(2)}</strong> (<strong>S/ ${creditSum.toFixed(2)}</strong> en tarjetas de crédito y <strong>S/ ${(total - creditSum).toFixed(2)}</strong> pagado al contado con Yape/Efectivo). Puedes preguntarme por tus <em>transferencias a tarjetas</em>, <em>categorías</em>, <em>mejor tarjeta hoy</em> o <em>saldos bancarios</em>.`;
+      answer = `📌 En este período llevas <strong>S/ ${total.toFixed(2)}</strong> en <strong>${list.length}</strong> consumos (de los cuales <strong>S/ ${creditSum.toFixed(2)}</strong> corresponden a tarjetas de crédito). Puedes preguntarme por:<br/>• <em>"¿Cuánto transfiero a tarjetas?"</em><br/>• <em>"Resumen por categoría"</em><br/>• <em>"¿Qué tarjeta me conviene hoy?"</em><br/>• <em>"Saldos y ahorros"</em>`;
     }
 
-    setTimeout(() => {
-      box.innerHTML += `<div class="ai-msg bot">${answer}</div>`;
-      box.scrollTop = box.scrollHeight;
-    }, 180);
+    box.innerHTML += `<div class="ai-msg bot">${answer}</div>`;
+    box.scrollTop = box.scrollHeight;
   }
 
-  window.addEventListener("error", function(e) {
-    const banner = document.createElement("div");
-    banner.style.cssText = "position:fixed;bottom:70px;left:12px;right:12px;background:#fef2f2;color:#991b1b;border:1px solid #fca5a5;padding:10px 12px;border-radius:10px;font-size:12px;z-index:99999;box-shadow:0 4px 12px rgba(0,0,0,0.15);";
-    banner.innerHTML = "<strong>Aviso JS:</strong> " + (e.message || "Error de script") + " (Línea " + (e.lineno || "?") + ") <button onclick='this.parentElement.remove()' style='float:right;border:none;background:none;font-weight:bold;'>✕</button>";
-    document.body.appendChild(banner);
-  });
+  let activeRec = null;
+  let toastTimer = null;
 
-  window.addEventListener("DOMContentLoaded", () => {
-    const todayIso = new Date().toISOString().slice(0, 10);
-    ["regDate", "payCardDate", "bankTxDate", "simDateInput"].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.value = todayIso;
-    });
-    init();
-    checkInitialLock();
-  });
-</script>
+  function showVoiceToast(html, type = "", autoHideMs = 0) {
+    const toast = document.getElementById("voiceLiveToast");
+    if (!toast) return;
+    if (toastTimer) clearTimeout(toastTimer);
+    toast.className = "voice-live-toast show" + (type ? " " + type : "");
+    toast.innerHTML = html;
+    if (autoHideMs > 0) {
+      toastTimer = setTimeout(() => { toast.classList.remove("show"); }, autoHideMs);
+    }
+  }
 
-<script id="speech-mic-fix">
-  (function() {
-    let activeRec = null;
-    let toastTimer = null;
+  function hideVoiceToast() {
+    const toast = document.getElementById("voiceLiveToast");
+    if (toast) toast.classList.remove("show");
+  }
 
-    function isInstalledPwa() {
-      return (
-        window.matchMedia("(display-mode: standalone)").matches ||
-        window.matchMedia("(display-mode: minimal-ui)").matches ||
-        window.navigator.standalone === true
-      );
+  function openInExternalChrome() {
+    const url = window.location.href;
+    if (url.startsWith("http")) {
+      window.open(url, "_blank", "noopener");
+    } else {
+      alert("Para usar el micrófono directo en tu celular, sube este archivo index.html a Netlify (HTTPS) y ábrelo en Google Chrome.");
+    }
+  }
+
+  function triggerDirectMic() {
+    if (!guardAdminAction("dictar compras por voz")) return;
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const micBtn = document.getElementById("fabMicBtn");
+
+    if (activeRec) {
+      try { activeRec.stop(); } catch (e) {}
+      activeRec = null;
+      if (micBtn) micBtn.classList.remove("listening");
+      return;
     }
 
-    function isAndroid() {
-      return /Android/i.test(navigator.userAgent || "");
+    if (!SpeechRec) {
+      openVoiceModal();
+      document.getElementById("voiceAiFeedback").innerHTML = `
+        <div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
+          <p style="color:#92400e;">Tu navegador actual no soporta dictado directo. Escribe la compra arriba o toca <strong>🌐 Abrir en Chrome</strong>.</p>
+        </div>`;
+      return;
     }
 
-    function showToast(htmlContent, variant = "", autoHideMs = 0) {
-      const toast = document.getElementById("voiceLiveToast");
-      if (!toast) return;
-      if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
-      toast.className = "voice-live-toast show" + (variant ? " " + variant : "");
-      toast.innerHTML = htmlContent;
-      if (autoHideMs > 0) {
-        toastTimer = setTimeout(() => { toast.classList.remove("show"); }, autoHideMs);
+    const rec = new SpeechRec();
+    rec.lang = "es-PE";
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    activeRec = rec;
+    let finalTranscript = "";
+
+    if (micBtn) {
+      micBtn.classList.add("listening");
+      micBtn.innerHTML = "🛑 Escuchando...";
+    }
+
+    showVoiceToast(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <strong style="font-size:13px;color:#34d399;">🎙️ Habla ahora...</strong>
+        <button onclick="hideVoiceToast()" style="background:none;border:none;color:#94a3b8;font-size:14px;cursor:pointer;">✕</button>
+      </div>
+      <div id="liveTranscriptText" style="font-size:13.5px;color:#e2e8f0;">Ej: "Gasté 45 soles en Makro con Cencosud"</div>
+    `);
+
+    rec.onresult = (ev) => {
+      let interim = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        if (ev.results[i].isFinal) finalTranscript += ev.results[i][0].transcript;
+        else interim += ev.results[i][0].transcript;
       }
-    }
+      const txtEl = document.getElementById("liveTranscriptText");
+      if (txtEl) txtEl.textContent = "🗣️ \"" + (finalTranscript || interim) + "\"";
+    };
 
-    function hideToast() {
-      const toast = document.getElementById("voiceLiveToast");
-      if (toast) toast.classList.remove("show");
-    }
-
-    function setFabListening(isListening) {
-      const btn = document.getElementById("fabMicBtn");
-      if (!btn) return;
-      if (isListening) {
-        btn.classList.add("listening");
-        btn.innerHTML = "⏹️ Escuchando... (Toca para parar)";
-      } else {
-        btn.classList.remove("listening");
-        btn.innerHTML = "🎙️ Dictar Compra";
+    rec.onerror = (ev) => {
+      activeRec = null;
+      if (micBtn) {
+        micBtn.classList.remove("listening");
+        micBtn.innerHTML = "🎙️ Dictar Compra";
       }
-    }
-
-    function stopActiveMic() {
-      if (activeRec) {
-        try { activeRec.abort(); } catch (e) {}
-        activeRec = null;
-      }
-      setFabListening(false);
-    }
-
-    function handleDirectTranscript(rawText) {
-      const raw = (rawText || "").trim();
-      if (!raw) return;
-      const lower = raw.toLowerCase();
-
-      const amountMatch = lower.match(/(\d+(?:[.,]\d{1,2})?)/);
-      const amount = amountMatch ? parseFloat(amountMatch[1].replace(",", ".")) : null;
-
-      let detectedMethod = null;
-      if (lower.includes("amex") || lower.includes("interbank")) detectedMethod = "Interbank Amex Black";
-      else if (lower.includes("io") || lower.includes("bcp")) detectedMethod = "BCP iO";
-      else if (lower.includes("oh") || lower.includes("sip")) detectedMethod = "Financiera Oh! / SIP";
-      else if (lower.includes("cmr") || lower.includes("falabella") || lower.includes("saga")) detectedMethod = "CMR Visa Signature";
-      else if (lower.includes("mastercard")) detectedMethod = "BBVA Mastercard Black";
-      else if (lower.includes("bbva") || lower.includes("visa")) detectedMethod = "BBVA Visa Signature";
-      else if (lower.includes("cencosud") || lower.includes("metro")) detectedMethod = "Cencosud Scotiabank";
-      else if (lower.includes("yape")) detectedMethod = "Yape";
-      else if (lower.includes("efectivo") || lower.includes("cash")) detectedMethod = "Efectivo";
-      else if (typeof getAllMethods === "function") {
-        const customMatch = getAllMethods().find(m => lower.includes(m.name.toLowerCase()));
-        if (customMatch) detectedMethod = customMatch.name;
-      }
-
-      let merchant = null;
-      const enMatch = raw.match(/(?:en|de|para)\s+([a-zA-Z0-9áéíóúñÁÉÍÓÚÑ\s]+?)(?:\s+con|\s+por|\s+pagu[eé]|$)/i);
-      if (enMatch && enMatch[1].trim().length > 1) {
-        merchant = enMatch[1].trim();
-      } else if (amount) {
-        const cleaned = raw.replace(amountMatch[0], "").replace(/soles|gast[eé]|pagu[eé]|compr[eé]|con|en/gi, "").trim();
-        if (cleaned.length > 1) merchant = cleaned;
-      }
-
-      let category = "Hogar/Otros";
-      if (/makro|mass|tottus|plaza vea|metro|leche|yogurt/.test(lower)) category = "Supermercado";
-      else if (/pollo|pizza|torta|menu|almuerzo|rappi|pedidosya|kfc/.test(lower)) category = "Alimentación";
-      else if (/gas|gasolina|taxi|aparka|cochera/.test(lower)) category = "Transporte";
-      else if (/entel|claro|bitel|fibra|luz|agua/.test(lower)) category = "Servicios";
-
-      const owner = /desgravamen/.test(lower) ? "Desgravamen" : (/dina|vender|reembols/.test(lower) ? "Reembolsable" : "Propio");
-      if (owner === "Desgravamen") category = "Seguro de Desgravamen";
-
-      if (amount && merchant && detectedMethod) {
-        const todayStr = new Date().toISOString().slice(0, 10);
-        appState.transactions.push({
-          id: "v-" + Date.now(),
-          cycle: typeof getActiveCycleKey === "function" ? getActiveCycleKey() : "nov-2026",
-          date: todayStr,
-          method: detectedMethod,
-          merchant: merchant.charAt(0).toUpperCase() + merchant.slice(1),
-          category: category,
-          owner: owner,
-          amount: amount
-        });
-        if (typeof expandedCardGroups === "object") {
-          expandedCardGroups[detectedMethod] = true;
-        }
-        saveState();
-        renderAll();
-        showToast(
-          `<div style="display:flex;justify-content:space-between;align-items:start;gap:8px;">
-            <div>
-              <div style="font-weight:800;font-size:13.5px;margin-bottom:2px;">✅ ¡Guardado directo!</div>
-              <div style="font-size:12.5px;opacity:0.95;"><strong>${merchant}</strong> · <strong>S/ ${amount.toFixed(2)}</strong> · ${detectedMethod}</div>
-            </div>
-            <button onclick="document.getElementById('voiceLiveToast').classList.remove('show')" style="background:none;border:none;color:#fff;font-weight:800;font-size:15px;cursor:pointer;">✕</button>
-          </div>`,
-          "success",
-          4500
-        );
-        return;
-      }
-
-      hideToast();
-      openVoiceInputFallback(raw);
-    }
-
-    function openVoiceInputFallback(prefillText = "", noticeHtml = "") {
-      if (typeof openVoiceModal === "function") {
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+        hideVoiceToast();
         openVoiceModal();
+        document.getElementById("voiceAiFeedback").innerHTML = `
+          <div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
+            <h3 style="color:#92400e;">🔒 Permiso de micrófono bloqueado aquí</h3>
+            <p style="color:#78350f;">Si abriste la app dentro de una vista previa o Messenger/WhatsApp, toca <strong>🌐 Abrir en Chrome</strong> o escribe tu dictado arriba.</p>
+          </div>`;
       } else {
-        const m = document.getElementById("voiceModal");
-        if (m) m.classList.add("open");
-      }
-      const fb = document.getElementById("voiceAiFeedback");
-      if (fb && noticeHtml) {
-        fb.innerHTML = noticeHtml;
-      }
-      const inputEl = document.getElementById("voiceTextInput");
-      if (inputEl) {
-        if (prefillText) inputEl.value = prefillText;
-        setTimeout(() => {
-          try { inputEl.focus(); } catch (e) {}
-          if (prefillText && typeof window.processVoiceCommand === "function") {
-            window.processVoiceCommand();
-          }
-        }, 100);
-      }
-    }
-
-    window.triggerDirectMic = function() {
-      if (activeRec) {
-        stopActiveMic();
-        hideToast();
-        return;
-      }
-
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        openVoiceInputFallback(
-          "",
-          `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
-            <h3 style="color:#92400e;">🎙️ Dictado por teclado</h3>
-            <p style="color:#78350f;">Toca el cuadro de abajo y presiona el <strong>micrófono de tu teclado</strong> (Gboard) para dictar tu compra:</p>
-          </div>`
-        );
-        return;
-      }
-
-      try {
-        const rec = new SpeechRec();
-        activeRec = rec;
-        rec.lang = "es-PE";
-        rec.continuous = false;
-        rec.interimResults = true;
-        rec.maxAlternatives = 1;
-
-        let finalTranscript = "";
-        let gotAudio = false;
-
-        showToast(
-          `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <div>
-              <div style="font-weight:800;font-size:13px;">🎙️ Activando micrófono...</div>
-              <div id="directLiveText" style="font-size:12px;opacity:0.85;margin-top:2px;">Habla cuando veas &quot;Escuchando&quot;</div>
-            </div>
-            <button onclick="triggerDirectMic()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:5px 9px;border-radius:8px;font-size:11px;font-weight:700;">Cancelar</button>
-          </div>`
-        );
-
-        const startWatchdog = setTimeout(() => {
-          if (!gotAudio && !finalTranscript) {
-            stopActiveMic();
-            hideToast();
-            const msg = isInstalledPwa()
-              ? `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
-                  <h3 style="color:#92400e;">🎙️ Usa el micrófono del teclado o abre en Chrome</h3>
-                  <p style="color:#78350f;margin-bottom:8px;">La app instalada en Android tiene el micrófono web restringido. Toca el cuadro de abajo y presiona el <strong>micrófono de tu teclado</strong>, o abre en Chrome:</p>
-                  <button class="btn btn-dark btn-sm" onclick="openInExternalChrome()">🌐 Abrir en Google Chrome</button>
-                </div>`
-              : `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
-                  <p style="color:#92400e;">No se detectó audio. Toca el cuadro de abajo y usa el <strong>micrófono de tu teclado</strong>.</p>
-                </div>`;
-            openVoiceInputFallback("", msg);
-          }
-        }, 3000);
-
-        rec.onstart = () => {
-          setFabListening(true);
-          showToast(
-            `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <div>
-                <div style="font-weight:800;font-size:13px;">🎤 Escuchando... habla ahora</div>
-                <div id="directLiveText" style="font-size:12px;opacity:0.85;margin-top:2px;">Ej: &quot;Gasté 45 soles en Makro con Cencosud&quot;</div>
-              </div>
-              <button onclick="triggerDirectMic()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:5px 9px;border-radius:8px;font-size:11px;font-weight:700;">Parar</button>
-            </div>`
-          );
-        };
-
-        rec.onaudiostart = () => {
-          gotAudio = true;
-          clearTimeout(startWatchdog);
-        };
-
-        rec.onspeechstart = () => {
-          gotAudio = true;
-          clearTimeout(startWatchdog);
-          const liveEl = document.getElementById("directLiveText");
-          if (liveEl) liveEl.innerHTML = "🎧 Captando tu voz...";
-        };
-
-        rec.onresult = (ev) => {
-          gotAudio = true;
-          clearTimeout(startWatchdog);
-          let txt = "";
-          for (let i = 0; i < ev.results.length; i++) {
-            txt += ev.results[i][0].transcript;
-          }
-          finalTranscript = txt.trim();
-          const liveEl = document.getElementById("directLiveText");
-          if (liveEl && finalTranscript) {
-            liveEl.innerHTML = `🗣️ <strong>&quot;${finalTranscript}&quot;</strong>`;
-          }
-        };
-
-        rec.onerror = (ev) => {
-          clearTimeout(startWatchdog);
-          stopActiveMic();
-          hideToast();
-          const code = ev && ev.error ? ev.error : "error";
-          if (code === "aborted") return;
-          const msg = isInstalledPwa()
-            ? `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
-                <h3 style="color:#92400e;">🎙️ Usa el micrófono del teclado o abre en Chrome</h3>
-                <p style="color:#78350f;margin-bottom:8px;">Android bloqueó el micrófono web (${code}) en el acceso directo. Presiona el <strong>micrófono de tu teclado</strong> aquí abajo o ábrelo en Chrome:</p>
-                <button class="btn btn-dark btn-sm" onclick="openInExternalChrome()">🌐 Abrir en Google Chrome</button>
-              </div>`
-            : `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
-                <p style="color:#92400e;">Aviso de micrófono (${code}). Usa el micrófono de tu teclado aquí abajo.</p>
-              </div>`;
-          openVoiceInputFallback("", msg);
-        };
-
-        rec.onend = () => {
-          clearTimeout(startWatchdog);
-          stopActiveMic();
-          if (finalTranscript) {
-            handleDirectTranscript(finalTranscript);
-          } else {
-            hideToast();
-          }
-        };
-
-        rec.start();
-      } catch (err) {
-        stopActiveMic();
-        hideToast();
-        openVoiceInputFallback(
-          "",
-          `<div class="rec-box" style="border-color:var(--warn);background:var(--warn-soft);">
-            <p style="color:#92400e;">Toca el cuadro de texto y usa el <strong>micrófono de tu teclado</strong> para dictar tu compra:</p>
-          </div>`
-        );
+        showVoiceToast(`<strong style="color:#fbbf24;">⚠️ No te escuché bien (${ev.error}).</strong> Toca <em>Dictar Compra</em> e inténtalo de nuevo.`, "warn", 4000);
       }
     };
 
-    window.openInExternalChrome = function() {
-      const cleanUrl = window.location.href.split("?")[0].split("#")[0];
-      if (isAndroid() && cleanUrl.startsWith("https://")) {
-        const noProto = cleanUrl.replace(/^https:\/\//i, "");
-        window.location.href = "intent://" + noProto + "#Intent;scheme=https;package=com.android.chrome;end";
-        return;
+    rec.onend = () => {
+      activeRec = null;
+      if (micBtn) {
+        micBtn.classList.remove("listening");
+        micBtn.innerHTML = "🎙️ Dictar Compra";
       }
-      window.open(cleanUrl, "_blank");
+      const spoken = finalTranscript.trim();
+      if (!spoken) return;
+      document.getElementById("voiceTextInput").value = spoken;
+      processVoiceCommandFromToast(spoken);
     };
 
-    window.startSpeechRecognition = function() {
-      if (typeof closeModal === "function") closeModal("voiceModal");
-      window.triggerDirectMic();
-    };
-  })();
-</script>
-
-  <!-- MODAL: SINCRONIZACIÓN GOOGLE SHEETS -->
-  <div id="sheetSyncModal" class="modal-backdrop">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <strong>☁️ Sincronización en la Nube con Google Sheets</strong>
-        <button class="close-x" onclick="closeModal('sheetSyncModal')">✕</button>
-      </div>
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
-        Conecta tu <strong>Web App de Google Apps Script</strong> para que los gastos agregados desde tu celular en Chrome aparezcan automáticamente en tu PC (y viceversa).
-      </p>
-      <div style="margin-bottom:10px;">
-        <label>URL de Web App de Google Apps Script (termina en /exec)</label>
-        <input type="url" id="gsheetWebAppUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-        <button class="btn btn-primary btn-sm" onclick="saveGoogleSheetsConfig()">💾 Guardar y Sincronizar</button>
-        <button class="btn btn-outline btn-sm" onclick="pullFromGoogleSheets(true)">⬇️ Descargar desde Sheets</button>
-        <button id="btnPushSheetsModal" class="btn btn-outline btn-sm" onclick="pushToGoogleSheets(true)">⬆️ Subir estado actual a Sheets</button>
-      </div>
-      <div id="gsheetSyncStatusDetail" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12px;color:var(--text);">
-        Estado: Sin configurar
-      </div>
-    </div>
-  </div>
-
-
-<script id="google-sheets-sync-engine">
-  (function() {
-    const DEFAULT_GSHEET_URL = "";
-    const GSHEET_URL_STORAGE_KEY = "cuenta_casa_gsheet_webapp_url_v1";
-
-    function getSheetUrl() {
-      try {
-        const saved = (localStorage.getItem(GSHEET_URL_STORAGE_KEY) || "").trim();
-        return saved || DEFAULT_GSHEET_URL.trim();
-      } catch (e) {
-        return DEFAULT_GSHEET_URL.trim();
+    try {
+      rec.start();
+    } catch (err) {
+      activeRec = null;
+      if (micBtn) {
+        micBtn.classList.remove("listening");
+        micBtn.innerHTML = "🎙️ Dictar Compra";
       }
+      openVoiceModal();
+    }
+  }
+
+  function processVoiceCommandFromToast(raw) {
+    const lower = raw.toLowerCase();
+    const amountMatch = lower.match(/(\d+(?:[.,]\d{1,2})?)/);
+    const amount = amountMatch ? parseFloat(amountMatch[1].replace(",", ".")) : (pendingVoiceDraft?.amount || null);
+
+    let detectedMethod = pendingVoiceDraft?.method || null;
+    if (lower.includes("amex") || lower.includes("interbank")) detectedMethod = "Interbank Amex Black";
+    else if (lower.includes("io") || lower.includes("bcp")) detectedMethod = "BCP iO";
+    else if (lower.includes("oh") || lower.includes("sip")) detectedMethod = "Financiera Oh! / SIP";
+    else if (lower.includes("cmr") || lower.includes("falabella") || lower.includes("saga")) detectedMethod = "CMR Visa Signature";
+    else if (lower.includes("mastercard")) detectedMethod = "BBVA Mastercard Black";
+    else if (lower.includes("bbva") || lower.includes("visa")) detectedMethod = "BBVA Visa Signature";
+    else if (lower.includes("cencosud") || lower.includes("metro")) detectedMethod = "Cencosud Scotiabank";
+    else if (lower.includes("yape")) detectedMethod = "Yape";
+    else if (lower.includes("efectivo") || lower.includes("cash")) detectedMethod = "Efectivo";
+    else {
+      const customMatch = getAllMethods().find(m => lower.includes(m.name.toLowerCase()));
+      if (customMatch) detectedMethod = customMatch.name;
     }
 
-    function setSyncBadge(text, highlight = false) {
-      const btn = document.getElementById("btnSheetsSync");
-      if (btn) {
-        btn.textContent = text;
-        btn.style.borderColor = highlight ? "#34d399" : "rgba(255,255,255,0.25)";
-      }
-      const detail = document.getElementById("gsheetSyncStatusDetail");
-      if (detail) {
-        const url = getSheetUrl();
-        detail.innerHTML = `<strong>${text}</strong><br/><span style="color:var(--muted);word-break:break-all;">URL: ${url || "No configurada"}</span><br/><span style="color:var(--muted);">Última actualización local: ${appState.updatedAt || "N/A"}</span>`;
-      }
-    }
+    let merchant = pendingVoiceDraft?.merchant || null;
+    const enMatch = raw.match(/(?:en|de|para)\s+([a-zA-Z0-9áéíóúñÁÉÍÓÚÑ\s]+?)(?:\s+con|\s+por|\s+pagu[eé]|$)/i);
+    if (enMatch && enMatch[1].trim().length > 1) merchant = enMatch[1].trim();
+    else if (!merchant && amount) merchant = raw.replace(amountMatch[0], "").replace(/soles|gast[eé]|pagu[eé]|compr[eé]/gi, "").trim();
 
-    function normalizeRemoteState(remote) {
-      if (!remote || typeof remote !== "object") return null;
-      if (!Array.isArray(remote.transactions)) return null;
-      const merged = {
-        transactions: normalizeTransactionsList(remote.transactions),
-        cyclesMeta: remote.cyclesMeta && typeof remote.cyclesMeta === "object" ? remote.cyclesMeta : (appState.cyclesMeta || INITIAL_CYCLES_META),
-        bankAccounts: remote.bankAccounts && typeof remote.bankAccounts === "object" ? remote.bankAccounts : (appState.bankAccounts || INITIAL_BANK_ACCOUNTS),
-        paymentMethods: Array.isArray(remote.paymentMethods) && remote.paymentMethods.length ? remote.paymentMethods : (appState.paymentMethods || PAYMENT_METHODS.map(m => ({ ...m }))),
-        cardPayments: Array.isArray(remote.cardPayments) ? remote.cardPayments : [],
-        pinHash: appState.pinHash || remote.pinHash || null,
-        guestPinHash: appState.guestPinHash || remote.guestPinHash || null,
-        bioEnabled: !!appState.bioEnabled,
-        bioCredId: appState.bioCredId || null,
-        updatedAt: remote.updatedAt || new Date().toISOString()
-      };
-      Object.keys(merged.bankAccounts || {}).forEach(k => {
-        if (merged.bankAccounts[k] && !Array.isArray(merged.bankAccounts[k].movs)) {
-          merged.bankAccounts[k].movs = [];
-        }
+    let category = "Hogar/Otros";
+    if (/makro|mass|tottus|plaza vea|metro|leche|yogurt/.test(lower)) category = "Supermercado";
+    else if (/pollo|pizza|torta|menu|almuerzo|rappi|pedidosya|kfc/.test(lower)) category = "Alimentación";
+    else if (/gas|gasolina|taxi|aparka|cochera/.test(lower)) category = "Transporte";
+    else if (/entel|claro|bitel|fibra|luz|agua/.test(lower)) category = "Servicios";
+
+    const owner = /desgravamen/.test(lower) ? "Desgravamen" : (/dina|vender|reembols/.test(lower) ? "Reembolsable" : "Propio");
+    if (owner === "Desgravamen") category = "Seguro de Desgravamen";
+
+    pendingVoiceDraft = { amount, merchant, method: detectedMethod, category, owner };
+
+    if (amount && merchant && detectedMethod) {
+      commitVoiceDraft();
+      showVoiceToast(`
+        <div style="font-size:13px;font-weight:800;color:#6ee7b7;">✅ ¡Compra guardada al instante!</div>
+        <div style="font-size:13px;margin-top:3px;"><strong>${merchant}</strong> · <strong>S/ ${amount.toFixed(2)}</strong> · ${detectedMethod}</div>
+      `, "success", 4200);
+    } else {
+      hideVoiceToast();
+      openVoiceModal();
+      processVoiceCommand();
+    }
+  }
+
+  // === SINCRONIZACIÓN AUTOMÁTICA CON GOOGLE SHEETS (APPS SCRIPT WEB APP) ===
+  const SHEETS_URL_STORAGE_KEY = "cuenta_casa_sheets_webapp_url";
+  const DEFAULT_SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz89hI9g2V562l13r5s1N1_43jX753sD4h4k_qU4xW9E/exec";
+  let sheetsSyncTimer = null;
+
+  function getSheetsWebAppUrl() {
+    try {
+      const saved = (localStorage.getItem(SHEETS_URL_STORAGE_KEY) || "").trim();
+      return saved || DEFAULT_SHEETS_WEBAPP_URL;
+    } catch (e) {
+      return DEFAULT_SHEETS_WEBAPP_URL;
+    }
+  }
+
+  function updateSheetsStatusBadge(statusText, bgColor, textColor) {
+    const btn = document.getElementById("btnSheetsSync");
+    if (!btn) return;
+    btn.textContent = statusText;
+    if (bgColor) btn.style.background = bgColor;
+    if (textColor) btn.style.color = textColor;
+  }
+
+  function openSheetsModal() {
+    let modal = document.getElementById("sheetsSyncModal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "sheetsSyncModal";
+      modal.className = "modal-backdrop";
+      modal.innerHTML = `
+        <div class="modal-sheet">
+          <div class="modal-head">
+            <strong>☁️ Sincronización Automática con Google Sheets</strong>
+            <button class="close-x" onclick="closeModal('sheetsSyncModal')">✕</button>
+          </div>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+            Tu aplicación está vinculada a tu hoja de cálculo <strong>Cuenta_Casa_2026_Corregido</strong>. Cada vez que agregues, edites o elimines un gasto o pago, se sincronizará automáticamente en la nube.
+          </p>
+          <div style="margin-bottom:10px;">
+            <label>URL de Google Apps Script (Web App)</label>
+            <input type="url" id="sheetsWebAppUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <button id="btnPushSheetsModal" class="btn btn-primary btn-sm" onclick="saveAndTestSheetsUrl()">💾 Guardar y Subir Todo a Sheets</button>
+            <button class="btn btn-dark btn-sm" onclick="pullFromGoogleSheets(false)">⬇️ Descargar desde Sheets</button>
+            <button class="btn btn-outline btn-sm" onclick="copyAppsScriptCode()">📋 Copiar Código Apps Script</button>
+          </div>
+          <div id="sheetsModalFeedback" style="font-size:12px;color:var(--primary);font-weight:600;margin-bottom:10px;"></div>
+          <details style="font-size:11.5px;color:var(--muted);background:#f8fafc;padding:10px;border-radius:10px;border:1px solid var(--border);">
+            <summary style="cursor:pointer;font-weight:700;color:var(--text);">📖 Ver instrucciones para vincular tu Google Sheet</summary>
+            <ol style="margin:8px 0 0 18px;line-height:1.5;">
+              <li>Abre tu hoja <strong>Cuenta_Casa_2026_Corregido</strong> en Google Sheets.</li>
+              <li>Ve a <strong>Extensiones → Apps Script</strong> y pega el código (botón <em>Copiar Código Apps Script</em>).</li>
+              <li>Haz clic en <strong>Implementar → Nueva implementación → Tipo: Aplicación web</strong>.</li>
+              <li>En <em>Quién tiene acceso</em> elige <strong>Cualquier persona</strong> y copia la URL resultante.</li>
+              <li>Pégala arriba y presiona <strong>Guardar y Subir Todo a Sheets</strong>.</li>
+            </ol>
+          </details>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+    const input = document.getElementById("sheetsWebAppUrlInput");
+    if (input) input.value = getSheetsWebAppUrl();
+    const fb = document.getElementById("sheetsModalFeedback");
+    if (fb) {
+      fb.textContent = getSheetsWebAppUrl()
+        ? "✅ Enlace activo. Los cambios se sincronizan automáticamente."
+        : "⚠️ Pega tu URL de Apps Script para activar la nube.";
+    }
+    modal.classList.add("open");
+  }
+
+  function copyAppsScriptCode() {
+    const code = `const SHEET_TAB = "Bitacora_2026";
+const STATE_TAB = "App_State_Backup";
+
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const stateSheet = ss.getSheetByName(STATE_TAB);
+  let rawJson = "";
+  if (stateSheet && stateSheet.getLastRow() >= 1) {
+    rawJson = stateSheet.getRange(1, 1).getValue();
+  }
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true, state: rawJson ? JSON.parse(rawJson) : null }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const payload = JSON.parse(e.postData.contents);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  let stateSheet = ss.getSheetByName(STATE_TAB) || ss.insertSheet(STATE_TAB);
+  stateSheet.clear();
+  stateSheet.getRange(1, 1).setValue(JSON.stringify(payload.state));
+  stateSheet.getRange(1, 2).setValue(new Date().toISOString());
+
+  let sheet = ss.getSheetByName(SHEET_TAB) || ss.insertSheet(SHEET_TAB);
+  sheet.clear();
+  const headers = ["ID", "Periodo", "Fecha", "Medio_Pago", "Comercio", "Categoria", "Tipo_Gasto", "Monto_PEN"];
+  const rows = (payload.state.transactions || []).map(t => [
+    t.id, t.cycle, t.date, t.method, t.merchant, t.category, t.owner, Number(t.amount)
+  ]);
+  sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+  if (rows.length) {
+    sheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
+  }
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true, count: rows.length }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => {
+        const fb = document.getElementById("sheetsModalFeedback");
+        if (fb) fb.textContent = "📋 ¡Código de Google Apps Script copiado al portapapeles!";
       });
-      return merged;
+    } else {
+      prompt("Copia este código y pégalo en Extensiones > Apps Script:", code);
     }
+  }
 
-    function rerenderEverything() {
-      if (typeof refreshCycleSelects === "function") refreshCycleSelects();
-      if (typeof refreshMethodSelects === "function") refreshMethodSelects();
-      if (typeof renderAll === "function") renderAll();
-      if (typeof renderMotor === "function") renderMotor();
-      if (typeof renderPayCardSection === "function") renderPayCardSection();
-      if (typeof renderBankAccounts === "function") renderBankAccounts();
-      if (typeof renderManagedCards === "function") renderManagedCards();
-      if (typeof renderMemberships === "function") renderMemberships();
-      if (document.getElementById("tab-analisis")?.classList.contains("active") && typeof renderAnalysis === "function") {
-        renderAnalysis();
-      }
+  function saveAndTestSheetsUrl() {
+    if (!guardAdminAction("subir datos a Google Sheets")) return;
+    const url = (document.getElementById("sheetsWebAppUrlInput").value || "").trim();
+    localStorage.setItem(SHEETS_URL_STORAGE_KEY, url);
+    if (!url) {
+      updateSheetsStatusBadge("☁️ Sheets: Config", "", "");
+      document.getElementById("sheetsModalFeedback").textContent = "Sincronización desactivada (URL vacía).";
+      return;
     }
+    pushToGoogleSheets(true);
+  }
 
-    let isApplyingRemote = false;
+  async function pushToGoogleSheets(showAlert = false) {
+    if (isGuestMode) return;
+    const url = getSheetsWebAppUrl();
+    if (!url) return;
+    updateSheetsStatusBadge("☁️ Guardando...", "#f59e0b", "#111827");
+    try {
+      await fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "sync_all", updatedAt: new Date().toISOString(), state: appState })
+      });
+      const nowStr = new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });
+      updateSheetsStatusBadge("☁️ Sheets OK " + nowStr, "#10b981", "#ffffff");
+      const fb = document.getElementById("sheetsModalFeedback");
+      if (fb) fb.textContent = "✅ Sincronizado con Google Sheets (" + nowStr + ").";
+      if (showAlert) alert("✅ ¡Todos tus consumos y cuentas se subieron a Google Sheets!");
+    } catch (err) {
+      updateSheetsStatusBadge("☁️ Error Sync", "#dc2626", "#ffffff");
+      const fb = document.getElementById("sheetsModalFeedback");
+      if (fb) fb.textContent = "⚠️ Error de red al conectar con Google Sheets.";
+    }
+  }
 
-    const originalSaveState = window.saveState;
-    window.saveState = function() {
-      if (!appState.updatedAt || !isApplyingRemote) {
-        appState.updatedAt = new Date().toISOString();
-      }
-      if (typeof originalSaveState === "function") {
-        originalSaveState();
-      }
-      if (!isApplyingRemote && !isGuestMode && getSheetUrl()) {
-        pushToGoogleSheets(false);
-      } else if (!getSheetUrl()) {
-        setSyncBadge("☁️ Sheets: Config", false);
-      }
-    };
-
-    window.openSheetsModal = function() {
-      const inp = document.getElementById("gsheetWebAppUrlInput");
-      if (inp) inp.value = getSheetUrl();
-      setSyncBadge(getSheetUrl() ? "☁️ Sheets: Listo" : "☁️ Sheets: Config", !!getSheetUrl());
-      document.getElementById("sheetSyncModal").classList.add("open");
-    };
-
-    window.saveGoogleSheetsConfig = function() {
-      const inp = document.getElementById("gsheetWebAppUrlInput");
-      const url = (inp ? inp.value : "").trim();
-      if (url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(url)) {
-        alert("⚠️ Asegúrate de pegar la URL completa de Web App de Google Apps Script (termina en /exec).");
-        return;
-      }
-      try {
-        if (url) localStorage.setItem(GSHEET_URL_STORAGE_KEY, url);
-        else localStorage.removeItem(GSHEET_URL_STORAGE_KEY);
-      } catch (e) {}
-
-      if (url) {
-        pullFromGoogleSheets(true);
-      } else {
-        setSyncBadge("☁️ Sheets: Config", false);
-        alert("URL de Google Sheets eliminada.");
-      }
-    };
-
-    window.pushToGoogleSheets = async function(showAlert = false) {
-      if (typeof isGuestMode !== "undefined" && isGuestMode) {
-        if (showAlert) alert("👀 Modo Invitada (Solo Lectura): no se permite subir cambios a Google Sheets.");
-        return;
-      }
-      const url = getSheetUrl();
-      if (!url) {
-        if (showAlert) alert("Primero configura la URL de tu Web App de Google Apps Script.");
-        return;
-      }
-      setSyncBadge("⏳ Subiendo...", true);
-      const payload = {
-        action: "saveState",
-        updatedAt: appState.updatedAt || new Date().toISOString(),
-        state: {
-          transactions: appState.transactions || [],
-          cyclesMeta: appState.cyclesMeta || {},
-          bankAccounts: appState.bankAccounts || {},
-          paymentMethods: appState.paymentMethods || [],
-          cardPayments: appState.cardPayments || [],
-          pinHash: appState.pinHash || null,
-          guestPinHash: appState.guestPinHash || null,
-          updatedAt: appState.updatedAt || new Date().toISOString()
-        }
-      };
-
-      try {
-        await fetch(url, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        setSyncBadge("☁️ Sheets: OK", true);
-        if (showAlert) alert("✅ Estado actual subido a Google Sheets.");
-      } catch (err) {
-        setSyncBadge("⚠️ Error Sync", false);
-        if (showAlert) alert("⚠️ No se pudo enviar a Google Sheets. Verifica la URL y permisos de la Web App.");
-      }
-    };
-
-    window.pullFromGoogleSheets = async function(showAlert = false) {
-      const url = getSheetUrl();
-      if (!url) {
-        if (showAlert) openSheetsModal();
-        return;
-      }
-      setSyncBadge("⏳ Sincronizando...", true);
-      try {
-        const sep = url.includes("?") ? "&" : "?";
-        const resp = await fetch(`${url}${sep}action=getState&_t=${Date.now()}`, { cache: "no-store" });
-        if (!resp.ok) throw new Error("HTTP " + resp.status);
-        const data = await resp.json();
-        const remoteStateObj = data && data.state ? data.state : data;
-        const normalized = normalizeRemoteState(remoteStateObj);
-
-        if (normalized) {
-          const localTime = Date.parse(appState.updatedAt || "1970-01-01T00:00:00Z") || 0;
-          const remoteTime = Date.parse(normalized.updatedAt || "1970-01-01T00:00:00Z") || 0;
-
-          if (remoteTime >= localTime || showAlert || normalized.transactions.length !== (appState.transactions || []).length) {
-            isApplyingRemote = true;
-            appState = normalized;
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
-            rerenderEverything();
-            isApplyingRemote = false;
+  async function pullFromGoogleSheets(silent = false) {
+    const url = getSheetsWebAppUrl();
+    if (!url) return;
+    if (!silent) updateSheetsStatusBadge("☁️ Leyendo...", "#f59e0b", "#111827");
+    try {
+      const resp = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now());
+      const data = await resp.json();
+      if (data && data.ok && data.state && Array.isArray(data.state.transactions)) {
+        const localCount = (appState.transactions || []).length;
+        const cloudCount = data.state.transactions.length;
+        if (!silent || cloudCount >= localCount) {
+          data.state.transactions = normalizeTransactionsList(data.state.transactions);
+          appState = data.state;
+          if (!Array.isArray(appState.paymentMethods) || !appState.paymentMethods.length) {
+            appState.paymentMethods = PAYMENT_METHODS.map(m => ({ ...m }));
           }
-          setSyncBadge("☁️ Sheets: OK", true);
-          if (showAlert) alert("✅ Datos sincronizados desde Google Sheets.");
-        } else {
-          setSyncBadge("☁️ Sheets: Vacío", true);
-          if (showAlert) alert("La hoja está conectada pero aún no tiene datos guardados. Presiona 'Subir estado actual a Sheets'.");
+          if (!Array.isArray(appState.cardPayments)) {
+            appState.cardPayments = [];
+          }
+          Object.keys(appState.bankAccounts || {}).forEach(ensureBankMovIds);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          refreshCycleSelects();
+          refreshMethodSelects();
+          renderAll();
+          renderPayCardSection();
+          renderBankAccounts();
+          renderManagedCards();
+          renderMotor();
+          renderMemberships();
+          if (isGuestLinkRequested() && appState.guestPinHash && !isGuestMode) {
+            checkInitialLock();
+          }
         }
-      } catch (err) {
-        setSyncBadge("⚠️ Sin red/CORS", false);
-        if (showAlert) alert("⚠️ No se pudo leer desde Google Sheets. Revisa que la Web App esté desplegada como 'Cualquier persona' (Anyone).");
+        const nowStr = new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });
+        updateSheetsStatusBadge("☁️ Sheets OK " + nowStr, "#10b981", "#ffffff");
+        if (!silent) alert("✅ Datos sincronizados desde Google Sheets (" + cloudCount + " registros).");
       }
-    };
+    } catch (err) {
+      updateSheetsStatusBadge("☁️ Sheets Local", "", "");
+      if (!silent) alert("⚠️ No se pudo descargar desde Google Sheets. Revisa la URL de Apps Script.");
+    }
+  }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      if (!appState.updatedAt) {
-        appState.updatedAt = new Date().toISOString();
-      }
-      const url = getSheetUrl();
-      setSyncBadge(url ? "☁️ Sheets: Listo" : "☁️ Sheets: Config", !!url);
-      if (url) {
-        setTimeout(() => { pullFromGoogleSheets(false); }, 400);
-      }
-    });
+  const _origSaveState = saveState;
+  saveState = function() {
+    _origSaveState();
+    if (getSheetsWebAppUrl() && !isGuestMode) {
+      clearTimeout(sheetsSyncTimer);
+      sheetsSyncTimer = setTimeout(() => { pushToGoogleSheets(false); }, 900);
+    }
+  };
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && getSheetUrl()) {
-        pullFromGoogleSheets(false);
-      }
-    });
-  })();
+  init();
+  checkInitialLock();
+  if (getSheetsWebAppUrl()) {
+    updateSheetsStatusBadge("☁️ Conectando...", "", "");
+    pullFromGoogleSheets(true);
+  }
 </script>
-
 </body>
 </html>
