@@ -863,6 +863,7 @@
       <div class="modal-head no-print">
         <strong>📄 Vista Previa Reporte PDF (Detalle Línea por Línea)</strong>
         <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="reconcileClosedPeriodWithRealPayments()">🔄 Sincronizar Pagos Reales</button>
           <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Guardar / Imprimir PDF</button>
           <button class="close-x" onclick="closeModal('pdfModal')">✕</button>
         </div>
@@ -2093,32 +2094,65 @@
     txs.forEach(t => { byCard[t.method] = (byCard[t.method] || 0) + Number(t.amount); });
 
     ensureCardPaymentsArray();
+    let totalPendingAll = 0;
+    const detectedSources = new Set();
+
     const cardsSummary = Object.entries(byCard).map(([m, sum]) => {
       const mObj = getMethodObj(m);
       const needsPay = requiresLiquidation(mObj);
-      const paidAmt = appState.cardPayments
-        .filter(p => p.cardName === m && p.cycle === cycleKey)
-        .reduce((s, p) => s + Number(p.amount || 0), 0);
+      const cardPays = appState.cardPayments.filter(p => p.cardName === m && p.cycle === cycleKey);
+      const paidAmt = Number(cardPays.reduce((s, p) => s + Number(p.amount || 0), 0).toFixed(2));
       const pendingAmt = Math.max(0, Number((sum - paidAmt).toFixed(2)));
-      const labelText = mObj.name === "Yape"
-        ? "⚠️ Reserva usada (Verificar reposición/pago antes de cerrar)"
-        : (mObj.type === "credit" ? "⚠️ Verificar pago antes de cerrar para evitar mora/desgravamen" : "Pago directo al contado");
+      if (needsPay) totalPendingAll = Number((totalPendingAll + pendingAmt).toFixed(2));
+      const sourcesForCard = [...new Set(cardPays.map(p => p.sourceLabel).filter(Boolean))];
+      sourcesForCard.forEach(s => detectedSources.add(s));
+
+      let labelText = "";
+      if (!needsPay) {
+        labelText = "💵 Pago directo al contado (Efectivo)";
+      } else if (pendingAmt <= 0.009) {
+        labelText = `✅ Ya pagada 100% con ${sourcesForCard.join(" + ") || "cuenta registrada"}`;
+      } else if (paidAmt > 0) {
+        labelText = `⚠️ Pagado S/ ${paidAmt.toFixed(2)} (${sourcesForCard.join(" + ")}) · Pendiente: S/ ${pendingAmt.toFixed(2)}`;
+      } else {
+        labelText = mObj.name === "Yape"
+          ? "⚠️ Reserva usada sin reposición registrada aún"
+          : "⚠️ Sin pago registrado aún (evitar mora/desgravamen)";
+      }
 
       return `
         <div class="tx-item">
           <div class="tx-left">
             <div class="tx-title"><span class="card-dot" style="background:${mObj.color}"></span> ${m}</div>
-            <div class="tx-meta">${labelText}${needsPay ? ` · Pagado: S/ ${paidAmt.toFixed(2)} · Pendiente: S/ ${pendingAmt.toFixed(2)}` : ""}</div>
+            <div class="tx-meta">${labelText}</div>
           </div>
           <div class="tx-right">
             <strong>S/ ${sum.toFixed(2)}</strong>
-            ${needsPay ? `<div><label style="font-size:11px;color:var(--accent);"><input type="checkbox" class="pay-check" data-method="${m}" data-amount="${sum.toFixed(2)}" checked /> ${mObj.name === "Yape" ? "Repuesta" : "Pagada"}</label></div>` : ""}
+            ${needsPay ? `<div><label style="font-size:11px;color:var(--accent);"><input type="checkbox" class="pay-check" data-method="${m}" data-amount="${sum.toFixed(2)}" data-pending="${pendingAmt.toFixed(2)}" checked /> ${mObj.name === "Yape" ? "Repuesta" : "Pagada"}</label></div>` : ""}
           </div>
         </div>
       `;
     }).join("");
 
     const nextPreview = computeNextCycleInfo(cycleKey, defaultEnd);
+    const detectedList = [...detectedSources];
+    const autoSourceLabel = detectedList.length ? detectedList.join(" + ") : "Banco BCP";
+
+    const sourceFieldHtml = totalPendingAll <= 0.009
+      ? `<div class="form-full" style="background:var(--accent-soft);border:1px solid #a7f3d0;border-radius:10px;padding:9px 11px;">
+          <label style="color:#065f46;margin-bottom:2px;">✅ Origen de Pago Detectado Automáticamente</label>
+          <div style="font-size:13px;font-weight:700;color:#065f46;">Pagos ya registrados 1 a 1 con: ${autoSourceLabel}</div>
+          <input type="hidden" id="closePaySource" value="${autoSourceLabel}" />
+        </div>`
+      : `<div class="form-full">
+          <label>Cuenta para liquidar el saldo aún pendiente (S/ ${totalPendingAll.toFixed(2)})</label>
+          <select id="closePaySource">
+            <option value="${appState.bankAccounts?.bcp?.name || 'Banco BCP'}" ${detectedList.some(s => /bcp|unsa/i.test(s)) ? "selected" : ""}>${appState.bankAccounts?.bcp?.name || "Banco BCP"} (Sueldo UNSA / RxH)</option>
+            <option value="${appState.bankAccounts?.bn?.name || 'Banco de la Nación'}" ${detectedList.some(s => /naci[oó]n/i.test(s)) ? "selected" : ""}>${appState.bankAccounts?.bn?.name || "Banco de la Nación"} (Sueldo Docente)</option>
+            <option value="${appState.bankAccounts?.cusco?.name || 'Caja Cusco'}">${appState.bankAccounts?.cusco?.name || "Caja Cusco"} (Ahorros)</option>
+            <option value="Apoyo de esposa">💝 Apoyo de esposa</option>
+          </select>
+        </div>`;
 
     document.getElementById("closePeriodContent").innerHTML = `
       <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
@@ -2131,16 +2165,9 @@
           <label>Nombre del Nuevo Período a Abrir Automáticamente</label>
           <input type="text" id="nextCycleCustomTitle" value="${nextPreview.nextTitle}" />
         </div>
-        <div class="form-full">
-          <label>Cuenta con la que se pagaron las tarjetas / Yape</label>
-          <select id="closePaySource">
-            <option value="Sueldo Banco de la Nación">Sueldo Banco de la Nación</option>
-            <option value="Sueldo UNSA Banco BCP">Sueldo UNSA Banco BCP</option>
-            <option value="Mixto (Banco Nación + BCP UNSA)">Mixto (Banco Nación + BCP UNSA)</option>
-          </select>
-        </div>
+        ${sourceFieldHtml}
       </div>
-      <h4 style="font-size:13px;margin-bottom:6px;">Chequeo de Saldos Pendientes (Tarjetas + Yape Reserva):</h4>
+      <h4 style="font-size:13px;margin-bottom:6px;">Chequeo de Saldos (Pagos 1 a 1 Registrados + Pendientes):</h4>
       <div style="border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:12px;">
         ${cardsSummary || "<p style='font-size:12px;color:var(--muted);'>Sin consumos registrados.</p>"}
       </div>
@@ -2167,16 +2194,44 @@
     }
     const start = document.getElementById("closeStart").value;
     const end = document.getElementById("closeEnd").value;
-    const source = document.getElementById("closePaySource").value;
+    const fallbackSource = document.getElementById("closePaySource").value;
     const days = Math.max(1, Math.round((new Date(end) - new Date(start)) / 86400000) + 1);
 
     const txs = appState.transactions.filter(t => t.cycle === cycleKey);
-    const total = txs.reduce((s, t) => s + Number(t.amount), 0);
     const byCard = {};
     txs.forEach(t => { byCard[t.method] = (byCard[t.method] || 0) + Number(t.amount); });
 
-    const liqRows = Object.entries(byCard).map(([m, amt]) => ({ concept: m, amount: amt, type: "cargo" }));
-    liqRows.push({ concept: "Liquidado con " + source, amount: -total, type: "abono" });
+    ensureCardPaymentsArray();
+    const liqRows = Object.entries(byCard).map(([m, amt]) => ({ concept: m, amount: Number(amt.toFixed(2)), type: "cargo" }));
+
+    // Agrupar abonos reales por fuente de pago desde cardPayments (ej. Banco BCP UNSA)
+    const abonosPorFuente = {};
+    let totalPendienteSinRegistrar = 0;
+
+    Object.entries(byCard).forEach(([m, amt]) => {
+      const mObj = getMethodObj(m);
+      const cardPays = appState.cardPayments.filter(p => p.cardName === m && p.cycle === cycleKey);
+      const paidAmt = Number(cardPays.reduce((s, p) => s + Number(p.amount || 0), 0).toFixed(2));
+      cardPays.forEach(p => {
+        const src = p.sourceLabel || fallbackSource;
+        abonosPorFuente[src] = Number(((abonosPorFuente[src] || 0) + Number(p.amount || 0)).toFixed(2));
+      });
+      if (mObj.type === "cash") {
+        abonosPorFuente["Efectivo (Pago al contado)"] = Number(((abonosPorFuente["Efectivo (Pago al contado)"] || 0) + amt).toFixed(2));
+      } else if (paidAmt < amt) {
+        totalPendienteSinRegistrar = Number((totalPendienteSinRegistrar + (amt - paidAmt)).toFixed(2));
+      }
+    });
+
+    Object.entries(abonosPorFuente).forEach(([src, sumPaid]) => {
+      if (sumPaid > 0) {
+        liqRows.push({ concept: "Pagado 1 a 1 con " + src, amount: -sumPaid, type: "abono" });
+      }
+    });
+
+    if (totalPendienteSinRegistrar > 0.009) {
+      liqRows.push({ concept: "Liquidado al cierre con " + fallbackSource, amount: -totalPendienteSinRegistrar, type: "abono" });
+    }
 
     appState.cyclesMeta[cycleKey] = {
       ...appState.cyclesMeta[cycleKey],
@@ -2186,12 +2241,11 @@
       liquidations: liqRows
     };
 
-    // Crear y activar automáticamente el nuevo período
+    // Crear y activar automáticamente el nuevo período solo si no existe ya uno abierto distinto
     const nextInfo = computeNextCycleInfo(cycleKey, end);
     const customTitle = (document.getElementById("nextCycleCustomTitle")?.value || "").trim() || nextInfo.nextTitle;
     const startFormatted = nextInfo.nextStartStr.split("-").reverse().join("/");
 
-    // Reordenar colocando el nuevo período activo primero para que sea el predeterminado
     const updatedMeta = {
       [nextInfo.nextKey]: {
         label: customTitle.toUpperCase(),
@@ -2209,7 +2263,43 @@
     closeModal("closePeriodModal");
     renderAll();
     renderPayCardSection();
-    alert(`🎉 Período cerrado como MES PAGADO. Ahora estás en el nuevo período activo: ${customTitle}.`);
+    alert(`🎉 Período cerrado como MES PAGADO con tus pagos reales (${Object.keys(abonosPorFuente).join(", ") || fallbackSource}). Ahora estás en: ${customTitle}.`);
+  }
+
+    function reconcileClosedPeriodWithRealPayments() {
+    const cycleKey = document.getElementById("pdfCycleSelect").value;
+    const meta = appState.cyclesMeta[cycleKey];
+    if (!meta) return;
+    ensureCardPaymentsArray();
+    const cyclePays = appState.cardPayments.filter(p => p.cycle === cycleKey);
+    if (!cyclePays.length) {
+      alert("No hay pagos individuales registrados en 'Pagar Tarjetas' para este período.");
+      return;
+    }
+    const txs = appState.transactions.filter(t => t.cycle === cycleKey);
+    const grandTotal = Number(txs.reduce((s, t) => s + Number(t.amount || 0), 0).toFixed(2));
+    const byCard = {};
+    txs.forEach(t => { byCard[t.method] = Number(((byCard[t.method] || 0) + Number(t.amount || 0)).toFixed(2)); });
+
+    const liqRows = Object.entries(byCard).map(([m, amt]) => ({ concept: m, amount: amt, type: "cargo" }));
+    const bySrc = {};
+    let totalPaid = 0;
+    cyclePays.forEach(p => {
+      const s = p.sourceLabel || "Banco BCP";
+      bySrc[s] = Number(((bySrc[s] || 0) + Number(p.amount || 0)).toFixed(2));
+      totalPaid = Number((totalPaid + Number(p.amount || 0)).toFixed(2));
+    });
+    Object.entries(bySrc).forEach(([src, amt]) => {
+      liqRows.push({ concept: `Pagado 1 a 1 con ${src}`, amount: -amt, type: "abono" });
+    });
+    const diff = Number((grandTotal - totalPaid).toFixed(2));
+    if (meta.closed && diff > 0.009) {
+      liqRows.push({ concept: "Saldo adicional liquidado al cierre", amount: -diff, type: "abono" });
+    }
+    meta.liquidations = liqRows;
+    saveState();
+    renderPdfPreview();
+    alert("✅ Liquidación actualizada con tus pagos reales (" + Object.keys(bySrc).join(", ") + ").");
   }
 
   function openPdfModal() {
@@ -2266,7 +2356,7 @@
         statusColor = "#166534";
         statusBg = "#dcfce7";
         originText = "Efectivo";
-      } else if (paidForMethod >= sub && sub > 0) {
+      } else if (paidForMethod + 0.009 >= sub && sub > 0) {
         statusText = "✅ Pagado completo";
         statusColor = "#166534";
         statusBg = "#dcfce7";
@@ -2314,9 +2404,30 @@
       `;
     }).join("");
 
-    const liqRows = (meta.liquidations && meta.liquidations.length > 0)
-      ? meta.liquidations
-      : cardOrder.map(m => ({ concept: m, amount: grouped[m].reduce((s, x) => s + Number(x.amount), 0), type: "cargo" }));
+    ensureCardPaymentsArray();
+    const cycleAllPayments = appState.cardPayments.filter(p => p.cycle === cycleKey);
+    let liqRows = [];
+    if (cycleAllPayments.length > 0) {
+      liqRows = cardOrder.map(m => ({ concept: m, amount: Number(grouped[m].reduce((s, x) => s + Number(x.amount), 0).toFixed(2)), type: "cargo" }));
+      const bySrc = {};
+      let accountedPaid = 0;
+      cycleAllPayments.forEach(p => {
+        const sLabel = p.sourceLabel || "Cuenta registrada";
+        bySrc[sLabel] = Number(((bySrc[sLabel] || 0) + Number(p.amount || 0)).toFixed(2));
+        accountedPaid = Number((accountedPaid + Number(p.amount || 0)).toFixed(2));
+      });
+      Object.entries(bySrc).forEach(([src, amt]) => {
+        liqRows.push({ concept: `Pagado 1 a 1 con ${src}`, amount: -amt, type: "abono" });
+      });
+      const remUnpaid = Number((grandTotal - accountedPaid).toFixed(2));
+      if (meta.closed && remUnpaid > 0.009) {
+        liqRows.push({ concept: "Saldo adicional liquidado al cierre", amount: -remUnpaid, type: "abono" });
+      }
+    } else if (meta.liquidations && meta.liquidations.length > 0) {
+      liqRows = meta.liquidations;
+    } else {
+      liqRows = cardOrder.map(m => ({ concept: m, amount: Number(grouped[m].reduce((s, x) => s + Number(x.amount), 0).toFixed(2)), type: "cargo" }));
+    }
 
     const liqHtml = liqRows.map(r => `
       <tr>
